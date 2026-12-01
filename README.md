@@ -5,12 +5,13 @@ Independent research toward **iOS 27 on Samsung Galaxy S10+ SM-G975F/DS**
 
 ## Status - 2026-12-02
 
-**Documentation bootstrap only. No kernel compiled or iOS boot reproduced by
-this project. No installable firmware is provided.**
+**Initial source audit completed: build and flashing are NOT READY.**
+No kernel compiled or iOS boot reproduced by this project. No firmware provided.
 
-The owner reports that the experimental handset currently runs stock firmware
-with its bootloader unlocked. Its live identity, firmware and partition layout
-have not been read in this session. Preserving stock user data is not a goal.
+The owner reports stock firmware, an unlocked bootloader and **Download/Odin
+mode**, correcting the earlier recovery description. Windows detects Samsung
+USB interfaces; ADB sees no transport. Model, firmware and partition layout
+remain unverified. No phone writes, mode changes or driver changes were made.
 
 An external project for this exact model reports partial **iOS 26.6.2** boot,
 UI and touch. A separate Qualcomm project reports iOS 27.2 boot. Neither is
@@ -18,10 +19,18 @@ proof that iOS 27 works on this handset. See the [pinned sources](SOURCES.md).
 
 ## Next step
 
-Review the [initial audit specification](SPEC.md): establish whether the
-published S10+ baseline can be reproduced, including build dependencies and
-licensing, before choosing a hardware experiment or attempting iOS 27.
+Resolve the [audit blockers](docs/development.md): Apple build inputs, a
+private-image dependency in source preparation, incomplete dependency pins and
+licensing, and six failing upstream fixture tests. Twelve packaging tests and
+one launch-cache model passed; none establishes a working handset image.
+
+A standard GitHub macOS ARM64 runner with Xcode 27.1 is a possible build host,
+not a validated build route. Recommend a separately approved metadata-only CI
+preflight before downloads/builds. No workflow has been added or run.
+
+[Audit evidence](docs/evidence/2026-12-02-audit.md) |
+[Approved scope](SPEC.md) | [Task status](tasks/todo.md)
 
 Read [CONSTRAINTS.md](CONSTRAINTS.md) before contributing. No phone writes are
-authorized by repository setup. No upstream code has been imported, and no
+authorized by repository setup. No upstream code has been committed, and no
 project licence has been selected yet; public visibility is not a licence.

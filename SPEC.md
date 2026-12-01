@@ -1,6 +1,10 @@
 # Initial specification: source and reproducibility audit
 
-Status: **proposed for owner review**, 2026-12-02.
+Status: **read-only audit approved by the owner**, 2026-12-02.
+The owner initially reported recovery, then corrected this to Download/Odin.
+Approval covers source/dependency inspection and bounded, privacy-minimized
+device reads, not flashing, formatting, mounting filesystems or mode changes.
+The first audit result is recorded in `docs/evidence/2026-12-02-audit.md`.
 
 ## Objective
 
@@ -54,7 +58,7 @@ git ls-files
 
 These are documentation/repository checks, not kernel or device tests.
 
-## Acceptance criteria for the proposed audit
+## Acceptance criteria for the approved audit
 
 - Inventory exact source, firmware, toolchain and proprietary input dependencies.
 - Check licence notices and whether the documented UEFI/build inputs are public.
@@ -70,7 +74,9 @@ These are documentation/repository checks, not kernel or device tests.
 First review documentation links, exact revisions and publication contents.
 New executable logic requires actual-code RED/GREEN tests before acceptance.
 Host tests, a linked kernel, installed bytes and runtime remain separate results.
-The owner must review this scope before implementation planning starts.
+The owner approved this scope before planning. The audit is tracked in
+`tasks/plan.md` and `tasks/todo.md`; any hardware-write experiment remains a
+separate approval gate.
 
 Open questions: compatible Apple build-host availability, complete upstream
 dependencies, licence choice and exact current handset firmware/layout.

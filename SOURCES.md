@@ -1,7 +1,8 @@
 # Pinned source survey
 
-Retrieved 2026-12-02. This is a documentation survey, not an independent hardware
-reproduction or a completed source-code/licensing audit.
+Retrieved 2026-12-02. The initial survey is followed by a
+[scoped source audit](docs/development.md), not an independent iOS hardware
+reproduction or a complete licensing/security clearance.
 
 ## 1. Exact-device baseline: beyond2lte-ios
 
@@ -46,10 +47,41 @@ The [ARM64e profile documentation][unixnu-arm64e] requires usable native PAC
 on all enabled CPUs and explicitly limits supported profiles/devices. It is
 not a drop-in solution for an Exynos target that needs instruction compatibility.
 
+## 4. External S10+ UEFI dependency
+
+Repository: <https://github.com/orhunnx/beyond2lte-uefi>
+
+Observed `master` revision: `f122c7024c5eeef2c8c78dfd08c62708c9ef823d`.
+This is an audit reference, **not an identified known-good dependency revision
+of the XNU checkpoint**.
+
+The [overlay README][uefi-readme] and [build guide][uefi-build] require an external
+Mu-Silicium tree. Its [launcher][uefi-launcher] modifies that tree and includes
+Windows/ACPI-related paths; it was inspected, not executed. No general licence
+file was found in the enumerated tree. Source/derived-input provenance needs
+per-file review before reuse.
+
+## 5. Possible macOS build host
+
+Official runner-image revision:
+`c68f528d24b974ac5f3a3f9ddfc66126928482a8`.
+
+The [xcode-27 ARM64 image inventory][runner-xcode] lists Xcode 27.1 by default,
+macOS 27.0.1 and image version `20261123.0387.2`. The separate
+[macos-26 image][runner-macos26] lists Xcode 26.6 by default, not 27.1.
+These are published inventories, not results from a job in this repository.
+
+[GitHub runner documentation][runner-docs] describes standard macOS ARM64
+runners for public repositories; [billing documentation][runner-billing]
+distinguishes free standard public-repository usage from paid larger runners.
+No CI job, binary-input download or artifact publication was added/run in this
+audit. A runner preflight requires separate approval.
+
 ## Decisions not yet made
 
-No source has been forked or imported into this repository. These references
-are evaluation inputs, not endorsed dependencies. Public source availability
+The S10+ source was checked out only under ignored `upstream/`; no third-party
+code was committed. These references are evaluation inputs, not endorsed
+dependencies. Public source availability
 does not establish complete licensing, build reproducibility or permission to
 redistribute Apple/Samsung binaries. Those checks remain open.
 
@@ -60,3 +92,10 @@ redistribute Apple/Samsung binaries. Those checks remain open.
 [b2l-latest]: https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/docs/0100-userspace-findings.md
 [hakios-boot]: https://github.com/oosexgang/hakios-xnu-kernel/blob/d07af09f92ab284d73f00969803dbda04d59b796/Documentation/darwin26-boot.md
 [unixnu-arm64e]: https://github.com/UniXNU/UniXNU/blob/137740473de6ce9026484f69eb3c5d1703cf77ee/docs/porting/arm64e.md
+[uefi-readme]: https://github.com/orhunnx/beyond2lte-uefi/blob/f122c7024c5eeef2c8c78dfd08c62708c9ef823d/README.md
+[uefi-build]: https://github.com/orhunnx/beyond2lte-uefi/blob/f122c7024c5eeef2c8c78dfd08c62708c9ef823d/BUILD.md
+[uefi-launcher]: https://github.com/orhunnx/beyond2lte-uefi/blob/f122c7024c5eeef2c8c78dfd08c62708c9ef823d/yap.sh
+[runner-xcode]: https://github.com/actions/runner-images/blob/c68f528d24b974ac5f3a3f9ddfc66126928482a8/images/macos/xcode-27-arm64-Readme.md
+[runner-macos26]: https://github.com/actions/runner-images/blob/c68f528d24b974ac5f3a3f9ddfc66126928482a8/images/macos/macos-26-arm64-Readme.md
+[runner-docs]: https://docs.github.com/en/actions/reference/runners/github-hosted-runners
+[runner-billing]: https://docs.github.com/en/billing/concepts/product-billing/github-actions
