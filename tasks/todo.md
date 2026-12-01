@@ -44,18 +44,22 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
   - Dependencies: approved preflight scope.
   - Local result: 17 tests passed; the deliberately inverted Xcode acceptance
     was caught, then restored. Real Windows execution rejects before host probes.
-- [ ] **6. Publish manual workflow**
+- [x] **6. Publish manual workflow**
   - Acceptance: manual-only, pinned checkout, read-only token, no retained
     credentials, installs, builds, inputs or artifact uploads.
   - Verify: workflow lint, boundary tests, staged review and remote source identity.
   - Files: `.github/workflows/macos-preflight.yml`, `README.md`.
   - Dependencies: 5.
   - Local result: 22 project tests passed, actionlint passed; an unknown runner
-    label was rejected. Publication and the real run remain pending.
-- [ ] **7. Real runner observation**
+    label was rejected. Published source:
+    `8c96454a88f530f799719aab94ff7c079cf54b82`; all 17 files byte-verified remotely.
+- [x] **7. Real runner observation**
   - Acceptance: one run's ID, source commit, conclusion and sanitized readings
     recorded; build/device acceptance stays unclaimed.
   - Verify: completed Actions run and public evidence readback.
   - Files: `docs/evidence/2026-12-02-macos-preflight.md`,
     `docs/evidence/2026-12-02-macos-preflight.json`, `docs/development.md`.
   - Dependencies: 6.
+  - Result: run `46773756786`, attempt 1, completed successfully; 22 tests passed,
+    sanitized metadata captured, zero artifacts. Build clearance remains BLOCKED;
+    kernel/firmware build, image readback and iOS runtime remain NOT_RUN.

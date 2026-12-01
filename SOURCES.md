@@ -76,7 +76,8 @@ runners for public repositories; [billing documentation][runner-billing]
 distinguishes free standard public-repository usage from paid larger runners.
 No CI job, binary-input download or artifact publication was added/run in this
 initial audit. The owner subsequently approved the metadata-only preflight in
-`SPEC.md`; actual run results will be recorded separately from image inventories.
+`SPEC.md`; its [actual run evidence][preflight-evidence] is separate from the
+published image inventories. This establishes host metadata, not build readiness.
 
 ## 6. Metadata preflight tooling
 
@@ -131,3 +132,4 @@ redistribute Apple/Samsung binaries. Those checks remain open.
 [runner-standard-source]: https://github.com/github/docs/blob/main/data/reusables/actions/supported-github-runners.md
 [actionlint-labels]: https://github.com/rhysd/actionlint/blob/v1.7.12/rule_runner_label.go
 [actionlint-config]: https://github.com/rhysd/actionlint/blob/v1.7.12/docs/config.md
+[preflight-evidence]: docs/evidence/2026-12-02-macos-preflight.md

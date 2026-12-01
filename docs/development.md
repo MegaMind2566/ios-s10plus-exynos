@@ -162,7 +162,7 @@ environment, host paths or command output.
 Job timeout: five minutes; checkout/collector: two minutes each; tests: one minute.
 Only `workflow_dispatch` can start it; it does not run on push/PR, enforce branch
 protection or gate a kernel build. No project secrets, build inputs or artifacts
-are requested. The first run remains pending until published and dispatched.
+are requested. The first completed run is recorded below.
 
 Local lint command (actionlint v1.7.12; provenance in `SOURCES.md`):
 
@@ -182,3 +182,23 @@ Local validation: **22 project tests passed, zero skipped**, including five
 workflow/config boundary checks. actionlint v1.7.12 passed with no diagnostics;
 an unknown `xcode-27-typo` label was rejected as a negative control. The pre-existing
 six upstream firmware-fixture failures remain a separate unresolved audit result.
+
+### Actual runner result
+
+[Run 46773756786](https://github.com/MegaMind2566/ios-s10plus-exynos/actions/runs/46773756786)
+completed successfully on source commit
+`8c96454a88f530f799719aab94ff7c079cf54b82`, attempt 1.
+[Dated evidence](evidence/2026-12-02-macos-preflight.md) includes the UTC times,
+runner image, sanitized collector JSON and explicit NOT_RUN boundaries.
+
+Observed: arm64/macOS 27.0.1, Xcode 27.1 (27A9275), macOS SDK 27.0,
+iPhoneOS SDK 27.1, Apple Clang 21.0.0, three logical CPUs, 7 GiB RAM and
+about 45.37 GiB free disk. All 22 project tests passed on the actual runner;
+artifact count was zero. `iasl`, `llvm-lib`, `llvm-rc` and `lld-link` were not found
+on the inspected PATH; this does not prove they are absent elsewhere.
+
+This closes host-availability/metadata uncertainty only. KDK provenance and input
+closure, private-image coupling, firmware dependency pins, licensing and the six
+upstream fixture failures remain unresolved. No build or phone operation followed.
+Next proposed scope: source-only dependency/input closure; further downloads,
+builds and hardware experiments require their own scope approval.

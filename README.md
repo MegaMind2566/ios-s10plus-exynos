@@ -26,8 +26,9 @@ one launch-cache model passed; none establishes a working handset image.
 
 A standard GitHub macOS ARM64 runner with Xcode 27.1 is a possible build host,
 not a validated build route. The approved [metadata-only workflow][preflight]
-is manual-only: project tests, sanitized host readings and a summary; no build,
-firmware/KDK downloads, binary artifacts or phone access. First run pending.
+[passed once][preflight-evidence]: actual ARM64/Xcode 27.1, SDK iOS 27.1,
+7 GiB RAM and about 45 GiB free; **22 project tests passed**.
+No build, firmware/KDK downloads, binary artifacts or phone access.
 
 [Audit evidence](docs/evidence/2026-12-02-audit.md) |
 [Approved scope](SPEC.md) | [Task status](tasks/todo.md)
@@ -37,3 +38,4 @@ authorized by repository setup. No upstream code has been committed, and no
 project licence has been selected yet; public visibility is not a licence.
 
 [preflight]: .github/workflows/macos-preflight.yml
+[preflight-evidence]: docs/evidence/2026-12-02-macos-preflight.md
