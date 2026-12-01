@@ -18,7 +18,7 @@
   - Verify: cited source paths and reviewed host-only checks where feasible.
   - Files: `docs/development.md`, `docs/evidence/2026-12-02-audit.md`.
   - Dependencies: 1 and 2.
-- [ ] **4. Publish reviewed audit**
+- [x] **4. Publish reviewed audit**
   - Acceptance: no private data, binaries or upstream code staged; remote matches commit.
   - Verify: documentation checks, actual staged diff, whitespace and remote readback.
   - Files: `README.md`, `tasks/todo.md`.
@@ -30,3 +30,6 @@ Tasks 1-3 are complete as an audit, not a passing build/device acceptance.
 The owner confirms Download/Odin, not recovery. Live model/layout reads remain
 blocked. Upstream firmware fixture suite: six failures, retained and explained.
 Next proposed scope is a metadata-only macOS runner preflight; approval pending.
+
+Publication verified: public commit `db959ad2b68f4665c4f6cfa4d139b0d118919d91`;
+all 12 project files read back byte-for-byte, with a clean local working tree.
