@@ -50,6 +50,8 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
   - Verify: workflow lint, boundary tests, staged review and remote source identity.
   - Files: `.github/workflows/macos-preflight.yml`, `README.md`.
   - Dependencies: 5.
+  - Local result: 22 project tests passed, actionlint passed; an unknown runner
+    label was rejected. Publication and the real run remain pending.
 - [ ] **7. Real runner observation**
   - Acceptance: one run's ID, source commit, conclusion and sanitized readings
     recorded; build/device acceptance stays unclaimed.

@@ -75,7 +75,31 @@ These are published inventories, not results from a job in this repository.
 runners for public repositories; [billing documentation][runner-billing]
 distinguishes free standard public-repository usage from paid larger runners.
 No CI job, binary-input download or artifact publication was added/run in this
-audit. A runner preflight requires separate approval.
+initial audit. The owner subsequently approved the metadata-only preflight in
+`SPEC.md`; actual run results will be recorded separately from image inventories.
+
+## 6. Metadata preflight tooling
+
+`actions/checkout` v7.0.1 is pinned to
+`3d3c42e5aac5ba805825da76410c181273ba90b1`.
+Reviewed [metadata][checkout-metadata], [README][checkout-readme] and
+[source orchestration][checkout-source]: Node 24, minimum runner v2.327.1,
+`contents: read` recommended, credentials removed before later steps when
+`persist-credentials: false`. No LFS/submodules, alternate repository, global
+safe-directory entry or destructive cleanup is requested. Its source is MIT
+licensed; it remains an external Actions dependency, not copied project code.
+
+Local-only workflow linter: [actionlint v1.7.12][actionlint].
+The Windows amd64 release archive was checked against the GitHub release-asset
+SHA256 `6e7241b51e6817ea6a047693d8e6fed13b31819c9a0dd6c5a726e1592d22f6e9`.
+Its MIT licence and README were retained beside the executable under ignored
+`out/tooling/`. This is a digest/provenance check, not a complete binary audit.
+No linter or Python packages are downloaded/installed on the workflow runner.
+The [pinned image-label table][runner-labels] and
+[GitHub standard-runner table][runner-standard-source] list `xcode-27`;
+actionlint's [v1.7.12 label table][actionlint-labels] does not. Its
+[documented label-extension field][actionlint-config] is restricted to that one
+exact label, with no ignored diagnostics.
 
 ## Decisions not yet made
 
@@ -99,3 +123,11 @@ redistribute Apple/Samsung binaries. Those checks remain open.
 [runner-macos26]: https://github.com/actions/runner-images/blob/c68f528d24b974ac5f3a3f9ddfc66126928482a8/images/macos/macos-26-arm64-Readme.md
 [runner-docs]: https://docs.github.com/en/actions/reference/runners/github-hosted-runners
 [runner-billing]: https://docs.github.com/en/billing/concepts/product-billing/github-actions
+[checkout-metadata]: https://github.com/actions/checkout/blob/3d3c42e5aac5ba805825da76410c181273ba90b1/action.yml
+[checkout-readme]: https://github.com/actions/checkout/blob/3d3c42e5aac5ba805825da76410c181273ba90b1/README.md
+[checkout-source]: https://github.com/actions/checkout/blob/3d3c42e5aac5ba805825da76410c181273ba90b1/src/git-source-provider.ts
+[actionlint]: https://github.com/rhysd/actionlint/releases/tag/v1.7.12
+[runner-labels]: https://github.com/actions/runner-images/blob/c68f528d24b974ac5f3a3f9ddfc66126928482a8/README.md#available-images
+[runner-standard-source]: https://github.com/github/docs/blob/main/data/reusables/actions/supported-github-runners.md
+[actionlint-labels]: https://github.com/rhysd/actionlint/blob/v1.7.12/rule_runner_label.go
+[actionlint-config]: https://github.com/rhysd/actionlint/blob/v1.7.12/docs/config.md

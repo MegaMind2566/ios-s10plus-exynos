@@ -113,8 +113,8 @@ credentials, firmware/IPSW downloads, builds, phone access or binary artifact
 uploads in that first job. KDK acquisition/provenance, workspace closure,
 licensing and the standalone-kernel coupling remain separate blockers.
 
-No Actions workflow was added/run. The phone can remain outside the experiment:
-there is currently no validated artifact to flash.
+No Actions workflow was added/run during the initial audit. The phone can remain
+outside the experiment: there is currently no validated artifact to flash.
 
 ## Approved metadata collector - 2026-12-02
 
@@ -144,3 +144,41 @@ Auxiliary tool presence means only “found on PATH”, not correct version or
 executability. Resources are observations, not build-size thresholds. Every report
 keeps build clearance BLOCKED, builds/readback/runtime NOT_RUN and phone access
 false. Windows/Linux invocation must fail before any Apple command.
+
+### Manual workflow
+
+`.github/workflows/macos-preflight.yml` uses JSON-compatible YAML so its structural
+boundary checks can parse it with the Python standard library, without adding a
+YAML dependency. The tests allow only the approved trigger, permissions, runner,
+environment, checkout options and two Python commands. They reject extra steps,
+jobs, inputs, credential persistence and failure bypasses.
+
+Checkout v7.0.1 is SHA-pinned and uses Node 24 (runner v2.327.1 or later). It checks
+out the event SHA with read-only contents permission and removes authentication
+before the test/collector steps. No global Xcode selection is changed. The hosted
+runner's setup/checkout logs are GitHub-generated; the collector does not dump its
+environment, host paths or command output.
+
+Job timeout: five minutes; checkout/collector: two minutes each; tests: one minute.
+Only `workflow_dispatch` can start it; it does not run on push/PR, enforce branch
+protection or gate a kernel build. No project secrets, build inputs or artifacts
+are requested. The first run remains pending until published and dispatched.
+
+Local lint command (actionlint v1.7.12; provenance in `SOURCES.md`):
+
+```sh
+actionlint .github/workflows/macos-preflight.yml
+```
+
+Its built-in runner-label table predates `xcode-27`. The initial lint failed on
+that label only; the pinned official runner-image README and current GitHub
+standard-runner table both list it. `.github/actionlint.yaml` adds this single
+exact known label through actionlint's label-extension field (named
+`self-hosted-runner` by that tool). It does not configure a self-hosted job,
+disable a rule, ignore diagnostics or accept wildcard labels. A boundary test
+locks the extension; a misspelled label must still fail lint.
+
+Local validation: **22 project tests passed, zero skipped**, including five
+workflow/config boundary checks. actionlint v1.7.12 passed with no diagnostics;
+an unknown `xcode-27-typo` label was rejected as a negative control. The pre-existing
+six upstream firmware-fixture failures remain a separate unresolved audit result.

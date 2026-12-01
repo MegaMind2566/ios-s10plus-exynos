@@ -25,8 +25,9 @@ licensing, and six failing upstream fixture tests. Twelve packaging tests and
 one launch-cache model passed; none establishes a working handset image.
 
 A standard GitHub macOS ARM64 runner with Xcode 27.1 is a possible build host,
-not a validated build route. Recommend a separately approved metadata-only CI
-preflight before downloads/builds. No workflow has been added or run.
+not a validated build route. The approved [metadata-only workflow][preflight]
+is manual-only: project tests, sanitized host readings and a summary; no build,
+firmware/KDK downloads, binary artifacts or phone access. First run pending.
 
 [Audit evidence](docs/evidence/2026-12-02-audit.md) |
 [Approved scope](SPEC.md) | [Task status](tasks/todo.md)
@@ -34,3 +35,5 @@ preflight before downloads/builds. No workflow has been added or run.
 Read [CONSTRAINTS.md](CONSTRAINTS.md) before contributing. No phone writes are
 authorized by repository setup. No upstream code has been committed, and no
 project licence has been selected yet; public visibility is not a licence.
+
+[preflight]: .github/workflows/macos-preflight.yml
