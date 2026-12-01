@@ -1,0 +1,34 @@
+# Private inputs, device captures and generated output.
+/out/
+/private/
+/upstream/
+/vendor/
+/firmware/
+/build/
+/downloads/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Credentials and private key material.
+.env
+.env.*
+*.pem
+*.key
+*.p12
+
+# Firmware, disk images, SDKs and binary build products.
+*.ipsw
+*.im4p
+*.img
+*.dmg
+*.apfs
+*.hfs
+*.bin
+*.efi
+*.fd
+*.elf
+*.zip
+*.tar
+*.tar.md5
+*.pkg

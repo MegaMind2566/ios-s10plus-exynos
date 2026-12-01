@@ -1,0 +1,62 @@
+# Pinned source survey
+
+Retrieved 2026-12-02. This is a documentation survey, not an independent hardware
+reproduction or a completed source-code/licensing audit.
+
+## 1. Exact-device baseline: beyond2lte-ios
+
+Repository: <https://github.com/orhunnx/beyond2lte-ios>
+
+Revision: `9c6bae4dab4345ff537b1fc2c9de90ae01362c4b`.
+
+- [Device status and boot chain][b2l-status]: targets SM-G975F / Exynos 9820.
+  Reports eight-core startup, native UFS, HFS root and partial SpringBoard/touch.
+- [Userspace identity][b2l-version]: iOS **26.6.2, build 23G90**.
+  This historical build note's failure is not the latest runtime status.
+- [Build dependencies][b2l-build]: Apple Silicon Mac, Xcode 27.1, external
+  SDK/KDK inputs and a separate beyond2lte UEFI firmware dependency.
+- [Later runtime findings][b2l-runtime]: Settings opens according to the owner;
+  icons/materials remain incorrect and native app staging rejects HFS.
+- [Latest recorded findings at this revision][b2l-latest]: touch-profile
+  selection confirmed in logs; rendering/assertion and migration gaps remain.
+
+The README does not claim working Mali acceleration, Wi-Fi networking,
+complete audio/telephony or suspend. Software ARM64e compatibility is not
+hardware PAC security. No iOS 27 runtime on S10+ is established by these files.
+
+## 2. Newer userspace comparison: HakiOS
+
+Repository: <https://github.com/oosexgang/hakios-xnu-kernel>
+
+Revision: `d07af09f92ab284d73f00969803dbda04d59b796`.
+
+[Bring-up notes][hakios-boot] report iOS 27.2 userspace, build 24B119, reaching
+Renoir's home screen on Snapdragon 780G in a RAM-only boot on 2026-11-10.
+The recorded configuration uses software graphics (`gpu=0`) and has incomplete
+UI effects. This is Qualcomm evidence, not Exynos device support. The notes
+also identify working-tree/loader inputs that need a reproducibility review.
+
+## 3. Alternative framework: UniXNU
+
+Repository: <https://github.com/UniXNU/UniXNU>
+
+Revision: `137740473de6ce9026484f69eb3c5d1703cf77ee`.
+
+The [ARM64e profile documentation][unixnu-arm64e] requires usable native PAC
+on all enabled CPUs and explicitly limits supported profiles/devices. It is
+not a drop-in solution for an Exynos target that needs instruction compatibility.
+
+## Decisions not yet made
+
+No source has been forked or imported into this repository. These references
+are evaluation inputs, not endorsed dependencies. Public source availability
+does not establish complete licensing, build reproducibility or permission to
+redistribute Apple/Samsung binaries. Those checks remain open.
+
+[b2l-status]: https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/README.md
+[b2l-version]: https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/docs/build-0015-arm64e.md
+[b2l-build]: https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/docs/build.md
+[b2l-runtime]: https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/docs/0099-userspace-findings.md
+[b2l-latest]: https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/docs/0100-userspace-findings.md
+[hakios-boot]: https://github.com/oosexgang/hakios-xnu-kernel/blob/d07af09f92ab284d73f00969803dbda04d59b796/Documentation/darwin26-boot.md
+[unixnu-arm64e]: https://github.com/UniXNU/UniXNU/blob/137740473de6ce9026484f69eb3c5d1703cf77ee/docs/porting/arm64e.md

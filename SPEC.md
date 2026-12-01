@@ -1,0 +1,76 @@
+# Initial specification: source and reproducibility audit
+
+Status: **proposed for owner review**, 2026-12-02.
+
+## Objective
+
+Determine whether the published `beyond2lte-ios` baseline is reproducible and
+is a defensible starting point for iOS 27 research on the owner's S10+ Exynos.
+Success for this first phase is an evidence-backed go/no-go assessment, not a
+phone that already runs iOS 27.
+
+## Scope and assumptions
+
+- Target SM-G975F/DS / Exynos 9820, not a Snapdragon S10+.
+- Treat stock firmware and an unlocked bootloader as owner-reported inputs
+  until verified on the device. User-data preservation is not an objective.
+- Prefer evaluating the existing 26.6.2 device baseline to inventing a port
+  from scratch. This is a proposed starting point, not an accepted dependency.
+- Inspect sources without executing upstream build/flash scripts.
+- No upstream code import, binary redistribution, hardware writes or CI
+  deployment belongs to this documentation bootstrap.
+
+## Inputs and host
+
+Use the immutable revisions in `SOURCES.md`. The upstream build notes describe
+an Apple Silicon Mac, Xcode 27.1, Apple SDKs and KDK 26.5 build 25F71.
+The current host is Windows; Git, Python and WSL were detected. A compatible
+Apple build environment and the complete dependency set are **not verified**.
+Do not assume WSL alone can reproduce the documented build.
+
+## Structure and style
+
+- `README.md`: actual project status and the current next step.
+- `SOURCES.md`: pinned references and evidence limits.
+- `CONSTRAINTS.md`, `AGENTS.md`: safety, publication and agent boundaries.
+- Future detailed audit/build findings: `docs/development.md`.
+- Future experiment records: `docs/evidence/YYYY-MM-DD-topic.md`.
+- Future reusable code and regression tests: `scripts/` and `tests/`.
+
+There is no implementation language or build recipe selected in this phase.
+Use explicit paths and versioned citations. Example evidence wording:
+`Upstream-reported runtime; not reproduced on the owner's handset.`
+Follow upstream style and preserve licence notices if code reuse is approved.
+
+## Current verification commands
+
+Run from the repository root:
+
+```sh
+git status --short
+git diff --cached --check
+git ls-files
+```
+
+These are documentation/repository checks, not kernel or device tests.
+
+## Acceptance criteria for the proposed audit
+
+- Inventory exact source, firmware, toolchain and proprietary input dependencies.
+- Check licence notices and whether the documented UEFI/build inputs are public.
+- Separate missing files, untested paths and placeholders from implemented code.
+- Assess the ARM64e compatibility mechanism, CPU-rendered display path and the
+  gaps between 26.6.2 and 27 without claiming universal instruction coverage.
+- Record a reproducible build route or a concrete blocker; do not invent commands.
+- Propose one bounded hardware experiment only after live model/layout checks,
+  rollback prerequisites and a separate explicit write approval.
+
+## Testing and approval boundaries
+
+First review documentation links, exact revisions and publication contents.
+New executable logic requires actual-code RED/GREEN tests before acceptance.
+Host tests, a linked kernel, installed bytes and runtime remain separate results.
+The owner must review this scope before implementation planning starts.
+
+Open questions: compatible Apple build-host availability, complete upstream
+dependencies, licence choice and exact current handset firmware/layout.
