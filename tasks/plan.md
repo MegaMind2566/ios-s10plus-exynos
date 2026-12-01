@@ -31,3 +31,17 @@ No code is imported into this repository from the audit checkouts.
 - `docs/development.md`: dependency audit, reproducibility assessment and next step.
 - `docs/evidence/2026-12-02-audit.md`: compact observed results and test limits.
 - Updated README status with no implied kernel build or iOS execution.
+
+## Approved continuation: macOS metadata preflight
+
+Owner approval: 2026-12-02; the initial audit tasks above remain historical.
+
+1. Add failing standard-library tests, then the bounded metadata collector.
+2. Add a manual-only, read-permission workflow; validate its syntax and safety
+   boundaries locally before publishing.
+3. Dispatch one run, wait for its completion and inspect the source-linked
+   result. Record sanitized evidence without committing raw logs.
+
+Scope is the approved extension in `SPEC.md`. No package/binary input downloads,
+builds, artifact uploads or phone operations. Missing build dependencies remain
+blocked even if the core host metadata preflight succeeds.

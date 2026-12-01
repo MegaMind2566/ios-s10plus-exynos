@@ -115,3 +115,32 @@ licensing and the standalone-kernel coupling remain separate blockers.
 
 No Actions workflow was added/run. The phone can remain outside the experiment:
 there is currently no validated artifact to flash.
+
+## Approved metadata collector - 2026-12-02
+
+The owner approved publishing and running a manual metadata-only preflight.
+`scripts/macos-preflight.py` uses only Python's standard library. Run the project
+tests from the repository root (these do not run the upstream audit suites):
+
+```sh
+python -m unittest discover -s tests -v
+```
+
+The first run failed because the collector was absent (RED); after implementation,
+17 tests passed (GREEN). A deliberately inverted Xcode-version check made the
+valid-metadata regression fail; the condition was restored. The real subprocess
+test checks small-output acceptance and oversized-output rejection using Python,
+not Apple tools or a phone.
+
+The collector requires Darwin/arm64 and the exact Xcode 27.1 `DEVELOPER_DIR`
+before probing. It calls seven fixed version/resource commands with a ten-second
+timeout, no shell/stdin and discarded stderr. Raw stdout is held in an automatically
+closed temporary file, not printed; at most 4096 bytes per probe are read for parsing.
+Only numeric versions, an Apple build token, resource integers and tool-presence
+booleans are published. Other compiler lines, including installation paths, are
+discarded. A malformed required result yields a generic error and exit status 1.
+
+Auxiliary tool presence means only “found on PATH”, not correct version or
+executability. Resources are observations, not build-size thresholds. Every report
+keeps build clearance BLOCKED, builds/readback/runtime NOT_RUN and phone access
+false. Windows/Linux invocation must fail before any Apple command.

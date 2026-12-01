@@ -80,3 +80,28 @@ separate approval gate.
 
 Open questions: compatible Apple build-host availability, complete upstream
 dependencies, licence choice and exact current handset firmware/layout.
+
+## Approved extension: metadata-only macOS runner preflight
+
+Owner approval: 2026-12-02, including publishing and manually starting the
+workflow. This does not authorize a kernel/firmware build or a device operation.
+
+- Use the standard `xcode-27` ARM64 runner and select Xcode 27.1 through the
+  job's `DEVELOPER_DIR`, without changing the runner's global Xcode selection.
+- Trigger only with `workflow_dispatch`, with no user-provided inputs.
+- Give the job only `contents: read`; pin checkout and do not retain credentials.
+- Use a Python standard-library collector and `unittest` regression tests.
+- Collect only OS/architecture, selected Xcode/SDK/compiler versions, numeric
+  CPU/RAM/disk readings and allowlisted tool-presence booleans.
+- Bound subprocess time/output and omit raw stderr, environment dumps, paths,
+  hostnames and identifiers. Write only sanitized JSON and a job summary.
+- Fail the core preflight for a wrong platform/Xcode, failed probe or malformed
+  required reading. Report unavailable auxiliary tools and keep build clearance
+  BLOCKED; successful metadata collection is not build/runtime acceptance.
+- No package installation, firmware/IPSW/KDK download, upstream execution,
+  build, secret access, device connection or binary artifact upload.
+
+Verification: RED/GREEN collector tests, workflow lint and boundary checks,
+then one real manual run tied to the published source commit. Record its ID,
+conclusion and sanitized readings in dated evidence. Do not retry a failed run
+without diagnosing the cause.
