@@ -993,6 +993,13 @@ The existing 224 Python checks pass. This is local parser work only: no actual
 spawn code has yet been acquired, interpreted or run, and no ABI changed.
 Private test logs: `out/experiments/ios27-spawn-reader-01/`.
 
+The original targeted export/function-boundary decoder adds three Go tests
+(eight total for this reader): exact regular exports only, cycle/overflow/
+ambiguity refusal, explicit terminated function starts and a 4096-byte function
+ceiling. Interior exports, missing starts, reexports and resolvers fail rather
+than trigger a code scan. RED/GREEN logs are retained; actual acquisition and
+kernel adaptation are still NOT RUN.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the
