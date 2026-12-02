@@ -5,7 +5,7 @@ Independent research toward **iOS 27 on Samsung Galaxy S10+ SM-G975F/DS**
 
 ## Status - 2026-12-02
 
-**Initial source audit completed: build and flashing are NOT READY.**
+**Kernel-only source preparation verified: build and flashing are NOT READY.**
 No kernel compiled or iOS boot reproduced by this project. No firmware provided.
 
 The owner reports stock firmware, an unlocked bootloader and **Download/Odin
@@ -19,16 +19,19 @@ proof that iOS 27 works on this handset. See the [pinned sources](SOURCES.md).
 
 ## Next step
 
-Resolve the [audit blockers](docs/development.md): Apple build inputs, a
-private-image dependency in source preparation, incomplete dependency pins and
-licensing, and six failing upstream fixture tests. Twelve packaging tests and
-one launch-cache model passed; none establishes a working handset image.
+Resolve the remaining [audit blockers](docs/development.md): Apple build inputs,
+incomplete dependency pins and licensing, and six failing upstream fixture tests.
+The original upstream preparation route still requires private image data.
+Twelve packaging tests and one launch-cache model passed; none establishes a
+working handset image.
 
 The [source-only follow-up][input-closure] locates the private-payload dependency,
 an older pre-bootstrap source control and the required kernel-only profile seam.
-It also identifies a retained `cc_kext` link input. Next proposed experiment:
-implement/test that explicit profile, not build or flash. No profile change or
-build has been performed; firmware-only failures remain separate from the kernel.
+The [kernel-only preparer][kernel-only] is now implemented and exercised on real
+pinned sources: **all 59 patches applied, no private iOS payload needed, 42 local
+project tests passed**. This prepares source only, not a kernel or phone image.
+The first build still needs verified SDK/KDK, `cc_kext` and staged dependencies;
+firmware-only failures remain separate. No money spent or phone writes performed.
 
 A standard GitHub macOS ARM64 runner with Xcode 27.1 is a possible build host,
 not a validated build route. The approved [metadata-only workflow][preflight]
@@ -46,3 +49,4 @@ project licence has been selected yet; public visibility is not a licence.
 [preflight]: .github/workflows/macos-preflight.yml
 [preflight-evidence]: docs/evidence/2026-12-02-macos-preflight.md
 [input-closure]: docs/evidence/2026-12-02-input-closure.md
+[kernel-only]: docs/evidence/2026-12-02-kernel-only.md

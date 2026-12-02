@@ -132,9 +132,26 @@ profile from an older public source control:
   `7bea48e5e850ab4cafbe68d3765cdaba13a86d6f`; its [pinned licence][bearssl-license]
   is MIT. Source text/metadata only; no provider was staged.
 
+## 8. Kernel-only preparation implementation
+
+The [preparation evidence][kernel-only-evidence] records the original local
+preparer at `6e2252e0833cdb06fa5042d18e7a6097b7ca568b`, real source pins,
+receipt/profile hashes and explicit build/device non-acceptance.
+No third-party source tree or patch files were committed: the existing 59-patch
+series and overlay were consumed only in ignored local work areas, preserving
+source notices and XNU's `APPLE_LICENSE`.
+
+The [Git clone documentation][git-clone] describes local cloning,
+`--no-hardlinks` and `--no-checkout`; [Git apply][git-apply] documents the
+check-before-apply operation. Commands were also exercised with real Git on the
+host and in isolated regression fixtures, not inferred from documentation alone.
+No package dependency, paid runner, new Actions dispatch or Apple binary input
+was added. The original source-audit checkout and original bootstrap path remain
+unchanged.
+
 ## Decisions not yet made
 
-The S10+ source was checked out only under ignored `upstream/`; no third-party
+Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party
 code was committed. These references are evaluation inputs, not endorsed
 dependencies. Public source availability
 does not establish complete licensing, build reproducibility or permission to
@@ -176,3 +193,6 @@ redistribute Apple/Samsung binaries. Those checks remain open.
 [hfs-notice]: https://github.com/apple-oss-distributions/hfs/blob/124b970fd5390f1c2cd6f985478616a04f6eeb1f/core/hfs_vnops.c#L1-L27
 [bearssl-commit]: https://www.bearssl.org/gitweb/?p=BearSSL;a=commit;h=7bea48e5e850ab4cafbe68d3765cdaba13a86d6f
 [bearssl-license]: https://www.bearssl.org/gitweb/?p=BearSSL;a=blob_plain;f=LICENSE.txt;hb=7bea48e5e850ab4cafbe68d3765cdaba13a86d6f
+[kernel-only-evidence]: docs/evidence/2026-12-02-kernel-only.md
+[git-clone]: https://git-scm.com/docs/git-clone
+[git-apply]: https://git-scm.com/docs/git-apply

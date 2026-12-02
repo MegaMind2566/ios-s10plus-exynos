@@ -117,3 +117,7 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
     staged review and public remote readback.
   - Files: `docs/development.md`, dated evidence, `README.md`, `SOURCES.md`.
   - Dependencies: 12.
+  - Result: all 59 real patches applied; 127 files copied; 42 project tests passed.
+    Actual-source feature-edge probes and their negative controls passed.
+    Full SDK/KDK translation units/link remain BLOCKED; no phone operation or cost.
+    Publication/readback pending.

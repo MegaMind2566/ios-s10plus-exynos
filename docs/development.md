@@ -38,6 +38,8 @@ That is expected for external inputs, not proof the upstream runtime is false.
    The documented IPSW-free standalone-kernel path is therefore not independently
    reproducible through the current preparation entry point without addressing
    this coupling. Removing guards or inventing a payload is not a solution.
+   The later separate kernel-only preparer avoids this dependency for source
+   preparation; the original upstream entry point remains unchanged.
 2. **Apple build environment is not prepared here.** `build-kernel.sh` requires
    `KDKROOT` and `B2L_DEPSROOT`; `build-firehose.sh` sources an ignored
    `out/build-env-0063/env.sh` before `xcodebuild`. The full construction of that
@@ -448,7 +450,8 @@ its regression compares two actual local commits.
 The actual preparer also completed on the real pinned source: **59 patches
 applied, private payload absent, generator not invoked**, both source inputs
 unchanged. This is stronger than the earlier patch-path inventory but still not
-a kernel build. Detailed dated evidence records source/profile hashes.
+a kernel build. [Dated evidence](evidence/2026-12-02-kernel-only.md) records
+source/profile hashes and the exact implementation commit.
 
 WSL GCC 13.3.0 preprocessed include/call blocks extracted verbatim from the actual
 prepared persona/exec sources with the generated profile header. Both passed

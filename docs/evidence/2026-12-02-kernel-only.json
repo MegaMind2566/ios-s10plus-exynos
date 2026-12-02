@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-02",
+  "scope": "approved_kernel_only_preparation_no_spending",
+  "implementation_commit": "6e2252e0833cdb06fa5042d18e7a6097b7ca568b",
+  "implementation_sha256": "04a7ec0dad69fa2c4a16106c493e78b200e00ac9307e89a1325dabe5a09b8a9b",
+  "source_revisions": {
+    "port": "9c6bae4dab4345ff537b1fc2c9de90ae01362c4b",
+    "xnu": "ac9718fb1af618d5ce8678d0dc6e8a58f252216f"
+  },
+  "actual_preparation": {
+    "status": "PREPARED",
+    "profile": "kernel-only",
+    "patches_applied": 59,
+    "copied_files": 127,
+    "receipt_sha256": "c54378994ac53605535c9ecdf4b33661e103d3af640c1350d5c129df362e3dd7",
+    "patch_series_sha256": "1544c06ff09d0a6b3e8eeb289b803015a26126858bd67e19e0d7407481bc5f78",
+    "input_checkouts_unchanged": true,
+    "source_licence_retained": true,
+    "generator_invoked": false,
+    "ios_image_access": false,
+    "private_payload_present": false,
+    "output_reuse_negative_control": {"exit_status": 1, "error": "output_exists", "receipt_unchanged": true},
+    "profile_file_sha256": {
+      "bsd/kern/b2l_kernel_build_profile.h": "ba57b8076097eb73d69eb294a863daf56cb162478ab058c1aadbef8917b2f055",
+      "bsd/kern/b2l_persona_seed.c": "e73d88c178ed5061ff9ca64cc2564f58072aeee2b1594e1fca7d39310831dbe2",
+      "bsd/kern/kern_exec.c": "d6f84539ea0a0e8723a27bee45ae51f4774b33426057d79ffca519d6b2b9d3ae"
+    }
+  },
+  "local_tests": {"run": 42, "passed": 42, "failed": 0, "skipped": 0},
+  "host": {"os": "Windows", "python": "3.14.2", "git": "2.55.0.windows.3"},
+  "edge_preprocessing": {
+    "level": "actual_source_blocks_with_error_only_canary_headers",
+    "compiler_environment": "WSL Linux x86_64",
+    "compiler": "GCC 13.3.0",
+    "persona_host_test_macro_defined": false,
+    "persona_kernel_only_exit_status": 0,
+    "exec_kernel_only_exit_status": 0,
+    "persona_bootstrap_enabled_control_exit_status": 1,
+    "exec_bootstrap_enabled_control_exit_status": 1,
+    "profile_bytes_identical_to_final_preparation": true,
+    "complete_production_translation_units": "BLOCKED_SDK_KDK_HEADERS",
+    "kernel_link": "NOT_RUN"
+  },
+  "boundaries": {
+    "paid_operations_performed": false,
+    "new_actions_dispatch": false,
+    "apple_binary_inputs_downloaded": false,
+    "sdk_kdk_acquired": false,
+    "third_party_source_committed": false,
+    "kernel_build": "NOT_RUN",
+    "firmware_build": "NOT_RUN",
+    "image_packaging": "NOT_RUN",
+    "image_readback": "NOT_RUN",
+    "ios_runtime": "NOT_RUN",
+    "phone_access": false,
+    "device_writes": false,
+    "build_clearance": "BLOCKED",
+    "packaging_clearance": "BLOCKED"
+  }
+}
