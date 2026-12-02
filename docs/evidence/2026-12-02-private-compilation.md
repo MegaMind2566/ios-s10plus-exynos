@@ -20,6 +20,7 @@ Its `--ios` output contains 76 versions and ends at **17.3**: this old pinned
 version is not silently described as defining iOS 26.5 or 27. The intended kernel
 target remains the audited baseline; actual build compatibility remains to test.
 Per-file generated-header notices were preserved; no generated file is published.
+A second install invocation left all 12 regular-file hashes unchanged.
 
 ## Real host cryptography checks
 
@@ -56,6 +57,8 @@ access (`BR_LE_UNALIGNED=0`, `BR_BE_UNALIGNED=0`), with no sanitizer suppression
 All source inputs/assertions remain unchanged. These are separate completed
 host checks, **not an aggregate production kernel build or runtime proof**.
 Earlier failures/raw logs remain only in the owned ignored work directories.
+The host-tested AES/MD5 overlay files were also byte-compared with the actual
+prepared XNU copies and matched.
 
 ## Native build experiment
 
@@ -75,4 +78,9 @@ The installed SDK/root and isolated paths are passed explicitly.
 Focused RED initially failed because the experiment driver was absent. GREEN:
 **11 new tests / 109 project tests**, zero skipped. Five workflows passed
 actionlint. A deliberate in-memory mutation allowing a forbidden make target was
-detected. Native execution is pending at this source checkpoint.
+detected.
+
+[Native run 46858915509](https://github.com/MegaMind2566/ios-s10plus-exynos/actions/runs/46858915509)
+was dispatched on source `777f0d1c31179eaa5927fe5667b3a27cabd1d667`.
+Its result is pending; a dispatch is not successful staging, header generation
+or a kernel build. No artifact export is configured.

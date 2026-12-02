@@ -635,6 +635,42 @@ legal clearance and flash readiness are not inferred from private use or a build
 The driver and workflow passed **109 project tests** and workflow lint locally;
 the first native experiment is pending.
 
+### Reproducing the completed Linux host checks
+
+Use the already verified/extracted Clang 18 tools and sanitizer runtime, the
+unchanged pinned port and the actual staged kernel workspace. Keep raw logs and
+temporary binaries in an owned ignored directory. The significant command
+settings are:
+
+```sh
+export UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1
+export ASAN_OPTIONS=halt_on_error=1:detect_leaks=1
+export CC="$CLANG -DBR_LE_UNALIGNED=0 -DBR_BE_UNALIGNED=0"
+```
+
+For AES, the sole source-list adaptation is to add the actual XNU `cc_abort.c`
+alongside `cccbc.c`, `cc_clear.c` and `cc_try_abort.c`; retain every original
+assertion and all sanitizer flags. No error stub or `CC_PROVIDES_ABORT=0` is
+equivalent. The unchanged script can be adapted in memory, preserving its
+original `__file__`, without editing the input checkout:
+
+```python
+source = script.read_text()
+old = "('cccbc','cc_clear','cc_try_abort')"
+new = "('cccbc','cc_clear','cc_try_abort','cc_abort')"
+assert source.count(old) == 1
+sys.argv = [str(script), str(xnu)]
+exec(compile(source.replace(old, new), str(script), "exec"),
+     {"__file__": str(script), "__name__": "__main__"})
+```
+
+For MD5 on Linux, additionally pass `-DKERNEL=1 -idirafter <actual-xnu>/bsd`
+through `CC`, so the real MD5 kernel-type branch and real BSD machine limits are
+available. Run the unchanged `tests/test_md5_provider.py <actual-xnu>`.
+This is a host fixture configuration, not a substitute SDK or production TU.
+The default x86 unaligned path must remain a failing fatal-UBSan negative control;
+do not accept exit 0 without checking sanitizer diagnostics.
+
 [input-prepare]: https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/scripts/prepare-xnu.sh#L70-L96
 [input-bootstrap]: https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/scripts/build-userspace-bootstrap.py#L9-L42
 [input-persona]: https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/xnu-overlay/bsd/kern/b2l_persona_seed.c#L97-L106
