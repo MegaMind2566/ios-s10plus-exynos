@@ -5,8 +5,8 @@ Independent research toward **iOS 27 on Samsung Galaxy S10+ SM-G975F/DS**
 
 ## Status - 2026-12-02
 
-**EFI loader and 4 MiB firmware compiled; XNU and flashing are NOT READY.**
-No kernel compiled or iOS boot reproduced by this project. No firmware provided.
+**XNU build command succeeded; artifact verification and flashing are NOT READY.**
+EFI loader and 4 MiB firmware compiled. No iOS boot reproduced; no firmware provided.
 
 The owner reports stock firmware, an unlocked bootloader and **Download/Odin
 mode**, correcting the earlier recovery description. The initial Windows query
@@ -56,8 +56,10 @@ has generated the real pinned availability tool and completed strict AES/MD5 hos
 checks, preserving diagnosed failures. A new manual native compilation experiment
 keeps every binary/input/raw log private and uploads no artifacts. The first run
 completed real provider/runtime staging, KDK merge and **native XNU header export**,
-then firehose failed on a missing SDK header. The real-header correction passed
-**111 local project tests**; firehose/kernel compilation is not yet complete.
+then firehose failed on a missing SDK header. The follow-up built real ARM64
+firehose and XNU `make build` returned 0, but the checker searched the wrong
+output name/root. The corrected locator/loader-parser validation passed **115
+local project tests**; actual kernel-artifact inspection remains pending.
 
 A standard GitHub macOS ARM64 runner with Xcode 27.1 is a possible build host,
 not a validated build route. The approved [metadata-only workflow][preflight]

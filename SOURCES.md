@@ -272,6 +272,17 @@ has only sources/frameworks/headers phases, no shell phase/custom build rule or
 target dependency. The already reviewed xcconfig supplies inherited kernel flags;
 the new experiment does not execute the ignored upstream environment launcher.
 
+Artifact-location correction is grounded in the existing XNU pin's
+[`MakeInc.def`](https://github.com/apple-oss-distributions/xnu/blob/ac9718fb1af618d5ce8678d0dc6e8a58f252216f/makedefs/MakeInc.def)
+(`mach` prefix for non-macOS),
+[`MakeInc.cmd`](https://github.com/apple-oss-distributions/xnu/blob/ac9718fb1af618d5ce8678d0dc6e8a58f252216f/makedefs/MakeInc.cmd)
+(configuration-to-object-directory mapping), and
+[`MakeInc.kernel`](https://github.com/apple-oss-distributions/xnu/blob/ac9718fb1af618d5ce8678d0dc6e8a58f252216f/makedefs/MakeInc.kernel)
+(TARGET build products versus separate symbol-install rules). The next native
+artifact check uses the real pinned port's `tests/inspect_kernel.c` and
+`uefi/XnuLoader/MachO.c`, already reviewed as actual loader/host-parser sources;
+they are not imported into this repository.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party

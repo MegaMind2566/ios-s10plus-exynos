@@ -5,6 +5,7 @@ import contextlib
 import io
 import json
 from pathlib import Path
+import struct
 import subprocess
 import sys
 import tempfile
@@ -107,6 +108,41 @@ class KernelBuildProbeTests(unittest.TestCase):
             probe.stage_target_conditionals(self.root / "missing", self.root / "deps")
         self.assertFalse((self.root / "deps").exists())
 
+    def test_artifact_lookup_uses_the_embedded_build_target_not_the_macos_install_name(self):
+        expected = self.root / "build/obj/DEVELOPMENT_ARM64_B2L/mach.development.b2l"
+        expected.parent.mkdir(parents=True)
+        # Original header-only fixture; deliberately not an EFI-loadable kernel.
+        expected.write_bytes(struct.pack("<8I", 0xFEEDFACF, 0x100000C, 0, 2, 0, 0, 0, 0))
+        kernel, info = probe.kernel_output(self.root)
+        self.assertEqual(kernel, expected)
+        self.assertEqual(info["path"], "build/obj/DEVELOPMENT_ARM64_B2L/mach.development.b2l")
+        self.assertEqual(info["bytes"], 32)
+        self.assertEqual(len(info["sha256"]), 64)
+        expected.unlink()
+        wrong = self.root / "build/sym/kernel.development.b2l"
+        wrong.parent.mkdir(parents=True)
+        wrong.write_bytes(b"must not be accepted as the embedded build output")
+        with self.assertRaisesRegex(probe.ProbeError, "kernel_build_output_missing"):
+            probe.kernel_output(self.root)
+
+    def test_wrong_cpu_subtype_or_file_kind_is_not_accepted_at_the_correct_path(self):
+        expected = self.root / "build/obj/DEVELOPMENT_ARM64_B2L/mach.development.b2l"
+        expected.parent.mkdir(parents=True)
+        for cpu, subtype, kind in ((0x1000007, 0, 2), (0x100000C, 2, 2), (0x100000C, 0, 1)):
+            expected.write_bytes(struct.pack("<8I", 0xFEEDFACF, cpu, subtype, kind, 0, 0, 0, 0))
+            with self.assertRaisesRegex(probe.ProbeError, "kernel_header_not_generic_arm64_execute"):
+                probe.kernel_output(self.root)
+
+    def test_real_loader_inspector_output_is_strictly_parsed_without_raw_output(self):
+        raw = b"ARM64 XNU: 8 segments, VA 0xfffffff007000000..0xfffffff009000000, entry 0xfffffff007004000\n"
+        report = probe.loader_inspection(raw)
+        self.assertEqual(report["segments"], 8)
+        self.assertEqual(report["entry"], 0xFFFFFFF007004000)
+        for bad in (b"PRIVATE", raw + b"PRIVATE", raw.replace(b"8 segments", b"33 segments"),
+                    raw.replace(b"entry 0xfffffff007004000", b"entry 0x1000")):
+            with self.assertRaisesRegex(probe.ProbeError, "loader_inspection_output_invalid"):
+                probe.loader_inspection(bad)
+
     def test_external_package_symlink_is_rejected_without_following_it(self):
         roots = [self.root / "first", self.root / "second"]
         for root in roots:
@@ -149,6 +185,18 @@ class KernelBuildProbeTests(unittest.TestCase):
         self.assertEqual(report["status"], "FAILED")
         self.assertEqual(report["kernel_build"], "FAILED")
         self.assertNotIn("PRIVATE", json.dumps(report))
+
+    def test_inspection_failure_does_not_turn_successful_make_into_a_compile_failure(self):
+        def fail(experiment, preflight):
+            experiment.report.update(kernel_build="MAKE_SUCCEEDED_INSPECTION_PENDING", kernel_make_exit_status=0)
+            raise probe.ProbeError("kernel_build_output_missing")
+
+        with patch.object(probe.host, "collect", return_value={"metadata_checks_passed": True, "xcode": {}}):
+            with patch.object(probe.Experiment, "compile", fail):
+                report = probe.collect(self.root / "failed-inspection")
+        self.assertEqual(report["status"], "FAILED")
+        self.assertEqual(report["kernel_make_exit_status"], 0)
+        self.assertEqual(report["kernel_build"], "ARTIFACT_INSPECTION_FAILED")
 
     def test_cli_errors_do_not_echo_arguments_or_io_paths(self):
         for error in (OSError("PRIVATE"), ValueError("PRIVATE"), probe.ProbeError("fixed_code")):

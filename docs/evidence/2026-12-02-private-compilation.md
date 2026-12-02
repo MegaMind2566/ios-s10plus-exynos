@@ -120,3 +120,46 @@ Two focused RED tests failed before that helper existed. GREEN: **13 focused /
 111 project tests**, zero skipped; workflow lint still passed. Missing/escaped
 inputs and conflicting output bytes refuse rather than being fabricated or
 overwritten. One native follow-up may exercise the diagnosed correction.
+
+## Second native result: firehose and XNU command succeed; checker path wrong
+
+[Run 46861555002](https://github.com/MegaMind2566/ios-s10plus-exynos/actions/runs/46861555002),
+source `16a30dd3f8d5f72a020071ab0afd554012097024`, completed with experiment
+status FAILED, 10:28:48–10:46:28 UTC. **111 project tests passed** on the runner.
+The [reviewed summary](2026-12-02-native-build-02.json) preserves the distinction:
+
+- The real 17,632-byte SDK header was copied and matched both provider manifests.
+- **Firehose built successfully**, with one independently header-checked
+  `ARM64_ALL` object and a retained archive index; its SHA256 is recorded.
+- **Every command phase, including standalone XNU `make build`, exited 0.**
+- The driver then reported `kernel_artifact_missing_or_ambiguous`. Its old
+  `kernel_build: FAILED` label described the experiment's checker failure,
+  **not a nonzero compiler/link command**. No kernel artifact bytes were inspected
+  or hashed; zero artifacts were exported. Raw reports remain local and unchanged.
+
+Pinned source inspection exposed the checker's incorrect assumptions:
+`MakeInc.def` chooses prefix **`mach` for iPhoneOS**, not the macOS prefix
+`kernel`; `MakeInc.kernel`'s `build` rules write the primary products in
+`TARGET`, while installing symbols into `SYMROOT` is separate. The exact selected
+configuration maps to
+`build/obj/DEVELOPMENT_ARM64_B2L/mach.development.b2l`.
+
+The correction checks only that canonical file, without changing any source pin,
+build flag or target and without accepting an arbitrary glob match. A successful
+make followed by inspection failure now has a distinct terminal state.
+
+The next native validation also compiles/runs the pinned real
+`tests/inspect_kernel.c` + EFI `MachO.c` parser under fatal ASan/UBSan against
+the actual artifact. That parser bounds segments/load commands/entry, rejects
+unsupported dynamic imports/fixups and is the same parser source used by the
+selected loader. Only strictly parsed numeric metadata is eligible for output.
+This is host parser acceptance, not kernel execution, image delivery or a flash.
+
+Four focused RED tests reproduced the missing output helper, strict-metadata
+parser and inspection-state issues. GREEN: **17 focused / 115 project tests**,
+zero skipped; workflow lint passed. Header-only fixtures are explicitly
+non-loadable and do not substitute for the real loader parser's native check.
+A deliberate in-memory inversion of the artifact-header guard was detected by
+the wrong-CPU/subtype/file-kind regression test. The second-run summary was
+compared with its preserved actual report, run commit and native test count.
+A single native validation of the corrected locator/parser is pending.

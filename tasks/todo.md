@@ -177,6 +177,10 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
     real staging/KDK merge/header export. Firehose failed on `TargetConditionals.h`;
     the genuine-SDK-header correction passed 111 local tests and workflow lint.
     A native follow-up is pending; the standalone kernel build was not reached.
+  - The follow-up passed 111 tests, built/checked real ARM64 firehose and completed
+    XNU `make build` with exit 0. The final artifact locator used the wrong name/
+    root; no kernel bytes were inspected. The canonical embedded-target locator
+    and real-loader parser path passed 115 local tests; native validation pending.
 - [ ] **18. Firmware, package and target readiness**
   - Acceptance: actual 4 MiB firmware with the selected loader, coherent profile,
     checked container/target capacity and a concrete recovery route.

@@ -643,6 +643,17 @@ kernel include root, checks its digest against both provider manifests and keeps
 all inherited compiler flags/targets intact. **111 local project tests passed**
 and workflow lint passed; a native follow-up is pending.
 
+That native follow-up has now passed all 111 tests, built/checked generic-arm64
+firehose and completed **standalone XNU `make build` with exit 0**. Its final
+failure was the driver's wrong artifact locator, not a nonzero compiler/link
+command. Pinned iPhoneOS rules produce
+`OBJROOT/DEVELOPMENT_ARM64_B2L/mach.development.b2l`, not a macOS-style
+`kernel.development.b2l` installed under SYMROOT. The canonical locator is now
+regression-tested and a successful make is reported separately from inspection
+failure. The real pinned EFI Mach-O parser will additionally validate the actual
+artifact under fatal sanitizers. **115 local tests passed**; native artifact
+inspection is pending and no kernel bytes have been exported/delivered.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

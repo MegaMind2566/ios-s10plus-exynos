@@ -306,3 +306,12 @@ actual installed-SDK header through the already isolated kernel include root,
 requiring byte identity with the staged providers' SDK copies. Keep `-nostdinc`,
 all pins/target flags and no-export/no-phone boundaries unchanged. One
 regression-tested native follow-up is authorized; the first failure is retained.
+
+That follow-up compiled/inspected real generic-arm64 firehose and returned 0 from
+the standalone XNU build command, but its artifact checker used a macOS filename
+and installation root. Correct only the locator to the pinned iPhoneOS build
+rule's canonical `TARGET/mach.development.b2l`; do not change targets or accept a
+generic glob fallback. Distinguish make success from artifact-inspection failure.
+One subsequent native validation may use the real pinned EFI Mach-O parser and
+standalone inspector under fatal sanitizers against the actual artifact. Export
+only bounded numeric metadata/hashes, not bytes, raw logs or a flashable image.

@@ -104,6 +104,39 @@ def stage_target_conditionals(sdk, deps):
             "source": "selected-macos-sdk", "destination": "usr/local/include/kernel/TargetConditionals.h"}
 
 
+def kernel_output(work):
+    # Pinned MakeInc.def uses "mach" for iPhoneOS; build outputs live in TARGET,
+    # not the separately installed SYMROOT. Do not select an arbitrary glob match.
+    kernel = work / "build/obj/DEVELOPMENT_ARM64_B2L/mach.development.b2l"
+    if not kernel.is_file():
+        raise ProbeError("kernel_build_output_missing")
+    if kernel.is_symlink() or not kernel.resolve().is_relative_to(work.resolve()):
+        raise ProbeError("kernel_build_output_escaped")
+    if not 32 <= kernel.stat().st_size <= 268435456:
+        raise ProbeError("kernel_build_output_invalid_size")
+    with kernel.open("rb") as stream:
+        header = stream.read(32)
+    if len(header) != 32 or struct.unpack("<4I", header[:16]) != (0xFEEDFACF, 0x100000C, 0, 2):
+        raise ProbeError("kernel_header_not_generic_arm64_execute")
+    return kernel, {
+        "path": kernel.relative_to(work).as_posix(), "bytes": kernel.stat().st_size,
+        "sha256": kdk.file_digest(kernel),
+    }
+
+
+def loader_inspection(raw):
+    match = re.fullmatch(
+        rb"ARM64 XNU: ([0-9]{1,2}) segments, VA 0x([0-9a-f]{1,16})\.\."
+        rb"0x([0-9a-f]{1,16}), entry 0x([0-9a-f]{1,16})\n?", raw,
+    )
+    if not match:
+        raise ProbeError("loader_inspection_output_invalid")
+    segments, base, end, entry = int(match[1]), int(match[2], 16), int(match[3], 16), int(match[4], 16)
+    if not (1 <= segments <= 32 and 0xFFFF000000000000 <= base <= entry < end < 1 << 64):
+        raise ProbeError("loader_inspection_output_invalid")
+    return {"segments": segments, "virtual_base": base, "virtual_end": end, "entry": entry}
+
+
 def merge_payloads(roots, destination):
     if destination.exists() or destination.is_symlink():
         raise ProbeError("kdk_merge_output_exists")
@@ -304,19 +337,30 @@ class Experiment:
 
         self.report["kernel_build"] = "ATTEMPTING"
         self.run(make_command(self.output, deps, merged, memory, "build"), "xnu_build", cwd=xnu, timeout=1800)
-        artifacts = list((self.output / "build/sym").rglob("kernel.development.b2l"))
-        if len(artifacts) != 1 or artifacts[0].is_symlink():
-            raise ProbeError("kernel_artifact_missing_or_ambiguous")
-        kernel = artifacts[0]
-        with kernel.open("rb") as stream:
-            header = stream.read(32)
-        if len(header) != 32 or struct.unpack("<4I", header[:16]) != (0xFEEDFACF, 0x100000C, 0, 2):
-            raise ProbeError("kernel_header_not_generic_arm64_execute")
-        self.report["kernel_candidate"] = {"bytes": kernel.stat().st_size, "sha256": kdk.file_digest(kernel)}
+        self.report.update(kernel_make_exit_status=0, kernel_build="MAKE_SUCCEEDED_INSPECTION_PENDING",
+                           phase="kernel_inspect")
+        self.save()
+        kernel, self.report["kernel_candidate"] = kernel_output(self.output)
+        inspector = self.output / "inspect-kernel"
+        self.run([
+            "/usr/bin/xcrun", "clang", "-arch", "arm64", "-std=c11",
+            "-Wall", "-Wextra", "-Werror", "-fsanitize=address,undefined",
+            "-fno-sanitize-recover=all", "-fno-omit-frame-pointer",
+            str(sources["port"] / "tests/inspect_kernel.c"),
+            str(sources["port"] / "uefi/XnuLoader/MachO.c"), "-o", str(inspector),
+        ], "loader_inspector_build")
+        self.env.update(UBSAN_OPTIONS="halt_on_error=1:print_stacktrace=1",
+                        ASAN_OPTIONS="halt_on_error=1:detect_leaks=1")
+        self.run([str(inspector), str(kernel)], "loader_inspect_kernel", timeout=60)
+        raw = (self.output / "loader_inspect_kernel.log").read_bytes()
+        if len(raw) > 4096:
+            raise ProbeError("loader_inspection_output_invalid")
+        self.report["loader_inspection"] = loader_inspection(raw)
+        self.report["loader_parser_sha256"] = kdk.file_digest(sources["port"] / "uefi/XnuLoader/MachO.c")
         prep.validate_repo(sources["port"].resolve(), prep.PORT_REVISION)
         prep.validate_repo(sources["xnu"].resolve(), prep.XNU_REVISION)
         self.report["baseline_inputs_unchanged"] = True
-        self.report["kernel_build"] = "BUILT_HEADER_CHECKED"
+        self.report["kernel_build"] = "BUILT_LOADER_PARSE_CHECKED"
         self.report["status"] = "COMPLETED"
 
 
@@ -340,6 +384,8 @@ def collect(output):
         experiment.report.update(status="FAILED", error="experiment_io_error")
     if experiment.report["status"] == "FAILED" and experiment.report["kernel_build"] == "ATTEMPTING":
         experiment.report["kernel_build"] = "FAILED"
+    if experiment.report["status"] == "FAILED" and experiment.report["kernel_build"] == "MAKE_SUCCEEDED_INSPECTION_PENDING":
+        experiment.report["kernel_build"] = "ARTIFACT_INSPECTION_FAILED"
     experiment.save()
     return experiment.report
 
