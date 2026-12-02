@@ -17,7 +17,7 @@ Source paths below refer to `orhunnx/beyond2lte-ios` at
 | Apple XNU | `ac9718fb1af618d5ce8678d0dc6e8a58f252216f` | Public commit resolves; not staged/built here. |
 | libpthread | `1f4f5265b319111142f1bf3a27d4484ef5a98314` | Public commit resolves; staging also needs an SDK header. |
 | HFS | `124b970fd5390f1c2cd6f985478616a04f6eeb1f` | Public commit resolves; same external SDK boundary. |
-| BearSSL | `7bea48e5e850ab4cafbe68d3765cdaba13a86d6f` | Official commit/licence checked in the follow-up; provider not staged. |
+| BearSSL | `7bea48e5e850ab4cafbe68d3765cdaba13a86d6f` | Later staged as 24 verified files; host AES recipe failed to link; see provider evidence. |
 | AvailabilityVersions | `149b1777f3e8c2133042d8e188f72e3adf6a7110` | Public commit resolves; dependency-root preparation not reproduced. |
 | libdispatch/firehose | `701f4d1a24ae9c6863901bbbb22624b7d1b87321` | Public commit resolves; requires Apple build tools. |
 | Mu Basecore | `762a65dad79e2934cddbefa467b7e2c7b5ee4bc0` | Public commit resolves; does not pin the complete firmware workspace. |
@@ -511,11 +511,20 @@ python -m unittest discover -s tests -v
 actionlint .github/workflows/macos-preflight.yml .github/workflows/kdk-inspection.yml
 ```
 
-At this checkpoint **69 project tests passed**, zero skipped. Separately, all six
+At this checkpoint **70 project tests passed**, zero skipped. Separately, all six
 upstream firmware checks passed with a fixture-only adapter adding the real pinned
 RamManager source and exact DDR anchor, without changing assertions. The unchanged
 fixture's six failures were reproduced and retained. Neither result is runtime
 or a kernel link; the original checkout was not silently repaired.
+
+### First provider staging
+
+[Provider evidence](evidence/2026-12-02-provider-staging.md) records real pinned
+BearSSL staging/idempotence in a new prepared kernel workspace. The upstream AES
+host recipe failed to link `cc_abort`, and MD5 was not reached. This is a separate
+failed host-test result, not a passing kernel compile or evidence that the full
+crypto dependency was removed. The real abort source exists, but its per-file
+corecrypto notices require licensing review before reuse/redistribution.
 
 [input-prepare]: https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/scripts/prepare-xnu.sh#L70-L96
 [input-bootstrap]: https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/scripts/build-userspace-bootstrap.py#L9-L42

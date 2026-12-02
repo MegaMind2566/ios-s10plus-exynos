@@ -188,6 +188,12 @@ and
 then exercised against the real generated FD. The online UEFI PI page returned
 403; it was not claimed as a successfully retrieved reference.
 
+The [provider follow-up](docs/evidence/2026-12-02-provider-staging.md) fetched and
+staged the already pinned official BearSSL source with its MIT notice retained.
+It also records the failed AES host-link recipe and additional per-file
+corecrypto licensing notices; neither source staging nor a root APSL file is
+treated as complete link/licence closure.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party
