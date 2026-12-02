@@ -283,6 +283,15 @@ artifact check uses the real pinned port's `tests/inspect_kernel.c` and
 `uefi/XnuLoader/MachO.c`, already reviewed as actual loader/host-parser sources;
 they are not imported into this repository.
 
+The independent BOOT inspector follows the official
+[Android boot-image header v1 layout](https://source.android.com/docs/core/architecture/bootloader/boot-image-header#boot-image-header-version-1),
+the Mu pin's `Resources/Scripts/mkbootimg.py`, and the selected port's
+`scripts/package-boot.py`, `uefi/XnuLoader/BootPayload.c` and `BootMetadata.h`.
+Only the selected unpersonalized profile is supported. These are format
+references, not imported implementations. Actual DTB bytes were compared with
+the board-overlay pin's `mu-silicium-overlay/Resources/DTBs/beyond2lte.dtb`;
+they are not a tracked Mu-root input or proof of the connected handset's layout.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party

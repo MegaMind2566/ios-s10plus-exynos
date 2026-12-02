@@ -315,3 +315,15 @@ generic glob fallback. Distinguish make success from artifact-inspection failure
 One subsequent native validation may use the real pinned EFI Mach-O parser and
 standalone inspector under fatal sanitizers against the actual artifact. Export
 only bounded numeric metadata/hashes, not bytes, raw logs or a flashable image.
+
+## Independent offline BOOT-container check
+
+Before any real package is accepted, add a pure byte inspector independent of
+the upstream pack command. Support only its audited Android v1/2048-byte-page,
+empty-ramdisk/second/recovery, unpersonalized `B2LXNU02` profile. Require explicit
+expected SHA256s for the Android component and plain ARM64 XNU payload; check
+header fields, legacy image ID, padding, trailer bounds and complete file length.
+An optional integer capacity is an offline comparison, not live target evidence.
+Never return seed/identifier bytes, execute code, write files or grant flash
+clearance. Synthetic fixtures test this inspector only; no fixture may be
+packaged or described as a real kernel or phone image.

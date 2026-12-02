@@ -654,6 +654,40 @@ failure. The real pinned EFI Mach-O parser will additionally validate the actual
 artifact under fatal sanitizers. **115 local tests passed**; native artifact
 inspection is pending and no kernel bytes have been exported/delivered.
 
+## Independent BOOT-container slice
+
+The [offline container evidence](evidence/2026-12-02-boot-container.md) records
+fresh actual FD/loader/shim hash checks, the pinned board DTB comparison and the
+real **4,573,184-byte Android prefix**. This `.component` has no XNU trailer and
+is not a completed boot image. Its metadata and all original components remain
+local; no archive was created.
+
+`scripts/inspect-boot.py` supplies a pure, independent check for a later real
+unpersonalized BOOT-v1 / B2LXNU02 file:
+
+```python
+report = inspector.inspect(
+    image_bytes,
+    kernel_sha256=validated_kernel_sha256,
+    android_component_sha256=validated_component_sha256,
+    boot_partition_bytes=confirmed_capacity_or_none,
+)
+```
+
+Read file inputs with an explicit size limit before passing bytes. The function
+does not perform file I/O, export seed/identifier bytes, execute a kernel, validate
+firmware identity or grant flash clearance. It checks full-length arithmetic,
+padding, the legacy image ID, exact profile fields and both component hashes.
+Use the real EFI parser and FD inspector separately. Unknown/personalized layouts
+are deliberately unsupported, not silently normalized.
+
+The current native artifact-validation run is
+[`46867204836`](https://github.com/MegaMind2566/ios-s10plus-exynos/actions/runs/46867204836)
+on source `7f02ec1584dde35518d8e937f395e0be5385f08e`. Its result is pending.
+No local kernel or authorized private binary-delivery route exists yet; no
+complete package is claimed. The 11:03 UTC USB query again found zero matching
+Download-mode interfaces; target/recovery verification remains open.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

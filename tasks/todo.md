@@ -192,3 +192,8 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
     BOOT package or verified target/recovery yet.
   - Current USB observation: no matching Download-mode interface; do not infer
     the earlier connection is still present or that model/layout is verified.
+  - Fresh FD/loader/shim checks passed; DTB matched the pinned board-overlay blob.
+    A real 4,573,184-byte Android prefix was built/checked, without XNU/trailer or
+    a flash archive. Independent BOOT container checks have eight focused tests;
+    no complete real package has been inspected. The 11:03 UTC USB query again
+    found zero matching Download-mode interfaces.
