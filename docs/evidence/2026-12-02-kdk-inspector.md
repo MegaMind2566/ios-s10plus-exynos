@@ -12,6 +12,46 @@ This is rejection by our expected trust-output check, not proof of forgery.
 The first inspector did not retain the native status/chain diagnostic needed
 to distinguish an output-parser mismatch from a trust failure.
 
+## Diagnosis before any retry
+
+The same fixed DMG was subsequently downloaded locally for certificate-only
+inspection and matched the size/SHA256 above. The package was streamed out with
+a locally extracted, hash-verified Ubuntu 7zip package; no image was mounted on
+the host and no installer/script ran. The first tooling probe expected `7zz`;
+the actual package provides `usr/lib/7zip/7z`. This naming failure was diagnosed,
+not solved with a system installation or a different binary source.
+
+The XAR table of contents contains three certificate subjects matching the
+expected Apple chain. Their DER SHA256s are:
+
+1. Software Update:
+   `e074d204ac2498e9dc904a7bc7ced8464119b79d05668028920583b1e896ebb4`.
+2. Apple Software Update Certification Authority:
+   `1299e9bfe776a29ff452f8c4f5e55f3b4dfd2934349dd1850b8274f35c71745c`.
+3. Apple Root CA:
+   `b0b1730ecbc7ff4505142c49f1295e6eda6bcaed7e2c68c5be91b5a11001f024`.
+
+The embedded subjects and current validity dates do **not** verify package
+signatures, payload contents or macOS trust. They narrow the remaining question
+to the native trust/output interpretation. The strict acceptance predicate was
+left unchanged. A diagnostic-only follow-up will retain bounded, allowlisted
+status words/known-chain categories and stage booleans even on failure, rather
+than losing all useful observations. Unknown words/subjects are redacted; raw
+native output, paths and installer contents remain unpublished.
+
+The new CLI regression first failed because failure reports lost their phase
+metadata (RED), then passed after preserving only the sanitized owned report.
+It still rejects the deliberately nonmatching trust output. **68 project tests
+passed**, zero skipped; both workflows passed actionlint. No acceptance predicate
+or workflow capability was broadened.
+
+7zip package `23.01+dfsg-11` SHA256:
+`0f79450d81e64326a862a8645ae1613890e486115101e51e41ca07d929388d87`;
+its notices remain local. This is a package-integrity observation, not a complete
+security audit. [Apple PKI](https://www.apple.com/certificateauthority/) identifies
+Apple's Software Update and root authorities; it does not authenticate a mirror
+merely because those names occur in an archive.
+
 The approved manual job uses the free standard `xcode-27` runner in this public
 repository. It downloads only this fixed mirror candidate:
 

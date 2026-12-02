@@ -195,3 +195,12 @@ not Apple authentication or licence clearance. Mount read-only, expand packages
 without installing/running scripts, and unmount afterward. Publish only bounded
 metadata/hashes, never package contents or binaries. No secrets, paid runner,
 account sign-in, artifact upload, source build or phone access in this job.
+
+After the first real job rejected the expected signature output, continue with
+one diagnostic follow-up under the same zero-spending request: keep the exact
+download pin and trust predicate, but retain sanitized status-word categories,
+known-chain identities and phase booleans on failure. The original job's lost
+native diagnostic must not be interpreted as either Apple authentication or
+forgery. A local, hash-matched DMG/package may be inspected for certificate
+metadata without executing/installing its contents. No trust relaxation, build,
+licence acceptance, credentials or hardware operation is part of this follow-up.

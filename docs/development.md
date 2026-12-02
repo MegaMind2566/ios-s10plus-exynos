@@ -511,7 +511,7 @@ python -m unittest discover -s tests -v
 actionlint .github/workflows/macos-preflight.yml .github/workflows/kdk-inspection.yml
 ```
 
-At this checkpoint **67 project tests passed**, zero skipped. Separately, all six
+At this checkpoint **68 project tests passed**, zero skipped. Separately, all six
 upstream firmware checks passed with a fixture-only adapter adding the real pinned
 RamManager source and exact DDR anchor, without changing assertions. The unchanged
 fixture's six failures were reproduced and retained. Neither result is runtime

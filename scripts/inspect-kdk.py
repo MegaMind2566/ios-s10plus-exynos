@@ -25,6 +25,10 @@ EXPECTED_ROOT = "KDK_26.5_25F71.kdk"
 class InspectionError(Exception):
     """Fixed public failure code, never a path or raw command diagnostic."""
 
+    def __init__(self, code, report=None):
+        super().__init__(code)
+        self.report = report
+
 
 def file_digest(path):
     digest = hashlib.sha256()
@@ -81,6 +85,30 @@ def require_apple_signature(text):
                             statuses[0]) is None
             or [name.strip() for name in chain] != expected_chain):
         raise InspectionError("signature_not_apple_trusted")
+
+
+def signature_observation(text):
+    """Keep bounded diagnostic categories, never raw native output or subjects."""
+    statuses = [line.strip() for line in text.splitlines() if line.strip().startswith("Status:")]
+    chain = re.findall(r"^\s*\d+\.\s*([^\r\n]+)", text, re.MULTILINE)
+    expected = ["Software Update", "Apple Software Update Certification Authority", "Apple Root CA"]
+    allowed_words = set((
+        "Status signed by a certificate trusted macOS Mac OS X developer issued Apple for "
+        "distribution package installation current user has since expired is not signature "
+        "no the purpose of software valid"
+    ).split())
+    return {
+        "status_count": len(statuses),
+        "status_words": [
+            word if word in allowed_words else "OTHER"
+            for word in re.findall(r"[A-Za-z]+", " ".join(statuses))[:40]
+        ],
+        "chain_count": len(chain),
+        "chain": [name.strip() if name.strip() in expected else "UNRECOGNIZED"
+                  for name in chain[:8]],
+        "expected_chain": [name.strip() for name in chain] == expected,
+        "trusted_timestamp_mentioned": "Signed with a trusted timestamp on:" in text,
+    }
 
 
 def inventory(expanded):
@@ -155,7 +183,9 @@ def inspect(output):
         if not package.is_file() or package.is_symlink():
             raise InspectionError("installer_layout_missing")
         signature = run(["/usr/sbin/pkgutil", "--check-signature", str(package)], "signature")
-        require_apple_signature(signature.decode("utf-8"))
+        signature_text = signature.decode("utf-8")
+        report["signature_observation"] = signature_observation(signature_text)
+        require_apple_signature(signature_text)
         report["apple_installer_signature_verified"] = True
         report["installer_sha256"] = file_digest(package)
         expanded = output / "expanded"
@@ -178,7 +208,7 @@ def inspect(output):
             report["error"] = error
         report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     if error:
-        raise InspectionError(error)
+        raise InspectionError(error, report)
     return report
 
 
@@ -193,7 +223,9 @@ def main(argv=None):
     try:
         report = inspect(parser.parse_args(argv).output)
     except InspectionError as error:
-        report = {"status": "FAILED", "error": str(error), "build_clearance": "BLOCKED"}
+        report = error.report or {
+            "status": "FAILED", "error": str(error), "build_clearance": "BLOCKED"
+        }
     except OSError:
         report = {"status": "FAILED", "error": "inspection_io_error", "build_clearance": "BLOCKED"}
     print(json.dumps(report, sort_keys=True))

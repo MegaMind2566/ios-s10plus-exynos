@@ -228,6 +228,34 @@ class KdkInspectionTests(unittest.TestCase):
         self.assertEqual(report["status"], "FAILED")
         self.assertFalse(report["unmounted"])
 
+    def test_failed_cli_retains_bounded_signature_diagnostics_without_relaxing_trust(self):
+        output = self.root / "PRIVATE-inspection"
+
+        def native(args, phase, timeout=120):
+            if "attach" in args:
+                mount = Path(args[args.index("-mountpoint") + 1])
+                (mount / "KernelDebugKit.pkg").write_bytes(b"original package fixture")
+            if "--check-signature" in args:
+                return (SIGNATURE.replace("signed by a", "signed by   a")
+                        + "\nPRIVATE HOSTNAME user/path\n").encode()
+            return b""
+
+        console = io.StringIO()
+        with patch.object(kdk.platform, "system", return_value="Darwin"):
+            with patch.object(kdk.platform, "machine", return_value="arm64"):
+                with patch.object(kdk, "download"), patch.object(kdk, "run", side_effect=native):
+                    with contextlib.redirect_stdout(console):
+                        self.assertEqual(kdk.main(["--output", str(output)]), 1)
+        report = json.loads(console.getvalue())
+        self.assertEqual(report["error"], "signature_not_apple_trusted")
+        self.assertTrue(report["download_verified"])
+        self.assertTrue(report["unmounted"])
+        self.assertTrue(report["signature_observation"]["expected_chain"])
+        self.assertEqual(report["signature_observation"]["status_count"], 1)
+        self.assertNotIn("PRIVATE", console.getvalue())
+        self.assertNotIn("HOSTNAME", console.getvalue())
+        self.assertNotIn("user/path", console.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()
