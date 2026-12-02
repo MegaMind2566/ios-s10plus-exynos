@@ -116,3 +116,58 @@ the null guard and aggregate-byte guard was caught by original assertions.
 The native job must also assemble/check an original CBZ/RET leaf control,
 without executing it. Native catalog/leaf results are next; security/new-field
 semantics, a kernel adapter and flash clearance remain open.
+
+## Independent older-layout host check
+
+The actual pinned `_posix_spawnattr` declaration and task-role enum were
+extracted unchanged into a private original LP64 compile harness. Scalar aliases
+and NBINPREFS were checked against the pinned source definitions; pointer/int/
+short/bool/uint64 alignment and task-role enum size are compile assertions.
+GCC **13.3.0** passed the expected offsets/size; a control deliberately putting
+the old security field at `0xac` failed its static assertion.
+
+The [reviewed host result](2026-12-02-ios27-spawn-baseline-layout.json) places
+launch type at `0xa8`, 16-bit security flags at `0xaa`, five 32-bit tail fields
+at `0xac..0xbc`, pointer extensions at `0xc0`, total size `0xf8`.
+The source `kern_exec.c` copies only through `offsetof(psa_ports)`, not all
+`0xf8` bytes, and obtains extension pointers from the separate descriptor.
+
+This is explicitly a source-extracted declaration with checked scalar aliases,
+**not** compilation of the whole XNU header, an AArch64 kernel build or runtime.
+No Apple implementation/object was executed. Source/notice and both positive/
+negative compiler logs remain under
+`out/experiments/ios27-spawn-baseline-layout-01/`; no harness or upstream code was
+imported into Git.
+
+## Completed native catalog and strict leaf proofs
+
+[Run 46979968597](https://github.com/MegaMind2566/ios-s10plus-exynos/actions/runs/46979968597),
+source **b28b93e79776fc0f31ca9a7f326c9d34148469ea**, completed at **22:00:43 UTC**.
+All **234 Python / 31 Go native tests** passed, as did both native assembler
+controls. The original seven function observations and family metadata are
+exactly unchanged from the first run.
+
+The bounded catalog has **56 setters / 5176 body bytes**, of which **19** match
+the entire guarded leaf pattern; **37 remain unclassified**. Including the
+original seven reads, the probe read **6208 function bytes**, with **43,965,268
+network bytes / 118 ranges** and zero artifacts. Canonical catalog hashing uses
+ASCII JSON with sorted keys and `(',', ':')` separators.
+
+The newly proved direct argument stores are:
+
+| API suffix after `posix_spawnattr_set` | Offset | Width |
+| --- | ---: | ---: |
+| `_task_security_policy_np` | `0xac` | 4 |
+| `_use_sanitizers_np` | `0xb0` | 1 |
+| `_crash_count_np` (two arguments) | `0xb4 / 0xb8` | 4 / 4 |
+| `_kqworklooplimit_ext` (two arguments) | `0xbc / 0xc0` | 4 / 4 |
+| `_conclavememlimit_ext` | `0xc4` | 4 |
+| `_launch_type_np` | `0xa8` | 1 |
+
+Thus `0xac` and `0xb0` are associated with real named APIs, not meaningless
+padding to discard. The mapping of modern task-security policy bits to the
+older 16-bit kernel policy and the behavior requested by sanitizer flags are
+still unverified. A pointer/store proof is not that semantic translation.
+The [reviewed result](2026-12-02-ios27-spawn-native-02.json) matches retained
+log/metadata/report under `out/experiments/ios27-spawn-native-02/`.
+No XNU adaptation, root creation, phone operation or iOS execution occurred.

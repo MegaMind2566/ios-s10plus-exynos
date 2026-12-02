@@ -1,0 +1,30 @@
+{
+  "scope": "source-extracted-struct-LP64-host-compile-assertions-only",
+  "observed_at_utc": "2026-12-02T22:00:19.102821+00:00",
+  "xnu_source": "ac9718fb1af618d5ce8678d0dc6e8a58f252216f",
+  "header_sha256": "9c7a4e919053b0991784784c2da71cba60b7366a5e279edca630df66896d5eb3",
+  "struct_declaration_sha256": "cc35169d0013198c7c5b130a49cdf79a5aa24631e8a325b6e8c1d6245d83d046",
+  "compiler": "GCC",
+  "compiler_version": "13.3.0",
+  "host_scalar_contract_checked": true,
+  "positive_compile_exit_status": 0,
+  "wrong_security_offset_negative_rejected": true,
+  "field_offsets": {
+    "psa_launch_type": 168,
+    "psa_sec_flags": 170,
+    "psa_crash_count": 172,
+    "psa_throttle_timeout": 176,
+    "psa_kqworkloop_soft_limit": 180,
+    "psa_kqworkloop_hard_limit": 184,
+    "psa_conclave_mem_limit": 188,
+    "psa_ports": 192
+  },
+  "security_field_width_bytes": 2,
+  "attribute_size_bytes": 248,
+  "whole_xnu_header_compiled": false,
+  "aarch64_kernel_compiled": false,
+  "apple_code_executed": false,
+  "phone_access": false,
+  "kernel_modified": false,
+  "flash_clearance": "BLOCKED"
+}

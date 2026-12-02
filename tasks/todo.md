@@ -297,6 +297,9 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
     1032 bytes, exact assembler control, zero artifacts. Security setter stores
     32 bits at 0xac versus the older uint16_t field; do not apply a tail-only
     external adjustment. Leaf provenance and changed-field semantics remain open.
+    Follow-up 46979968597 passed 234 Python / 31 Go: 56 setters, 19 whole-leaf
+    proofs, 37 unclassified. Named task-security/sanitizer APIs write 0xac/0xb0;
+    their semantics must not be silently discarded. Kernel remains unchanged.
 - [x] **20. Temporary encrypted kernel delivery**
   - Acceptance: one encrypted-only GitHub artifact, local full authentication and
     own-run hash/size/header checks, then removal of only that temporary artifact.

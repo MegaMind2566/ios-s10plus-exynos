@@ -1045,6 +1045,19 @@ bodies publish no attributed argument stores. A second original native
 assembler control must verify the exact CBZ/RET leaf pattern before one
 no-export acquisition. This does not execute Apple code or modify XNU.
 
+An independent [source-extracted LP64 host layout check](evidence/2026-12-02-ios27-spawn-baseline-layout.json)
+also passed GCC 13.3.0 static assertions and rejected a wrong security-offset
+control. The old model is `0xf8` bytes, with a `0xc0` copied prefix and 16-bit
+security flags at `0xaa`. This is not a full-header or AArch64 kernel compile.
+
+Second native spawn run **46979968597** passed 234 Python / 31 Go tests and both
+assembler controls, inspecting 56 setters and proving 19 complete leaf patterns
+(37 unclassified). Actual direct stores identify task-security policy at `0xac`
+as 32 bits and sanitizer selection at `0xb0` as 8 bits. The two are not disposable
+padding. All seven original observations and family metadata are unchanged.
+See [native catalog evidence](evidence/2026-12-02-ios27-spawn-native-02.json);
+policy/sanitizer semantics and a compatible kernel adapter remain open.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the
