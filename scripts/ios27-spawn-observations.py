@@ -15,6 +15,7 @@ CONTROL_WORDS = (0xf9400008, 0xb900b501, 0x29168901, 0x79015501, 0x3902c102,
                  0x52802001, 0xd2a00243, 0x3d800501, 0xd65f03c0)
 LEAF_CONTROL_WORDS = (0xb40000c0, 0xf9400008, 0xb4000088, 0x52800000,
                       0x29168901, 0xd65f03c0, 0x528002c0, 0xd65f03c0)
+SECURITY_WRAPPER_SHA256 = "6b3d1d8f2a7a71ef76cff191627df15efa64824073ffbf163ded62be400466ab"
 
 
 class SpawnError(ValueError):
@@ -34,8 +35,8 @@ def digest(value):
     return isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value) is not None
 
 
-def verify_control_object(data, words=CONTROL_WORDS):
-    """Verify native assembler output, without linking or executing the control."""
+def _control_text(data):
+    """Read only the bounded original control's __text, without executing it."""
     code = "spawn_assembler_control_refused"
     check(32 <= len(data) <= 65536, code)
     magic, cpu, subtype, kind, count, size, _, _ = struct.unpack_from("<8I", data)
@@ -55,13 +56,30 @@ def verify_control_object(data, words=CONTROL_WORDS):
                 if data[section:section+16].rstrip(b"\0") == b"__text":
                     check(data[section+16:section+32].rstrip(b"\0") == b"__TEXT", code)
                     span, offset = struct.unpack_from("<Q", data, section+40)[0], struct.unpack_from("<I", data, section+48)[0]
-                    check(span == 4*len(words) and offset <= len(data) and span <= len(data)-offset, code)
+                    check(0 < span <= 4096 and span % 4 == 0
+                          and offset <= len(data) and span <= len(data)-offset, code)
                     controls.append(bytes(data[offset:offset+span]))
         position += length
+    check(position == 32+size and len(controls) == 1, code)
+    return controls[0]
+
+
+def verify_control_object(data, words=CONTROL_WORDS):
     expected = struct.pack("<" + "I"*len(words), *words)
-    check(position == 32+size and controls == [expected], code)
+    check(_control_text(data) == expected, "spawn_assembler_control_refused")
     return {"instruction_words": len(words), "text_sha256": hashlib.sha256(expected).hexdigest(),
             "object_sha256": hashlib.sha256(data).hexdigest(), "executed": False}
+
+
+def inspect_security_control_object(data):
+    text = _control_text(data)
+    digest = hashlib.sha256(text).hexdigest()
+    return {
+        "text_bytes": len(text), "text_sha256": digest, "object_sha256": hashlib.sha256(data).hexdigest(),
+        "reference_wrapper_sha256": SECURITY_WRAPPER_SHA256,
+        "actual_wrapper_text_identical": len(text) == 60 and digest == SECURITY_WRAPPER_SHA256,
+        "modern_kernel_policy_bits_verified": False, "executed": False,
+    }
 
 
 def validate_report(report):

@@ -568,3 +568,12 @@ size/hash, fixed-token presence, directly declared scalar field widths and
 bounded literal policy-constant metadata. Do not copy headers, run an Apple
 program, install/download an SDK, infer absent declarations as permission to
 drop fields, modify SDK/kernel files or operate the handset.
+
+The fixed SDK search found no selected private definitions. A separate bounded
+native control may compile an original freestanding C implementation of the
+legacy security-shim flag transformation, writing a 32-bit field at the
+measured offset. Compare its entire function-text digest with the already
+retained actual 60-byte 24B119 wrapper. Do not execute/link either function or
+copy Apple code; exact byte equivalence is a strict experiment result, not a
+modern-kernel policy proof. A mismatch remains FAILED with only numeric/hash
+observations and no automatic retry or weakened comparison.

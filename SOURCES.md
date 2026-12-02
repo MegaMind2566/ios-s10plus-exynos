@@ -443,6 +443,13 @@ not inferred from a store operand alone; native assembly of an original control
 is still required before recognizing actual setter bodies. Prefix traversal
 remains within the already bounded export metadata of the selected image.
 
+The original security-wrapper control references pinned XNU's
+[`posix_spawnattr_set_use_sec_transition_shims_np`](https://github.com/apple-oss-distributions/xnu/blob/ac9718fb1af618d5ce8678d0dc6e8a58f252216f/libsyscall/wrappers/spawn/posix_spawn.c#L934-L970)
+and the same pin's `bsd/sys/spawn_internal.h` legacy security-option values.
+Its 32-bit output offset and expected function hash come from this project's
+actual 24B119 observations, not the old header. Byte equivalence of an original
+compiled control is not a newer XNU policy implementation or runtime proof.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party

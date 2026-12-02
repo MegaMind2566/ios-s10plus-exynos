@@ -1070,6 +1070,13 @@ eight candidates; none of the selected modern/internal tokens or declarations
 is present. This exact search does not resolve task-policy/sanitizer semantics.
 See [native header result](evidence/2026-12-02-ios27-spawn-headers-native-01.json).
 
+The next [original security-wrapper control](evidence/2026-12-02-ios27-spawn-security-control.md)
+compiles only the documented legacy flag algorithm with the measured modern
+field width/offset, then requires exact complete-text identity with the retained
+60-byte wrapper hash. It cannot grant kernel-policy or sanitizer semantics.
+**243 Python tests** pass locally; an altered-control mismatch remains FAILED
+and removal of that gate is caught. No original/Apple control is executed.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

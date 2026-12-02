@@ -1,6 +1,7 @@
 """Original report/object controls, never Apple code or extracted functions."""
 
 import importlib.util
+import hashlib
 import json
 from pathlib import Path
 import struct
@@ -98,6 +99,20 @@ class SpawnObservationTests(unittest.TestCase):
         self.assertIs(report["executed"], False)
         with self.assertRaises(spawn.SpawnError):
             spawn.verify_control_object(data)
+
+    def test_security_control_requires_the_exact_measured_text_digest(self):
+        words = tuple(range(15))
+        data = self.object_fixture(words)
+        observed = spawn.inspect_security_control_object(data)
+        self.assertFalse(observed["actual_wrapper_text_identical"])
+        self.assertIs(observed["executed"], False)
+        self.assertIs(observed["modern_kernel_policy_bits_verified"], False)
+        digest = hashlib.sha256(struct.pack("<15I", *words)).hexdigest()
+        with patch.object(spawn, "SECURITY_WRAPPER_SHA256", digest):
+            self.assertTrue(spawn.inspect_security_control_object(data)["actual_wrapper_text_identical"])
+        data[192] ^= 1
+        with patch.object(spawn, "SECURITY_WRAPPER_SHA256", digest):
+            self.assertFalse(spawn.inspect_security_control_object(data)["actual_wrapper_text_identical"])
 
     def test_setter_catalog_refuses_unselected_symbols_and_unproved_store_claims(self):
         self.assertEqual(spawn.validate_catalog(self.catalog_fixture()), self.catalog_fixture())
