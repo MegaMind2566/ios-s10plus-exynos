@@ -586,8 +586,13 @@ clearance BLOCKED. The [first native attempt](evidence/2026-12-02-compiler-runti
 passed all 88 tests but rejected an architecture list without retaining its
 values. Official LLVM permits historical Darwin slices omitted by that initial
 classifier. The correction recognizes those named slices, keeps the exact-arm64
-and defined-symbol gate, and adds bounded failure observations. All **90 project
-tests passed** locally; a single native follow-up is pending.
+and defined-symbol gate, and adds bounded failure observations. The native
+follow-up passed all **90 project tests** and found both real archives with
+generic arm64 and all four inspected defined symbols, with zero artifacts.
+The provider-location question is answered; member/ABI verification, staging,
+permitted use and a real kernel link are not. Source comparison additionally
+rejects assuming LLVM 18's identically named profiling API matches this XNU:
+its size-helper declaration has 8 parameters, versus 12 in XNU/LLVM 21.
 
 [input-prepare]: https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/scripts/prepare-xnu.sh#L70-L96
 [input-bootstrap]: https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/scripts/build-userspace-bootstrap.py#L9-L42

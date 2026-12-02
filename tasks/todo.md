@@ -165,8 +165,10 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
   - Correction: `cc_kext` is compiler-rt, not corecrypto. Earlier inventories did
     not inspect Clang's resource directory or `libclang_rt.cc_kext*.a`.
     First native toolchain inventory passed 88 tests but rejected its architecture
-    list. Source-backed Darwin-slice correction: 90 local tests and four workflow
-    lint checks passed; native follow-up pending. No link input staged yet.
+    list. Source-backed Darwin-slice correction: native follow-up passed all 90
+    tests and found both real archives with generic arm64 and four defined
+    profiling symbols; zero artifacts. Member/ABI checks and permitted use remain
+    open. No link input staged yet.
 - [ ] **18. Firmware, package and target readiness**
   - Acceptance: actual 4 MiB firmware with the selected loader, coherent profile,
     checked container/target capacity and a concrete recovery route.

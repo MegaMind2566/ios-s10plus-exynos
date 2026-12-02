@@ -221,8 +221,19 @@ warning suppression were not adopted; its setup/launcher was not executed.
 The earlier SDK/KDK observations remain valid only for the searched roots/names.
 The [first native compiler-runtime inventory](docs/evidence/2026-12-02-compiler-runtime.md)
 rejected an architecture list; it did not establish absence. The source-backed
-Darwin-slice classifier correction retains the exact-arm64/symbol gate; a native
-follow-up is pending.
+Darwin-slice classifier correction retained the exact-arm64/symbol gate, and the
+native follow-up found both real runtime archives with generic arm64 and all four
+inspected defined profiling symbols. No archive was staged/exported or licensed
+input use cleared.
+
+For the source ABI comparison, LLVM 21.1.0 tag
+`827731c0bf12b0ce8d70e15ebf9f731e7961fe51` resolves to
+`3623fe661ae35c6c80ac221f14d85be76aa870f1`. Its
+[`InstrProfilingInternal.h`](https://github.com/llvm/llvm-project/blob/3623fe661ae35c6c80ac221f14d85be76aa870f1/compiler-rt/lib/profile/InstrProfilingInternal.h#L22-L42)
+has the XNU-shaped 12-pointer size helper and 9-pointer writer. LLVM 18's size
+helper has only eight parameters under the same exported name; symbol presence
+alone is insufficient. Neither source revision is asserted to be Apple's exact
+installed runtime provenance.
 
 ## Decisions not yet made
 

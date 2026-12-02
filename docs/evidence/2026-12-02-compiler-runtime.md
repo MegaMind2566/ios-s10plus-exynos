@@ -1,6 +1,6 @@
 # Compiler-runtime identity correction - 2026-12-02
 
-**Source/local checks complete; first native inventory rejected. No XNU
+**Native inventory found real generic-arm64 runtime candidates. No XNU
 build, archive staging, package or phone write is claimed.**
 
 ## Correction to the previous conclusion
@@ -81,7 +81,43 @@ false-negative hypothesis; no blind rerun or fabricated success is recorded.
 GREEN: **15 focused tests / 90 project tests**, zero skipped; all four
 workflow lint checks still passed.
 
-Even a positive observation leaves
+## Successful native follow-up
+
+[Run 46842245408](https://github.com/MegaMind2566/ios-s10plus-exynos/actions/runs/46842245408),
+source `7cf6d2036a5cf7c635521115fec20b02271a4810`, completed successfully,
+08:32:43–08:33:14 UTC. **90 project tests passed**, with **zero artifacts**.
+The [sanitized report](2026-12-02-compiler-runtime.json) records Xcode 27.1 /
+27A9275, Apple Clang 21.0.0, resource version 21, and:
+
+| Archive under `lib/darwin/` | Bytes | Native architectures |
+| --- | ---: | --- |
+| `libclang_rt.cc_kext.a` | 855272 | i386, x86_64, x86_64h, arm64, arm64e |
+| `libclang_rt.cc_kext_ios.a` | 612864 | armv7, armv7s, arm64, arm64e |
+
+Both archives define all four inspected external profiling symbols in the
+**arm64** slice. Their SHA256 values are in the report. The observed historical
+slices confirm the original classifier was incomplete; no arm64e substitution,
+symbol fabrication or link-flag removal was needed.
+
+This closes the narrow **installed provider-location/symbol-presence** question,
+not the complete dependency. Member-level CPU/subtype, profiling ABI, link and
+permitted-input-use verification remain open; no archive was staged or exported.
+
+### Source ABI control: LLVM 18 is not a drop-in provider
+
+The local cross compiler is LLVM 18.1.3, but selecting runtime sources by that
+host version alone would be incorrect. The actual pinned XNU `OSKext.cpp`
+declares the size helper with **12 pointer parameters**, including VTable/VNames;
+LLVM 18.1.3 declares only **8**. Both versions use the same symbol name.
+
+Official LLVM 21.1.0, annotated tag `827731c0bf12b0ce8d70e15ebf9f731e7961fe51`,
+commit `3623fe661ae35c6c80ac221f14d85be76aa870f1`, has a 12-pointer size helper
+and 9-pointer buffer writer, matching the inspected XNU call shapes. This is a
+source-level ABI control, not proof that Apple's installed archive is byte-for-
+byte that source or that all profiling layouts/behaviors agree. No older runtime
+was silently built/staged merely because its exported names would satisfy `nm`.
+
+The positive observation still leaves
 archive staging, all remaining providers, licensed input use, production
 compilation/link, iOS 27 integration and handset/layout/recovery verification
 open. No spending, agreement acceptance, binary publication or phone operation.

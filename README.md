@@ -41,10 +41,12 @@ selected loader and excluded Windows UFP applications. BootShim also built. **75
 project tests passed**; six upstream firmware checks also passed with completed
 fixtures, preserving their earlier failures. [Native KDK inspection][kdk-inspector]
 passed but found no `libcc_kext.a`. [Actual SDK inventory][sdk-inventory] also
-found no provider in Xcode's selected macOS/iPhoneOS SDKs. **That link input
-is not yet staged or validated.** Those searches did not inspect Clang's resource
-directory or `libclang_rt.cc_kext*.a`. LLVM identifies `cc_kext` as **compiler
-runtime support, not cryptography**; a separate toolchain inventory is next.
+found no provider in Xcode's selected macOS/iPhoneOS SDKs. The corrected
+[Clang runtime inventory][compiler-runtime] found both real runtime archives with
+**generic arm64 and all four inspected profiling symbols**; all **90 project
+tests passed** on that runner. `cc_kext` is compiler runtime support, not
+cryptography. Archive-member/ABI validation, staging and permitted use remain
+open; the earlier SDK/KDK-only searches did not establish toolchain absence.
 Neither a firmware build nor these component files are an
 iOS 27 flash package; do not flash the standalone FD or shim.
 
@@ -69,3 +71,4 @@ project licence has been selected yet; public visibility is not a licence.
 [efi-firmware]: docs/evidence/2026-12-02-efi-firmware.md
 [current-device]: docs/evidence/2026-12-02-current-device.md
 [sdk-inventory]: docs/evidence/2026-12-02-sdk-inventory.md
+[compiler-runtime]: docs/evidence/2026-12-02-compiler-runtime.md

@@ -1,6 +1,9 @@
 # SDK provider metadata tooling - 2026-12-02
 
 **Native SDK inventory completed; no `libcc_kext` provider was found.**
+Scope correction: the later [Clang resource-directory inventory](2026-12-02-compiler-runtime.md)
+found real `libclang_rt.cc_kext*.a` candidates. This historical SDK-root result
+does not establish their absence from the toolchain.
 The preceding [KDK inventory](2026-12-02-kdk-inspector.md) authenticated the
 installer but found no `libcc_kext.a` archives. This check asks whether the
 already installed Xcode SDKs supply that separate input.
