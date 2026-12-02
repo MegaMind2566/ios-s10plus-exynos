@@ -1,11 +1,13 @@
 """Bounded age file transfer, not kernel/parser or hardware acceptance."""
 
 import hashlib
+import io
 import os
 from pathlib import Path
 import re
 import struct
 import subprocess
+import zipfile
 
 
 MAX_KERNEL = 128 * 1024 * 1024
@@ -103,3 +105,33 @@ def decrypt(sealed, identity, expected, size, age, output):
     os.link(candidate, output / "kernel.macho")
     return {"status": "RECEIVED_BYTES_CHECKED", "kernel_bytes": size,
             "kernel_sha256": expected, "runtime": "NOT_RUN", "flash_clearance": "BLOCKED"}
+
+
+def unpack_artifact(data, expected, size, output):
+    """Read only the exact ciphertext entry; never extract supplied paths."""
+    require(isinstance(expected, str) and re.fullmatch(r"[0-9a-f]{64}", expected)
+            and type(size) is int and 100 <= size <= MAX_KERNEL + 1048576,
+            "invalid_artifact_expectation")
+    require(22 <= len(data) <= MAX_KERNEL + 2097152, "artifact_zip_size_invalid")
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            entries = archive.infolist()
+            require(len(entries) == 1, "artifact_entry_invalid")
+            item = entries[0]
+            require(item.filename == "kernel.age" and not item.is_dir()
+                    and item.file_size == size and 0 <= item.compress_size <= len(data)
+                    and item.compress_type in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)
+                    and not item.flag_bits & 1
+                    and (item.external_attr >> 16) & 0o170000 in (0, 0o100000),
+                    "artifact_entry_invalid")
+            with archive.open(item) as stream:
+                payload = stream.read(size + 1)
+            require(len(payload) == size, "artifact_entry_invalid")
+    except (zipfile.BadZipFile, RuntimeError, NotImplementedError, EOFError):
+        raise TransferError("artifact_zip_invalid") from None
+    require(hashlib.sha256(payload).hexdigest() == expected, "ciphertext_digest_mismatch")
+    fresh_output(output)
+    target = output / "kernel.age"
+    target.write_bytes(payload)
+    checked_ciphertext(target)
+    return target

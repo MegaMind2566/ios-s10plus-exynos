@@ -697,6 +697,17 @@ local filename. age can leave partial output on failure, so exit status alone
 must never be ignored. Deleting the temporary artifact after verified receipt is
 not a promise to erase logs, caches or external copies.
 
+The encrypted delivery is dispatched as run `46881723402`, source
+`44119c90fd8ad892528190ebf3dafa214406d75e`; its result is pending. Local
+`kernel-transfer.py:unpack_artifact(data, expected, size, output)` accepts only a
+bounded single-file ZIP containing the exact expected ciphertext and refuses
+paths, extra entries, symlinks, CRC/hash/size mismatch or existing output.
+Read the download with a size ceiling before calling it. Then use `decrypt`
+with that same run's plaintext hash/size, followed by the actual pinned EFI
+parser against the delivered bytes. Only after verified receipt may that one
+temporary GitHub artifact be removed. The runner's input/source identity is the
+dispatch commit, not a later local receiver commit.
+
 ## Independent BOOT-container slice
 
 The [offline container evidence](evidence/2026-12-02-boot-container.md) records

@@ -91,3 +91,21 @@ The nine new delivery/archive/workflow tests passed after RED on the absent
 driver. **147 full project tests** passed, zero skipped; all workflows passed
 lint. A deliberate plaintext-upload path mutation was rejected. The actual
 local public recipient also passed the real age checksum/encoding preflight.
+
+## Dispatch and bounded artifact receiver
+
+The encrypted-only workflow was dispatched as
+[`46881723402`](https://github.com/MegaMind2566/ios-s10plus-exynos/actions/runs/46881723402)
+at source `44119c90fd8ad892528190ebf3dafa214406d75e`. All 74 tracked files at
+that commit were byte-compared with the published files. Only the public
+recipient was sent; the private identity remains local. The job result and actual
+artifact receipt are pending; dispatch itself does not prove delivery.
+
+The local ZIP receiver now bounds the downloaded archive/member size, requires
+exactly one regular `kernel.age` entry, rejects supplied paths/symlinks/extra
+files and verifies ZIP CRC plus the run's expected ciphertext hash/size. It writes
+only to a fresh owned directory and never extracts archive-supplied paths.
+Four focused tests were observed RED before implementation. GREEN: 11 focused /
+**151 full project tests**, zero skipped. Removing the ciphertext digest gate
+was detected by the receipt test. These are local receiver changes; the dispatched
+job still uses its original 147-test source, not this later receiver revision.

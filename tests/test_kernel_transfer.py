@@ -2,12 +2,14 @@
 
 import hashlib
 import importlib.util
+import io
 from pathlib import Path
 import struct
 import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
+import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -107,6 +109,53 @@ class KernelTransferTests(unittest.TestCase):
                 transfer.decrypt(self.cipher, self.identity, "0" * 64, 4096,
                                  self.root / "age", self.root / "wrong-hash")
         self.assertFalse((self.root / "wrong-hash/kernel.macho").exists())
+
+    def artifact(self, names=("kernel.age",), symlink=False):
+        data = io.BytesIO()
+        payload = self.cipher.read_bytes()
+        with zipfile.ZipFile(data, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+            for name in names:
+                info = zipfile.ZipInfo(name)
+                info.compress_type = zipfile.ZIP_DEFLATED
+                if symlink:
+                    info.external_attr = 0o120777 << 16
+                archive.writestr(info, payload)
+        return data.getvalue(), payload
+
+    def test_artifact_accepts_only_the_exact_expected_ciphertext_entry(self):
+        data, payload = self.artifact()
+        path = transfer.unpack_artifact(data, hashlib.sha256(payload).hexdigest(),
+                                        len(payload), self.root / "download")
+        self.assertEqual(path.name, "kernel.age")
+        self.assertEqual(path.read_bytes(), payload)
+
+    def test_artifact_paths_extra_files_and_symlinks_refuse_before_output(self):
+        for index, (names, symlink) in enumerate((
+            (("../identity.txt",), False), (("kernel.age", "private.txt"), False),
+            (("kernel.age",), True),
+        )):
+            data, payload = self.artifact(names, symlink)
+            output = self.root / f"refused-{index}"
+            with self.assertRaises(transfer.TransferError):
+                transfer.unpack_artifact(data, hashlib.sha256(payload).hexdigest(), len(payload), output)
+            self.assertFalse(output.exists())
+
+    def test_artifact_hash_and_declared_size_must_match_the_run_receipt(self):
+        data, payload = self.artifact()
+        for expected, size in (("0" * 64, len(payload)),
+                               (hashlib.sha256(payload).hexdigest(), len(payload) + 1)):
+            with self.assertRaises(transfer.TransferError):
+                transfer.unpack_artifact(data, expected, size, self.root / "refused")
+        self.assertFalse((self.root / "refused").exists())
+
+    def test_artifact_does_not_replace_an_existing_directory(self):
+        data, payload = self.artifact()
+        output = self.root / "existing"
+        output.mkdir()
+        (output / "owner.txt").write_text("retain")
+        with self.assertRaisesRegex(transfer.TransferError, "output_exists"):
+            transfer.unpack_artifact(data, hashlib.sha256(payload).hexdigest(), len(payload), output)
+        self.assertEqual((output / "owner.txt").read_text(), "retain")
 
 
 if __name__ == "__main__":
