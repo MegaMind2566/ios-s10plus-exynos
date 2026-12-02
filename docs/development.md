@@ -472,7 +472,9 @@ Actions job or paid service was used.
 The owner requested continued work through a flash candidate, with zero spending.
 The [historical kernel preparation](evidence/2026-12-02-kernel-only.md) remains
 unchanged. Real AARCH64 EFI applications and a 4 MiB firmware FD have now compiled;
-embedded-image verification and packaging remain separate gates. There is still
+the actual FD's embedded-loader identity and Windows-app exclusions also passed
+inspection. [Dated build evidence](evidence/2026-12-02-efi-firmware.md) records
+hashes, exact candidate pins, diagnostics and the assembled BootShim. There is still
 no linked XNU kernel, installable iOS 27 image or verified live target/recovery.
 
 The original `scripts/prepare-efi.py` stages the pinned EFI/shared sources in a new
@@ -509,8 +511,11 @@ python -m unittest discover -s tests -v
 actionlint .github/workflows/macos-preflight.yml .github/workflows/kdk-inspection.yml
 ```
 
-At this checkpoint **62 project tests passed**, zero skipped. This is not a
-replacement for the six recorded upstream fixture failures or a kernel link.
+At this checkpoint **67 project tests passed**, zero skipped. Separately, all six
+upstream firmware checks passed with a fixture-only adapter adding the real pinned
+RamManager source and exact DDR anchor, without changing assertions. The unchanged
+fixture's six failures were reproduced and retained. Neither result is runtime
+or a kernel link; the original checkout was not silently repaired.
 
 [input-prepare]: https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/scripts/prepare-xnu.sh#L70-L96
 [input-bootstrap]: https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/scripts/build-userspace-bootstrap.py#L9-L42

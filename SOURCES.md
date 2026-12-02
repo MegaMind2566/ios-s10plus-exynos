@@ -149,6 +149,45 @@ No package dependency, paid runner, new Actions dispatch or Apple binary input
 was added. The original source-audit checkout and original bootstrap path remain
 unchanged.
 
+## 9. Candidate EFI/firmware workspace actually built
+
+The [build evidence](docs/evidence/2026-12-02-efi-firmware.md) distinguishes
+successful local compilation and FD inspection from hardware runtime.
+The Mu root was selected because its Basecore gitlink exactly matches the port's
+documented pin, not because it is the latest revision.
+
+| Source | Immutable candidate revision |
+| --- | --- |
+| `Project-Silicium/Mu-Silicium` | `fa64a442a9c98fdad6bd773b2d7e661afef3bb35` |
+| `microsoft/mu_basecore` | `762a65dad79e2934cddbefa467b7e2c7b5ee4bc0` |
+| `microsoft/mu_plus` | `2bd2104047c8e45e185e5020b21cfb044ceb0c93` |
+| `microsoft/mu_oem_sample` | `841317731fb907cd366222d831a96ab0974b4101` |
+| `Project-Silicium/Silicium-ACPI` | `e8e16b124ae78e82cc52c0ae87a837704589e76d` |
+| `openssl/openssl` | `67b5686b4419b4cb8caa502711c41815f5279751` |
+| `MIPI-Alliance/public-mipi-sys-t` | `370b5944c046bab043dd8b133727b2135af7747a` |
+| `google/brotli` | `e230f474b87134e8c6c85b630084c612057f253e` |
+| `DMTF/libspdm` | `98ef964e1e9a0c39c7efb67143d3a13a819432e0` |
+| `devicetree-org/pylibfdt` | `cfff805481bdea27f900c32698171286542b8d3c` |
+
+The board overlay remains `f122c7024c5eeef2c8c78dfd08c62708c9ef823d`. Full trees
+and notices are retained only in ignored local workspaces. Mu/EDK II notices
+identify BSD-2-Clause-Patent, MIPI/libspdm BSD-3-Clause, Brotli MIT, OpenSSL Apache
+2.0 and libfdt's dual GPL/BSD terms. These observations do not clear every board
+file, BootShim, DTB provenance or binary redistribution right.
+
+The root's unused `Binaries` dependency was not fetched. Its embedded UFP
+application is separately licensed as Microsoft Windows System Kit for Windows
+Factory OS, not covered by an assumed blanket Mu licence. Both that application
+and its launcher were excluded from our isolated firmware profile; no relicensing
+or iOS-use clearance is claimed.
+
+The original FD inspector was grounded in the pinned
+[`PiFirmwareFile.h`](https://github.com/microsoft/mu_basecore/blob/762a65dad79e2934cddbefa467b7e2c7b5ee4bc0/MdePkg/Include/Pi/PiFirmwareFile.h)
+and
+[`PiFirmwareVolume.h`](https://github.com/microsoft/mu_basecore/blob/762a65dad79e2934cddbefa467b7e2c7b5ee4bc0/MdePkg/Include/Pi/PiFirmwareVolume.h),
+then exercised against the real generated FD. The online UEFI PI page returned
+403; it was not claimed as a successfully retrieved reference.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party

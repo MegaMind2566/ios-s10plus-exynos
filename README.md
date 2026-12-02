@@ -19,8 +19,8 @@ proof that iOS 27 works on this handset. See the [pinned sources](SOURCES.md).
 
 ## Next step
 
-Verify firmware contents and resolve the remaining [audit blockers](docs/development.md): Apple build inputs,
-incomplete dependency pins and licensing, and six failing upstream fixture tests.
+Resolve the remaining [audit blockers](docs/development.md): Apple build inputs,
+remaining kernel dependencies, licensing and live target/recovery verification.
 The original upstream preparation route still requires private image data.
 Twelve packaging tests and one launch-cache model passed; none establishes a
 working handset image.
@@ -34,9 +34,11 @@ The first build still needs verified SDK/KDK, `cc_kext` and staged dependencies;
 firmware-only failures remain separate. No money spent or phone writes performed.
 
 The continuation has built real AARCH64 EFI applications and a 4 MiB firmware FD
-in isolated local workspaces; embedded-image validation is still pending. **62
-project tests passed**. A separate [manual KDK inspection][kdk-inspector] is prepared,
-not yet run; neither this nor a firmware build is an iOS 27 flash package.
+in isolated local workspaces; [actual FD inspection][efi-firmware] matched the
+selected loader and excluded Windows UFP applications. BootShim also built. **67
+project tests passed**; six upstream firmware checks also passed with completed
+fixtures, preserving their earlier failures. The [manual KDK inspection][kdk-inspector] failed its strict
+signature check; neither this nor a firmware build is an iOS 27 flash package.
 
 A standard GitHub macOS ARM64 runner with Xcode 27.1 is a possible build host,
 not a validated build route. The approved [metadata-only workflow][preflight]
@@ -56,3 +58,4 @@ project licence has been selected yet; public visibility is not a licence.
 [input-closure]: docs/evidence/2026-12-02-input-closure.md
 [kernel-only]: docs/evidence/2026-12-02-kernel-only.md
 [kdk-inspector]: docs/evidence/2026-12-02-kdk-inspector.md
+[efi-firmware]: docs/evidence/2026-12-02-efi-firmware.md

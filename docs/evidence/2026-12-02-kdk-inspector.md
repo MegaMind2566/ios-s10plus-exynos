@@ -1,8 +1,16 @@
 # KDK inspection tooling - 2026-12-02
 
-**Tooling verified locally; real KDK inspection NOT RUN at this checkpoint.**
+**Tooling verified locally; the first real job failed its strict signature check.**
 The official download endpoint returned HTTP 403. No account login, licence
 acceptance, package installation, Apple build or phone operation was performed.
+
+[Run 46791572635](https://github.com/MegaMind2566/ios-s10plus-exynos/actions/runs/46791572635)
+used source `0c6f4df158716f2b38a3a57b2eacfb2d73e0798a`. All **62 project
+tests passed on the actual runner**; inspection stopped with
+`signature_not_apple_trusted`. No source build or binary upload followed.
+This is rejection by our expected trust-output check, not proof of forgery.
+The first inspector did not retain the native status/chain diagnostic needed
+to distinguish an output-parser mismatch from a trust failure.
 
 The approved manual job uses the free standard `xcode-27` runner in this public
 repository. It downloads only this fixed mirror candidate:

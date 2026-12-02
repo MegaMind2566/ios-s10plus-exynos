@@ -131,18 +131,24 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
     download/access findings; no mirror treated as an authorized/signed input.
   - Verify: Git trees/history, selected real source and official documentation.
   - Files: `docs/development.md`, dated evidence, `SOURCES.md`.
-- [ ] **15. Standalone AARCH64 EFI build**
+- [x] **15. Standalone AARCH64 EFI build**
   - Acceptance: real loader and tool hashes, inspected machine/subsystem identity,
     no SDK/KDK requirement or write to the phone.
   - Verify: reviewed BaseTools/compiler setup, actual build, parser/host checks.
   - Files: original build orchestration/tests as needed, dated evidence.
   - Dependencies: compatible Mu Basecore pin from 14.
-- [ ] **16. Real-source firmware preparation**
+  - Result: real 36,864-byte loader and 11,264-byte survey app; PE32+/AARCH64
+    identity checked. [Build/host evidence](../docs/evidence/2026-12-02-efi-firmware.md).
+- [x] **16. Real-source firmware preparation**
   - Acceptance: compatible memory/GIC/boot-manager edits, failures reproduced and
     repaired without erasing the six historical fixture failures.
   - Verify: real pinned-source integration and focused RED/GREEN regressions.
   - Files: original orchestration/tests as needed, dated evidence.
   - Dependencies: 14; actual loader required for the final preparation.
+  - Result: actual-source preparation/idempotence passed; eight sanitized RAM
+    host cases passed with an overflow negative control. All six upstream checks
+    passed under a completed-fixture adapter without changing assertions or the
+    original checkout; historical failures retained.
 - [ ] **17. Verified standalone XNU build**
   - Acceptance: verified SDK/KDK and real providers, generic ARM64 symbol closure,
     inspected kernel artifact; no dummy library or unconditional success.
@@ -158,3 +164,6 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
   - Verify: build, independent package inspection and live target facts.
   - Files: isolated packaging tooling/tests, dated evidence.
   - Dependencies: 15-17; not equivalent to iOS 27 runtime acceptance.
+  - Partial result: real 4 MiB FD, exact embedded-loader match, Windows UFP
+    exclusions verified from FFS bytes; 112-byte BootShim built. No kernel,
+    BOOT package or verified target/recovery yet.
