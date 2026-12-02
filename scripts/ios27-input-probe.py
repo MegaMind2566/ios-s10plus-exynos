@@ -46,6 +46,12 @@ REFERENCE_IDENTITY_HASHES = {
 }
 
 
+class FileInspectionError(build.ProbeError):
+    def __init__(self, code, observations):
+        super().__init__(code)
+        self.observations = observations
+
+
 def check(condition, code):
     if not condition:
         raise build.ProbeError(code)
@@ -172,12 +178,13 @@ def inspect_files(output, loader_contracts=False):
             try:
                 report["loader_contracts"][kind] = contracts.inspect_macho(files[name], kind)
             except contracts.ContractError as error:
-                raise build.ProbeError(kind + "_" + str(error)) from None
+                raise FileInspectionError(kind + "_" + str(error), report) from None
         try:
             report["loader_contracts"]["launch_cache"] = contracts.inspect_launch_cache(
                 files["System/Library/xpc/launchd.plist"])
         except contracts.ContractError as error:
-            raise build.ProbeError(str(error)) from None
+            partial = {**report, "launch_cache_table_observation": error.observations}
+            raise FileInspectionError(str(error), partial) from None
     return report
 
 
@@ -307,6 +314,9 @@ def collect(output, loader_contracts=False):
         report["actual_files"] = inspect_files(output / "raw", loader_contracts)
         check(build.kdk.file_digest(tool) == TOOL_FILES["ipsw"], "ipsw_binary_changed")
         report["status"] = "READ_ONLY_LOADER_CONTRACTS_CHECKED" if loader_contracts else "READ_ONLY_INPUT_FILES_CHECKED"
+    except FileInspectionError as error:
+        report["error"] = str(error)
+        report["partial_file_checks"] = error.observations
     except build.ProbeError as error:
         report["error"] = str(error)
     except (OSError, ValueError, tarfile.TarError, plistlib.InvalidFileException):

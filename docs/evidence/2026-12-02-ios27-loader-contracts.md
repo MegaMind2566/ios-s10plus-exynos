@@ -49,3 +49,30 @@ source/mutation records remain in `out/experiments/ios27-loader-contracts-01/`.
 
 The workflow now selects this exact four-file mode. One native acquisition is
 next; dyld/cache acceptance and 27.x loading/ABI/runtime remain **NOT RUN**.
+
+## First native result: extraction succeeded, cache table refused
+
+[Run 46900017367](https://github.com/MegaMind2566/ios-s10plus-exynos/actions/runs/46900017367),
+source **fd848d1ece87b056c5f654285fdc87e7050f74a9**, completed at **14:13:46 UTC**.
+All **188 native tests** passed; ranged extraction returned **0**, but file
+inspection refused `launch_cache_table_invalid`. The
+[reviewed failure record](2026-12-02-ios27-loader-native-01.json) is not four-file
+acceptance. The original source did not retain the rejected numeric trailer
+fields or preceding partial load-command reports; their values are unknown.
+Actual log/report/metadata and the zero-artifact response are retained in
+`out/experiments/ios27-loader-native-01/`.
+
+The diagnostic correction keeps every existing acceptance predicate, including
+the **50,000-object** ceiling. On refusal it retains only numeric trailer fields,
+fixed predicate booleans and preceding checked metadata, explicitly under a
+failed/partial result. No cache payload, job text or arbitrary diagnostic string
+is printed. Two new regressions first failed; a third exercises collector
+propagation. **191 full tests** passed, and the collector regression proves
+partial observations cannot become acceptance.
+One native diagnostic is next, not an unexplained retry or threshold increase.
+
+An independent source check also confirms the baseline loader's **iPhone17,2 /
+D94 / scale 3** presentation and its helper's **23G90** gate. The selected input
+is **iPhone12,1 / n104ap / 24B119**. Their agreement requires an actual coherent
+profile review, not merely replacing a build string; Samsung driver identity
+and all baseline properties remain unchanged.

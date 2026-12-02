@@ -7,12 +7,14 @@ import struct
 
 
 class ContractError(ValueError):
-    pass
+    def __init__(self, code, observations=None):
+        super().__init__(code)
+        self.observations = observations or {}
 
 
-def check(condition, code):
+def check(condition, code, observations=None):
     if not condition:
-        raise ContractError(code)
+        raise ContractError(code, observations)
 
 
 def command_string(command, header_bytes):
@@ -109,9 +111,18 @@ def inspect_launch_cache(data):
     check(40 <= len(data) <= 4 * 1024**2 and data.startswith(b"bplist00"),
           "launch_cache_header_invalid")
     offset_size, ref_size, objects, top, table = struct.unpack_from(">6xBB3Q", data, len(data)-32)
+    observed = {
+        "file_bytes": len(data), "offset_integer_bytes": offset_size, "reference_integer_bytes": ref_size,
+        "object_count": objects, "root_object_index": top, "offset_table_offset": table,
+        "offset_width_valid": offset_size in (1, 2, 4, 8),
+        "reference_width_valid": ref_size in (1, 2, 4, 8),
+        "object_count_within_ceiling": 0 < objects <= 50000,
+        "root_index_valid": 0 <= top < objects, "table_start_within_file": 8 <= table <= len(data)-32,
+        "entries_fit_before_trailer": objects * offset_size <= len(data)-32-table,
+    }
     check(offset_size in (1, 2, 4, 8) and ref_size in (1, 2, 4, 8)
           and 0 <= top < objects <= 50000 and 8 <= table <= len(data)-32
-          and objects * offset_size <= len(data)-32-table, "launch_cache_table_invalid")
+          and objects * offset_size <= len(data)-32-table, "launch_cache_table_invalid", observed)
     try:
         cache = plistlib.loads(data, fmt=plistlib.FMT_BINARY)
     except (ValueError, OverflowError, RecursionError, plistlib.InvalidFileException):

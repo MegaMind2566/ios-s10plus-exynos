@@ -1,7 +1,10 @@
 """Original metadata fixtures, not runnable Apple Mach-O files or launch caches."""
 
+import contextlib
 import importlib.util
 import hashlib
+import io
+import json
 from pathlib import Path
 import plistlib
 import struct
@@ -165,6 +168,18 @@ class LaunchCacheContractTests(unittest.TestCase):
             with self.assertRaises(contracts.ContractError):
                 contracts.inspect_launch_cache(data)
 
+    def test_table_refusal_retains_numeric_observations_without_cache_payload(self):
+        data = bytearray(plistlib.dumps(cache_fixture(), fmt=plistlib.FMT_BINARY))
+        struct.pack_into(">Q", data, len(data)-24, 50001)
+        with self.assertRaisesRegex(contracts.ContractError, "launch_cache_table_invalid") as caught:
+            contracts.inspect_launch_cache(bytes(data))
+        observed = caught.exception.observations
+        self.assertEqual(observed["object_count"], 50001)
+        self.assertEqual(observed["file_bytes"], len(data))
+        self.assertFalse(observed["object_count_within_ceiling"])
+        self.assertTrue(all(isinstance(value, (int, bool)) for value in observed.values()))
+        self.assertNotIn("com.example.fixture", str(observed))
+
     def test_daemon_dictionary_is_required_not_an_invented_empty_cache(self):
         for source in ({}, {"LaunchDaemons": []}, {"LaunchDaemons": {}},
                        {"LaunchDaemons": {"fixture": "not a job"}}):
@@ -233,6 +248,49 @@ class LoaderProbeIntegrationTests(unittest.TestCase):
         (self.output / "System/Library/xpc/launchd.plist").write_bytes(b"X" * (4*1024**2+1))
         with self.assertRaisesRegex(self.probe.build.ProbeError, "extracted_file_size_invalid"):
             self.probe.inspect_files(self.output, loader_contracts=True)
+
+    def test_cache_table_failure_preserves_partial_metadata_but_not_acceptance(self):
+        cache = bytearray(self.files["System/Library/xpc/launchd.plist"])
+        struct.pack_into(">Q", cache, len(cache)-24, 50001)
+        (self.output / "System/Library/xpc/launchd.plist").write_bytes(cache)
+        with patch.object(self.probe, "REFERENCE_IDENTITY_HASHES", self.hashes):
+            with self.assertRaises(self.probe.FileInspectionError) as caught:
+                self.probe.inspect_files(self.output, loader_contracts=True)
+        partial = caught.exception.observations
+        self.assertEqual(partial["loader_contracts"]["dyld"]["file_type"], 7)
+        self.assertEqual(partial["launch_cache_table_observation"]["object_count"], 50001)
+        self.assertNotIn("launch_cache", partial["loader_contracts"])
+        self.assertEqual(partial["flash_clearance"], "BLOCKED")
+
+    def test_collector_reports_partial_failure_without_accepting_or_exporting_input(self):
+        output = self.output / "collector"
+        partial = {"launch_cache_table_observation": {"object_count": 50001}}
+        def fake_key(url, destination):
+            (destination / "public-restore-key-source.json").write_text(json.dumps({
+                "https_host": "wkms-public.apple.com", "redirect_hops": 0,
+            }))
+            return "0" * 64
+        replacements = {
+            "fetch_prefix": {"return_value": b"original-header-fixture"},
+            "fcs_url": {"return_value": "https://wkms-public.apple.com/fcs-keys/fixture"},
+            "fetch_public_restore_key": {"side_effect": fake_key},
+            "unpack_tool": {"return_value": output / "tool"},
+            "run_extract": {"return_value": 0},
+            "inspect_files": {"side_effect": self.probe.FileInspectionError("launch_cache_table_invalid", partial)},
+        }
+        with contextlib.ExitStack() as stack:
+            stack.enter_context(patch.object(self.probe.build.host, "collect",
+                                            return_value={"metadata_checks_passed": True}))
+            stack.enter_context(patch.object(self.probe.urllib.request, "urlopen",
+                                            return_value=io.BytesIO(b"archive-fixture")))
+            for name, options in replacements.items():
+                stack.enter_context(patch.object(self.probe, name, **options))
+            report = self.probe.collect(output, loader_contracts=True)
+        self.assertEqual(report["status"], "FAILED")
+        self.assertEqual(report["error"], "launch_cache_table_invalid")
+        self.assertEqual(report["partial_file_checks"], partial)
+        self.assertFalse(report["binary_or_key_exported"])
+        self.assertNotIn("actual_files", report)
 
 
 if __name__ == "__main__":

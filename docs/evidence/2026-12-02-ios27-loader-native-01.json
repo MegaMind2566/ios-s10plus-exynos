@@ -1,0 +1,18 @@
+{
+  "run_id": 46900017367,
+  "source_commit": "fd848d1ece87b056c5f654285fdc87e7050f74a9",
+  "conclusion": "failure",
+  "completed_at_utc": "2026-12-02T14:13:46Z",
+  "native_project_tests_passed": 188,
+  "ranged_extract_exit_status": 0,
+  "phase": "actual_file_checks",
+  "error": "launch_cache_table_invalid",
+  "artifact_count": 0,
+  "cache_table_numeric_diagnostic": "NOT_RETAINED_BY_THIS_REVISION",
+  "complete_four_file_acceptance": false,
+  "binary_or_key_exported": false,
+  "filesystem_mounted": false,
+  "ios_runtime": "NOT_RUN",
+  "phone_access": false,
+  "flash_clearance": "BLOCKED"
+}

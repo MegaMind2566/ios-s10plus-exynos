@@ -240,6 +240,9 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
   - Next bounded slice implemented: exact dyld/launch-cache reads, prior-file
     hash gates and pure Mach-O/binary-plist metadata inspectors. 188 tests passed;
     native four-file validation pending. No baseline helper/kernel guard change.
+  - Four-file native run 46900017367 passed 188 tests and extraction, then refused
+    the cache table without numeric observations. Failure retained; a diagnostic
+    correction passes 191 tests with all acceptance ceilings unchanged.
 - [x] **20. Temporary encrypted kernel delivery**
   - Acceptance: one encrypted-only GitHub artifact, local full authentication and
     own-run hash/size/header checks, then removal of only that temporary artifact.

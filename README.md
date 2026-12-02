@@ -89,8 +89,9 @@ the actual **27.2/24B119 plist and ARM64e launchd**, and produced zero artifacts
 Loading/cache/spawn contracts and the root filesystem remain open; no phone
 write or iOS 27 runtime is claimed.
 The next [bounded loader/cache inspection][ios27-contracts] adds only dyld and the
-launch-cache metadata. Its pure inspectors and workflow gates pass **188 tests**;
-native four-file validation is pending.
+launch-cache metadata. The native run passed **188 tests** and extracted the
+files, then refused the cache table. The bounded diagnostic correction passes
+**191 tests**; complete four-file acceptance remains pending.
 
 The initial [metadata-only workflow][preflight] established host availability,
 not a kernel build route at that time. It [passed once][preflight-evidence]:

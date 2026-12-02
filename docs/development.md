@@ -853,6 +853,13 @@ The new pure inspectors and wiring pass 188 tests with no new dependency. Native
 dyld/cache inspection is pending; do not treat load-command metadata or a plist
 dictionary as a validated shared-cache/spawn ABI or a prepared userspace root.
 
+Native four-file run **46900017367** passed 188 tests and completed extraction,
+then refused the cache table. Its rejected trailer values were not retained.
+The [diagnostic continuation](evidence/2026-12-02-ios27-loader-contracts.md)
+adds only bounded failure observations, passes **191 tests**, and preserves
+all predicates including the object ceiling. No threshold change is justified
+until actual numeric metadata identifies the failing condition.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

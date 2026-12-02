@@ -438,3 +438,10 @@ without changing or publishing its jobs. Report code-signature presence only,
 not authentication, shared-cache mapping, spawn layout or runtime compatibility.
 Missing/unsupported files fail without a full-image fallback. This slice does
 not enable bootstrap, change the baseline helper/model gates or prepare a root.
+
+The first four-file native extraction returned 0 but cache-table validation
+failed without retaining its rejected numeric fields. Add only bounded numeric
+trailer/predicate observations and explicit partial checked metadata on failure.
+Keep the 50,000-object ceiling and all other acceptance guards unchanged. One
+native diagnostic may establish the actual cause; partial results remain FAILED
+and never grant four-file, cache, ABI or flash acceptance.
