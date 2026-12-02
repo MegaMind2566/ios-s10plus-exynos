@@ -450,6 +450,15 @@ Its 32-bit output offset and expected function hash come from this project's
 actual 24B119 observations, not the old header. Byte equivalence of an original
 compiled control is not a newer XNU policy implementation or runtime proof.
 
+The separate AppOS byte-input stage uses Python's documented
+[`ZipFile.open`](https://docs.python.org/3.14/library/zipfile.html#zipfile.ZipFile.open)
+member stream and
+[`os.link`](https://docs.python.org/3.14/library/os.html#os.link), with original
+bad-CRC and intervening-destination tests on the actual local standard library.
+It does not call `testzip`/`extractall` across the restore archive. Component
+offset/length/method and SHA384 come from the already inspected fixed manifest
+and ZIP metadata, not a new unpinned firmware locator.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party

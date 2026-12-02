@@ -595,3 +595,17 @@ prepared source or attempting a separate native build. Preserve all pins,
 59 patches, bootstrap exclusion, target/link/sanitizer settings and the
 original two preparers/profiles. This is not a full modern-policy ABI, userspace,
 root, flash-ready image or permission to write an incomplete package.
+
+## Explicit local AppOS input slice
+
+The measured AppOS member is 16 MiB, ZIP-DEFLATED rather than STORED. Acquire
+only that fixed component in a separate local input experiment, not as a
+fallback in the existing sparse SystemOS reader. Pin its path, directory offset,
+compressed/logical lengths and retained manifest SHA384. Retain the original
+24-request / 16-MiB aggregate / 8-MiB individual ZIP-range budgets, exact HTTPS
+206 validation, no redirects/proxies and no full-archive request.
+
+Stream bounded DEFLATE output into a fresh private partial file, require exact
+length, ZIP CRC and complete SHA384 before accepting its filename. Keep the
+component local/ignored, never in Git, releases or Actions artifacts. Do not
+mount/execute it, infer a populated root, or raise other acquisition budgets.

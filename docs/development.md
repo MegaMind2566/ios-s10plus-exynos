@@ -1118,6 +1118,14 @@ It differs from both earlier kernels despite equal length. Zero artifacts,
 no local receipt/new BOOT packaging and no kernel/iOS runtime. This guarded
 legacy subset remains a kernel-only prerequisite, not the complete iOS 27 goal.
 
+The next [private AppOS input stage](evidence/2026-12-03-ios27-appos-input.md)
+pins and streams only the 16-MiB ZIP-DEFLATED component, with exact CRC/length/
+manifest-SHA384 checks before an accepted local filename. Its nine original
+fixtures bring the Python suite to **260**; a complete-digest bypass mutation
+is caught and output publication does not overwrite intervening files.
+This is a new explicit component slice, not a larger SystemOS read budget,
+image mount, full root or binary publication.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the
