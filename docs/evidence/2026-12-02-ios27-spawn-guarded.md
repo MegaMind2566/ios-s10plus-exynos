@@ -48,3 +48,44 @@ objects and the retained actual declaration under
 Next: an evidence-pinned separate source preparer, real 59-patch preparation,
 native C/board-path checks and an actual derivative build. Keep the original
 six-GiB and geometry-only preparers/profiles unchanged and bootstrap excluded.
+
+## Real source preparation and diagnosed host failure
+
+The separate `prepare-ios27-spawn.py` now pins the exact native leaf/control,
+old-layout and host-decoder evidence before invoking the unchanged geometry
+preparer. It requires the exact prepared C/header hashes and only changes the
+B2L include/copy-in path; non-B2L retains the original call and offset variable.
+The normal old/32-bit route remains inside the decoder without copying pointers.
+
+The first actual preparation applied all 59 patches and geometry but failed
+before modifying `kern_exec.c`: Windows CP1252 could not decode a byte at
+offset 44,499 in the valid UTF-8 source. The failed workspace/receipt and bounded
+read-only diagnostic are preserved under `out/experiments/ios27-spawn-source-01/`.
+No decoder was created there. A real Unicode fixture with a simulated CP1252
+default first reproduced the error; explicit UTF-8 reading fixes it, with
+unchanged source/hash/acceptance guards.
+
+The fresh follow-up under `out/experiments/ios27-spawn-source-02/` succeeded:
+all **59 patches**, seven-GiB geometry, exact decoder bytes and unchanged original
+inputs. Its transformed C bytes equal exactly the intended transformation of
+the original UTF-8 bytes. Extracted actual declaration/routing blocks compile
+under GCC 13.3.0 for B2L and non-B2L. This is not a full XNU header/kernel build.
+See the [reviewed source result](2026-12-02-ios27-spawn-source.json).
+
+## Separate native build, not a flash package
+
+The native derivative uses the same source/provider/KDK/target/link recipe and
+fatal EFI parser sanitizers as the earlier successful builds. Before compiling
+XNU it must pass both geometry macro modes and the original C boundary driver
+under fatal native ASan/UBSan. Unsupported Apple leak detection is NOT RUN,
+and its environment changes are restored before the original pipeline resumes.
+No binary artifacts or handset access are added.
+
+```sh
+python3 scripts/prepare-ios27-spawn.py --port-source <pinned-port> --xnu-source <pinned-xnu> --output out/guarded-source-01
+python3 scripts/ios27-spawn-build.py --output out/ios27-spawn-kernel-01
+```
+
+The guarded native kernel build is next. Modern-policy/sanitizer requests,
+complete userspace/root/identity/bootstrap integration, actual hardware runtime
+and a tested restoration transport are still separate open requirements.

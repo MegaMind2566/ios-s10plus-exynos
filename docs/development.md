@@ -1096,6 +1096,19 @@ It preserves normal old/32-bit copy-in, rejects unsupported modern requests and
 does not touch extension pointers. It is not yet wired into prepared XNU or
 built as a kernel. The Python count remains 243, separate from these C checks.
 
+The separate guarded preparer now passed real pinned input preparation with
+all 59 patches, unchanged inputs, seven-GiB geometry and exact new hook bytes.
+Its first Windows default-encoding failure is retained; a Unicode regression
+requires explicit UTF-8 rather than weakening a hash or source anchor. Actual
+old declaration/transformed routing blocks compile in both B2L/non-B2L host
+modes. See [source evidence](evidence/2026-12-02-ios27-spawn-source.json).
+
+The separate guarded native build wrapper preserves the original recipe and
+first requires native geometry macros and fatal sanitized original C tests.
+Original six-GiB/geometry profiles and workflows remain unchanged. The new
+Python source/build tests bring the suite to **251**, with no skips; native
+guarded compilation and runtime are still NOT RUN.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

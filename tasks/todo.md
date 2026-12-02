@@ -300,6 +300,12 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
     Follow-up 46979968597 passed 234 Python / 31 Go: 56 setters, 19 whole-leaf
     proofs, 37 unclassified. Named task-security/sanitizer APIs write 0xac/0xb0;
     their semantics must not be silently discarded. Kernel remains unchanged.
+    Original security-wrapper control matched all 60 actual bytes (243 native
+    tests). A limited guarded decoder now passes host fatal ASan/UBSan tests.
+    Separate real source preparation applied 59 patches; UTF-8 regression fixed
+    after preserving the CP1252 failure; B2L/non-B2L routing blocks compile.
+    Full modern-policy/sanitizer support is not implemented. Separate no-export
+    native guarded build is next; userspace/root/runtime/flash remain open.
 - [x] **20. Temporary encrypted kernel delivery**
   - Acceptance: one encrypted-only GitHub artifact, local full authentication and
     own-run hash/size/header checks, then removal of only that temporary artifact.

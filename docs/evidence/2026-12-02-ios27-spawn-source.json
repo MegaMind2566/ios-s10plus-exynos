@@ -1,0 +1,19 @@
+{
+  "profile": "kernel-only-ios27-spawn-guarded",
+  "status": "PREPARED_AND_HOST_ROUTING_COMPILED",
+  "observed_at_utc": "2026-12-02T22:55:47.968089+00:00",
+  "patch_count": 59,
+  "geometry_bytes": 7516192768,
+  "source_exec_before_sha256": "d6f84539ea0a0e8723a27bee45ae51f4774b33426057d79ffca519d6b2b9d3ae",
+  "source_exec_after_sha256": "321d817dbb6b851f6b9bf71d9c9ca9d41a9a4b30b30c16366eb941415f475acd",
+  "decoder_sha256": "12a089bbb981cf8f5eae57336f8f603d6643948457101b2fb78fcba39c129261",
+  "compiler": "GCC 13.3.0",
+  "actual_old_declaration_and_transformed_routing_blocks_compiled": {"b2l": true, "non-b2l": true},
+  "whole_xnu_header_compiled": false,
+  "original_inputs_unchanged": true,
+  "previous_encoding_failure_preserved": true,
+  "kernel_build": "NOT_RUN",
+  "kernel_runtime": "NOT_RUN",
+  "phone_access": false,
+  "flash_clearance": "BLOCKED"
+}
