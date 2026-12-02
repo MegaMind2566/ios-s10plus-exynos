@@ -159,7 +159,9 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
     KDK mirror candidate without installing it. A passing inventory is not a link
     or licence clearance.
   - Result: KDK native inventory passed, with no `libcc_kext.a` in either payload.
-    Next: bounded metadata-only inventory of the already installed Xcode SDKs.
+    Native SDK inventory also passed: no `libcc_kext.a`/`.tbd` in the selected
+    macOS 27.0 or iPhoneOS 27.1 SDKs. A real generic-arm64 provider and permitted
+    input use are required before the remaining dependency stages/kernel link.
 - [ ] **18. Firmware, package and target readiness**
   - Acceptance: actual 4 MiB firmware with the selected loader, coherent profile,
     checked container/target capacity and a concrete recovery route.
@@ -169,3 +171,5 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
   - Partial result: real 4 MiB FD, exact embedded-loader match, Windows UFP
     exclusions verified from FFS bytes; 112-byte BootShim built. No kernel,
     BOOT package or verified target/recovery yet.
+  - Current USB observation: no matching Download-mode interface; do not infer
+    the earlier connection is still present or that model/layout is verified.

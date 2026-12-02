@@ -194,6 +194,13 @@ It also records the failed AES host-link recipe and additional per-file
 corecrypto licensing notices; neither source staging nor a root APSL file is
 treated as complete link/licence closure.
 
+The [actual KDK inspection](docs/evidence/2026-12-02-kdk-inspector.md) authenticated
+the fixed mirror bytes with native Apple installer verification and exact signed
+package identifiers/install locations. No `libcc_kext.a` was found. The separate
+[native SDK inventory](docs/evidence/2026-12-02-sdk-inventory.md) likewise found no
+`libcc_kext.a`/`.tbd` in the selected Xcode 27.1 macOS/iPhoneOS SDKs. Neither
+successful metadata job grants build, runtime, licence or redistribution clearance.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party

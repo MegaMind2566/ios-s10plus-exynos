@@ -529,9 +529,28 @@ corecrypto notices require licensing review before reuse/redistribution.
 The [native KDK inventory](evidence/2026-12-02-kdk-inspector.md) has now passed
 authentication, signed install-location checks and cleanup; no `libcc_kext.a`
 was found in either payload. A separate [SDK metadata collector](evidence/2026-12-02-sdk-inventory.md)
-and manual workflow inspect the installed Xcode SDKs without downloading,
-installing or building anything. All successful metadata reports retain build/
-licence clearance BLOCKED; the original two workflows are unchanged.
+and manual workflow also completed successfully: Xcode 27.1, macOS SDK 27.0 and
+iPhoneOS SDK 27.1, **no `libcc_kext.a` or `.tbd` matches in either SDK**. All 75
+project tests passed on that runner, with zero binary artifacts. Neither SDK nor
+KDK closes the retained link input. A real, compatible and permitted generic-arm64
+provider is now a concrete prerequisite, not a library to replace with a stub.
+All successful metadata reports retain build/licence clearance BLOCKED; the
+original two workflows are unchanged.
+
+### Input/use-rights boundary
+
+The published [Xcode and Apple SDKs Agreement](https://www.apple.com/legal/sla/docs/xcode.pdf)
+distinguishes Xcode/macOS SDK development of other software from the tighter
+Apple-product targeting conditions for other Apple SDKs (section 2.2). It also
+limits execution of the Apple tools themselves to Apple-branded macOS hosts.
+Using a standard Apple-hosted runner does not by itself clear Samsung iOS use,
+proprietary library redistribution or the separate KDK/corecrypto terms.
+
+These are unresolved input/permission boundaries, not legal clearance supplied
+by a successful hash, certificate check or metadata job. The original source/
+binary notices remain local; no new agreement is accepted on the owner's behalf.
+The source-only kernel profile must not be presented as an authorized iOS 27
+installer or as a substitute for actually reproducing that userspace/ABI.
 
 [input-prepare]: https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/scripts/prepare-xnu.sh#L70-L96
 [input-bootstrap]: https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/scripts/build-userspace-bootstrap.py#L9-L42

@@ -32,16 +32,18 @@ an older pre-bootstrap source control and the required kernel-only profile seam.
 The [kernel-only preparer][kernel-only] is now implemented and exercised on real
 pinned sources: **all 59 patches applied, no private iOS payload needed, 42 local
 project tests passed**. This prepares source only, not a kernel or phone image.
-The first build still needs verified SDK/KDK, `cc_kext` and staged dependencies;
-firmware-only failures remain separate. No money spent or phone writes performed.
+A kernel build still needs a real generic-arm64 `cc_kext`, staged dependencies
+and cleared input use. No money spent or phone writes performed.
 
 The continuation has built real AARCH64 EFI applications and a 4 MiB firmware FD
 in isolated local workspaces; [actual FD inspection][efi-firmware] matched the
 selected loader and excluded Windows UFP applications. BootShim also built. **75
 project tests passed**; six upstream firmware checks also passed with completed
 fixtures, preserving their earlier failures. [Native KDK inspection][kdk-inspector]
-passed but found no `libcc_kext.a`; [SDK inventory][sdk-inventory] is next. Neither this nor a
-firmware build is an iOS 27 flash package.
+passed but found no `libcc_kext.a`. [Actual SDK inventory][sdk-inventory] also
+found no provider in Xcode's selected macOS/iPhoneOS SDKs. **That link input
+remains missing.** Neither a firmware build nor these component files are an
+iOS 27 flash package; do not flash the standalone FD or shim.
 
 A standard GitHub macOS ARM64 runner with Xcode 27.1 is a possible build host,
 not a validated build route. The approved [metadata-only workflow][preflight]
