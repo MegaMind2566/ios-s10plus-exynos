@@ -983,6 +983,16 @@ The pinned kernel copies spawn attributes only through `offsetof(psa_ports)`;
 other action/credential pointers come from the separate arguments descriptor.
 Actual newer setter/layout evidence is still required before adapting that path.
 
+The next opt-in spawn probe now has an original bounded VM/member reader and
+ARM64e command parser, covered by five original Go tests (RED then GREEN).
+The split-member fixture puts text and linkedit at identical physical offsets
+in different members; the parser selects through the declared linkedit VM
+range, never through an assumed global file offset. Missing function-start
+metadata, wrong install identity and invalid segment/read extents refuse.
+The existing 224 Python checks pass. This is local parser work only: no actual
+spawn code has yet been acquired, interpreted or run, and no ABI changed.
+Private test logs: `out/experiments/ios27-spawn-reader-01/`.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

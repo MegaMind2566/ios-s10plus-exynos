@@ -521,3 +521,26 @@ target/model/SWREV/layout, complete matched image validation and a concrete
 working restoration route remain required before any partition write. Do not
 silently replace drivers, infer those facts from USB VID/PID or the offline
 stock set, or present the current geometry-only kernel as the final system.
+
+## Bounded actual spawn-function observations
+
+The next process-ABI slice uses the same fixed 24B119 SystemOS input and verified
+79-member family, in a separate opt-in mode. Retain all sparse HTTP budgets.
+Use original VM-to-member translation rather than modifying upstream reader
+internals. Select only `/usr/lib/system/libsystem_kernel.dylib`, through a
+bounded physical main-file image table (at most 8192 entries).
+
+Require bounded ARM64e dylib load commands, matching install identity,
+file-backed executable `__text`, `__LINKEDIT`, export metadata (at most 1 MiB)
+and explicit `LC_FUNCTION_STARTS` (at most 1 MiB). Resolve only fixed spawn
+symbols; refuse reexports, resolvers, missing/ambiguous symbols, interior
+function addresses and functions larger than 4096 bytes. No instruction-scan
+fallback, dependency traversal, Apple execution or source-library patching.
+
+Selected function bodies remain in process memory only. Publish hashes,
+lengths and bounded numeric scalar memory-operand/move-wide observations,
+never function bytes, disassembly or key material. Such observations do not
+alone establish control flow, new-field semantics, ABI compatibility, first
+process execution or flash clearance. Keep the existing prefix/family modes,
+kernel, loader and handset unchanged. Require original RED/GREEN boundary tests,
+regressions and one diagnosed native no-export experiment before adapting XNU.

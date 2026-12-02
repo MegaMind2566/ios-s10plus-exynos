@@ -419,6 +419,15 @@ lead: its comments attribute the 24B119 attribute-size/tail offsets to selected
 libsystem setters. No patch/code was imported and no new field semantics,
 copy-in compatibility or Exynos runtime was inferred from that external account.
 
+The original spawn-function reader follows the same pinned cache-format
+`imagesOffset/imagesCount`, 32-byte `dyld_cache_image_info` and per-member mapping
+fields, plus pinned XNU's
+[`loader.h`](https://github.com/apple-oss-distributions/xnu/blob/ac9718fb1af618d5ce8678d0dc6e8a58f252216f/EXTERNAL_HEADERS/mach-o/loader.h)
+segment, export and `LC_FUNCTION_STARTS` layouts. The ipsw pin's
+[`image.go`](https://github.com/blacktop/ipsw/blob/b7c78d3da084aaab765a526bbda30dc6785eec20/pkg/dyld/image.go)
+independently distinguishes VM member selection from linkedit-relative offsets.
+No new third-party dependency or reader-registration patch is used.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party
