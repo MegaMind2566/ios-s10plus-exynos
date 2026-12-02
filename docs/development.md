@@ -1017,6 +1017,13 @@ in-memory selected-function fixture. Workflow lint and gofmt pass. Next is one
 manual no-export native run; assembler output and actual 24B119 function
 observations must be checked before inferring an ABI mapping.
 
+The parallel [root/presentation source review](evidence/2026-12-02-ios27-root-contracts.md)
+records the remaining loader/helper/cache/filesystem contracts. It byte-checks
+eight files at the unchanged port pin, without executing their scripts.
+In particular, USERDATA is the intended populated HFS root; SYSTEM's optional
+native-code cache is a different object, bound to that root's volume metadata.
+Upstream's older 32-GiB/20.28-GB example is not a measured 27.x root requirement.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the
