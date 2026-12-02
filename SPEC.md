@@ -349,3 +349,26 @@ both abort with recognized diagnostics. One full native artifact-validation
 follow-up may omit only the unavailable leak option, explicitly reporting leak
 detection NOT RUN. Keep both sanitizer instruments, fatal recovery/halts, all
 parser/source/target gates and no-export/no-phone boundaries unchanged.
+
+## Owner steering: temporary encrypted GitHub delivery
+
+The owner asked to do the work on GitHub and remove traces afterward. Deletion
+cannot guarantee erasure of logs, caches, backups or external copies. The bounded
+implementation may upload only a **previously encrypted** kernel artifact:
+
+- Keep all old no-export workflows unchanged. A separate manual workflow accepts
+  only an age post-quantum public recipient, never a private key or credential.
+- First require the real baseline build, loader-parser acceptance and unchanged
+  pinned inputs; recheck the selected kernel bytes/hash before encryption.
+- Use a size/SHA256-pinned age 1.4.0 release with retained BSD/Go notices and
+  `AGE_PQC_REQUIRED=YES`. No plugins, passphrases or home-made cryptography.
+- Upload exactly `kernel.age`, not a directory, raw log, SDK/KDK or plaintext
+  image. Pin upload-artifact; fail on missing file, retain one day, no overwrites.
+- The private identity stays in an ignored owner-only directory on this PC.
+  Download to a fresh owned output, authenticate completely and verify the
+  expected plaintext hash/size/header before publishing a local kernel filename.
+  Failed decryption may leave a partial file: it must never become an accepted
+  kernel. Retain failure evidence privately.
+- Remove only the new temporary encrypted artifact after verified receipt.
+  Do not promise complete erasure or rewrite historical failures. No handset
+  write, iOS 27 acceptance or spending follows from this transfer authorization.

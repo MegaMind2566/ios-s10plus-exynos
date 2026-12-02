@@ -306,6 +306,15 @@ runtime rejects `detect_leaks=1` even for a clean program, while actual fatal
 ASan/UBSan controls work without that opt-in. Leak detection is explicitly
 unavailable, not a passed check or a reason to disable either sanitizer.
 
+For the newly authorized encrypted-only delivery route, age
+[`v1.4.0`](https://github.com/FiloSottile/age/releases/tag/v1.4.0) is pinned to source
+`27282b6f4feedd127d810e21e119d1ca61fcbadb`. Reviewed the versioned CLI manuals,
+[`pq.go`](https://github.com/FiloSottile/age/blob/27282b6f4feedd127d810e21e119d1ca61fcbadb/pq.go)
+and current PQ policy, retaining its BSD-style age/Go notices with the verified
+local tools. The [transfer evidence](docs/evidence/2026-12-02-encrypted-transfer.md)
+records archive hashes, actual hybrid-encryption/tamper checks and the observed
+partial-output failure. No third-party implementation was imported into Git.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party
