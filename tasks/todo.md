@@ -254,6 +254,10 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
     code-imposed limit to 100,000 objects, with every other budget unchanged.
     194 local tests pass, including valid 86,930/exact-100,000 fixtures and
     over-limit/traversal refusals. Native real-cache follow-up pending.
+  - Native follow-up 46911133597 succeeded: 194 tests, all four selected file
+    inspections, unchanged reference hashes and zero artifacts. Actual cache:
+    86,930 objects / 732 daemons / zero agents; no modification or export.
+    Parser-budget refusal resolved; handoff/ABI/root/runtime remain open.
 - [x] **20. Temporary encrypted kernel delivery**
   - Acceptance: one encrypted-only GitHub artifact, local full authentication and
     own-run hash/size/header checks, then removal of only that temporary artifact.

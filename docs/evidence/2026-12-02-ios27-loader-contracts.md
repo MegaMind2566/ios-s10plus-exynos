@@ -144,3 +144,28 @@ GitHub's current official billing/runner documentation confirms that standard
 hosted runners in public repositories are free, unlike larger paid runners.
 This statement concerns GitHub execution, not any separate AI/API subscription.
 Private verification is in `out/experiments/ios27-cache-budget-01/`.
+
+## Completed native check under the owner-approved object ceiling
+
+[Run 46911133597](https://github.com/MegaMind2566/ios-s10plus-exynos/actions/runs/46911133597)
+used **a6e6b60639ef8cda1c5a01be1edd636eff244524** and completed successfully at
+**15:10:09 UTC**. All **194 native tests** passed, extraction returned 0, and the
+unchanged reference hashes and all four selected file inspections passed.
+The [reviewed native record](2026-12-02-ios27-loader-native-03.json) matches the
+actual metadata/report/log and zero-artifact response retained under
+`out/experiments/ios27-loader-native-03/`.
+
+The actual **2,534,094-byte** binary launch-cache now parses within the
+100,000-object ceiling and the unchanged visit/depth/file budgets. It declares
+**86,930 objects**, with **732 daemon entries** and **zero agent entries** in the
+inspected dictionaries. SHA256:
+`7e241a31f72fdd6026c156180b9c43fc415a8fcd897c6b9399b75844fbeb42c6`.
+No owned bootstrap job was present and no cache bytes were modified or exported.
+The actual launchd/dyld version, command metadata and hashes match the preceding
+partial observations.
+
+This removes the inspector's self-imposed object-count refusal. It establishes
+only bounded four-file inspection, not complete job semantics, cache signature,
+handoff compatibility, shared-cache mapping, spawn ABI, a populated root or
+execution on Exynos. No phone operation, binary/key export or new paid service
+occurred. No job remains running.

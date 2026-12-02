@@ -96,8 +96,10 @@ Actual dyld/launchd command metadata is checked, but cache acceptance, root
 integration and iOS 27 runtime remain unverified at that checkpoint.
 After clarification that 50,000 was our own arbitrary parser budget, the owner
 asked to raise it. The ceiling is now **100,000 declared objects**, with all other
-budgets unchanged. **194 local tests** pass; native validation of the real cache
-under the new ceiling is pending. No phone operation or paid runner was added.
+budgets unchanged. **194 local and native tests** pass; the real cache now
+parses with **86,930 objects and 732 daemon entries**, and all four selected file
+inspections pass. No phone operation, binary export or paid runner was added.
+Cache handoff, shared-cache/spawn ABI, root integration and runtime remain open.
 
 The initial [metadata-only workflow][preflight] established host availability,
 not a kernel build route at that time. It [passed once][preflight-evidence]:

@@ -883,6 +883,16 @@ See the [dated decision and verification](evidence/2026-12-02-ios27-loader-contr
 A new native result is required; passing fixture tests is not real-cache or
 userspace/runtime acceptance.
 
+The new native run, **46911133597**, succeeded at source
+**a6e6b60639ef8cda1c5a01be1edd636eff244524**, with 194 native tests and zero
+artifacts. The actual launch-cache parsed with **86,930 objects / 732 daemon
+entries / zero agent entries** under the authorized object ceiling and unchanged
+other limits. The four selected file checks and prior reference hashes passed;
+the cache was not modified. See the
+[actual native record](evidence/2026-12-02-ios27-loader-native-03.json).
+This resolves the parser-budget refusal only, not the remaining integration or
+hardware/runtime gates.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the
