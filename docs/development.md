@@ -327,7 +327,8 @@ This is the construction order to verify, **not a ready-to-run build script**:
 `LD_KERNEL_LIBS = -lcc_kext`; [`MakeInc.kernel:226-236`][input-xnu-link] passes it to
 the linker. No audited B2L patch overrides it. The actual provider, generic-arm64
 compatibility, provenance and licence remain unverified. BearSSL's AES/MD5
-provider is not evidence that the whole corecrypto link dependency is removed.
+provider is unrelated to this compiler-runtime dependency; the earlier
+corecrypto classification was incorrect (see the correction below).
 Do not delete `-lcc_kext` or fabricate missing functions to get a successful link.
 
 SDK selection must remain distinct from version targeting:
@@ -551,6 +552,37 @@ by a successful hash, certificate check or metadata job. The original source/
 binary notices remain local; no new agreement is accepted on the owner's behalf.
 The source-only kernel profile must not be presented as an authorized iOS 27
 installer or as a substitute for actually reproducing that userspace/ABI.
+
+### Correction: `cc_kext` belongs to compiler-rt, not corecrypto
+
+Official LLVM 18.1.3 resolves to commit
+`c13b7485b87909fcf739f62cfa382b55407433c0`. Its
+[`Darwin.cpp::AddCCKextLibArgs`](https://github.com/llvm/llvm-project/blob/c13b7485b87909fcf739f62cfa382b55407433c0/clang/lib/Driver/ToolChains/Darwin.cpp#L2669-L2699)
+selects `ResourceDir/lib/darwin/libclang_rt.cc_kext_ios.a` for iPhoneOS, or
+`libclang_rt.cc_kext.a` for macOS. SDK/KDK-only searches for `libcc_kext.a`
+therefore do not establish its absence from Xcode.
+
+The official
+[Darwin build rules](https://github.com/llvm/llvm-project/blob/c13b7485b87909fcf739f62cfa382b55407433c0/compiler-rt/cmake/Modules/CompilerRTDarwinUtils.cmake#L419-L499)
+combine filtered compiler builtins with six profiling sources, `-mkernel` and
+`KERNEL_USE`. Compiler-rt has its own Apache-2.0 WITH LLVM-exception notices;
+this is independent of the unresolved per-file corecrypto notices. Pinned XNU
+`bsd/pgo/profile_runtime.c` and `libkern/c++/OSKext.cpp` reference the four
+`__llvm_profile_{get_size_for_buffer,write_buffer}{,_internal}` C functions.
+No previous kernel link was run, so no complete unresolved-symbol list exists.
+
+The already pinned UniXNU
+[`scripts/linux/prepare-xnu.py`](https://github.com/UniXNU/UniXNU/blob/137740473de6ce9026484f69eb3c5d1703cf77ee/scripts/linux/prepare-xnu.py#L106-L129)
+independently builds the profiling half from compiler-rt using installed XNU
+headers. Its builtins omission, different LLVM/kernel/target pins, warning
+suppression and launcher are **not adopted**. Its setup script installs system
+shims and builds a modified toolchain; neither script was executed here.
+
+`scripts/runtime-inventory.py` and its separate manual workflow inspect the
+installed Clang archives with native `lipo` and `nm -arch arm64 -g -U -j`.
+Only defined generic-arm64 profiling symbols count; no library is copied,
+linked or published. A successful inventory still leaves build/use-rights
+clearance BLOCKED. Real runner observation is pending at this source checkpoint.
 
 [input-prepare]: https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/scripts/prepare-xnu.sh#L70-L96
 [input-bootstrap]: https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/scripts/build-userspace-bootstrap.py#L9-L42

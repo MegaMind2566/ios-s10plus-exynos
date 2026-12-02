@@ -162,6 +162,10 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
     Native SDK inventory also passed: no `libcc_kext.a`/`.tbd` in the selected
     macOS 27.0 or iPhoneOS 27.1 SDKs. A real generic-arm64 provider and permitted
     input use are required before the remaining dependency stages/kernel link.
+  - Correction: `cc_kext` is compiler-rt, not corecrypto. Earlier inventories did
+    not inspect Clang's resource directory or `libclang_rt.cc_kext*.a`.
+    New read-only toolchain inventory: 88 local project tests and four workflow
+    lint checks passed; native observation pending. No link input staged yet.
 - [ ] **18. Firmware, package and target readiness**
   - Acceptance: actual 4 MiB firmware with the selected loader, coherent profile,
     checked container/target capacity and a concrete recovery route.

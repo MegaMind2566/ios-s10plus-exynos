@@ -233,3 +233,21 @@ only selected SDK versions, relative provider paths, sizes/hashes, native archiv
 architectures and public-header presence. Text stubs and arm64e are not generic
 ARM64 archive providers; architecture presence alone never grants ABI/link or
 licence clearance. The historical metadata and KDK workflows remain unchanged.
+
+## Clang kernel-runtime correction and metadata follow-up
+
+The continuing zero-spending request covers one separate manual standard-runner
+inventory of Clang's installed resource directory. `cc_kext` is compiler-rt
+runtime support, **not corecrypto**; the earlier SDK/KDK absence findings cover
+only their searched roots/names. Keep the existing port/XNU pins and `-lcc_kext`.
+
+- Resolve `xcrun clang --print-resource-dir` only within the selected Xcode 27.1
+  default toolchain. Inspect the exact macOS/iOS `libclang_rt.cc_kext*.a` names.
+- Record relative paths, bounded sizes/hashes, native archive architectures and
+  defined external symbols required by the pinned XNU profiling consumers.
+  Probe `arm64` explicitly; `arm64e` is not a substitute.
+- No staging, extraction, compile/link, download, install, licence acceptance,
+  binary artifact upload, credentials or phone access belongs to this job.
+- Required-symbol presence is metadata, not complete ABI/link/licence clearance.
+  The original three workflows remain unchanged. Preserve failures and require
+  RED/GREEN tests, workflow lint and a source-identified real result.

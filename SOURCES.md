@@ -201,6 +201,26 @@ package identifiers/install locations. No `libcc_kext.a` was found. The separate
 `libcc_kext.a`/`.tbd` in the selected Xcode 27.1 macOS/iPhoneOS SDKs. Neither
 successful metadata job grants build, runtime, licence or redistribution clearance.
 
+## 10. Corrected compiler-runtime identity
+
+LLVM `llvmorg-18.1.3` is the annotated tag
+`ae96967dcb2001160069230bbb94d549384b28c1`, pointing to commit
+`c13b7485b87909fcf739f62cfa382b55407433c0`. Official
+[Clang Darwin driver source][clang-kext] identifies `cc_kext` as compiler-rt
+support under Clang's resource directory, not corecrypto or an SDK-root archive.
+The [Darwin runtime build rules][compiler-rt-kext] include compiler builtins and
+six profiling sources with `-mkernel` / `KERNEL_USE`.
+The [compiler-rt licence][compiler-rt-license] contains Apache 2.0 with LLVM
+exceptions, legacy notices and per-file third-party exceptions; it does not
+relicense Apple's installed toolchain archives or XNU/corecrypto.
+
+The existing UniXNU pin's [Linux runtime recipe][unixnu-runtime] uses the
+profiling sources with separately installed XNU/Libc headers. It was reviewed as
+a reference only: its truncated builtins set, different target/LLVM revision and
+warning suppression were not adopted; its setup/launcher was not executed.
+The earlier SDK/KDK observations remain valid only for the searched roots/names.
+The new compiler-runtime collector's real runner result is pending.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party
@@ -248,3 +268,7 @@ redistribute Apple/Samsung binaries. Those checks remain open.
 [kernel-only-evidence]: docs/evidence/2026-12-02-kernel-only.md
 [git-clone]: https://git-scm.com/docs/git-clone
 [git-apply]: https://git-scm.com/docs/git-apply
+[clang-kext]: https://github.com/llvm/llvm-project/blob/c13b7485b87909fcf739f62cfa382b55407433c0/clang/lib/Driver/ToolChains/Darwin.cpp#L2669-L2699
+[compiler-rt-kext]: https://github.com/llvm/llvm-project/blob/c13b7485b87909fcf739f62cfa382b55407433c0/compiler-rt/cmake/Modules/CompilerRTDarwinUtils.cmake#L419-L499
+[compiler-rt-license]: https://github.com/llvm/llvm-project/blob/c13b7485b87909fcf739f62cfa382b55407433c0/compiler-rt/LICENSE.TXT
+[unixnu-runtime]: https://github.com/UniXNU/UniXNU/blob/137740473de6ce9026484f69eb3c5d1703cf77ee/scripts/linux/prepare-xnu.py#L106-L129

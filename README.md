@@ -42,7 +42,10 @@ project tests passed**; six upstream firmware checks also passed with completed
 fixtures, preserving their earlier failures. [Native KDK inspection][kdk-inspector]
 passed but found no `libcc_kext.a`. [Actual SDK inventory][sdk-inventory] also
 found no provider in Xcode's selected macOS/iPhoneOS SDKs. **That link input
-remains missing.** Neither a firmware build nor these component files are an
+is not yet staged or validated.** Those searches did not inspect Clang's resource
+directory or `libclang_rt.cc_kext*.a`. LLVM identifies `cc_kext` as **compiler
+runtime support, not cryptography**; a separate toolchain inventory is next.
+Neither a firmware build nor these component files are an
 iOS 27 flash package; do not flash the standalone FD or shim.
 
 A standard GitHub macOS ARM64 runner with Xcode 27.1 is a possible build host,
