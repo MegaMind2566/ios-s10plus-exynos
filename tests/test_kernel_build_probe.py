@@ -85,6 +85,28 @@ class KernelBuildProbeTests(unittest.TestCase):
             probe.merge_payloads([], destination)
         self.assertEqual((destination / "owner.txt").read_text(), "retain")
 
+    def test_selected_sdk_header_is_copied_exactly_to_isolated_kernel_includes(self):
+        sdk, deps = self.root / "sdk-fixture", self.root / "deps"
+        header = sdk / "usr/include/TargetConditionals.h"
+        header.parent.mkdir(parents=True)
+        original = b"/* Original non-SDK unit fixture; not a production header. */\n"
+        header.write_bytes(original)
+        result = probe.stage_target_conditionals(sdk, deps)
+        target = deps / "usr/local/include/kernel/TargetConditionals.h"
+        self.assertEqual(target.read_bytes(), original)
+        self.assertEqual(result["bytes"], len(original))
+        self.assertEqual(len(result["sha256"]), 64)
+        self.assertEqual(probe.stage_target_conditionals(sdk, deps), result)
+        target.write_bytes(b"retain conflicting owner bytes")
+        with self.assertRaisesRegex(probe.ProbeError, "target_conditionals_conflict"):
+            probe.stage_target_conditionals(sdk, deps)
+        self.assertEqual(target.read_bytes(), b"retain conflicting owner bytes")
+
+    def test_missing_sdk_header_is_not_replaced_with_a_synthetic_header(self):
+        with self.assertRaisesRegex(probe.ProbeError, "target_conditionals_missing"):
+            probe.stage_target_conditionals(self.root / "missing", self.root / "deps")
+        self.assertFalse((self.root / "deps").exists())
+
     def test_external_package_symlink_is_rejected_without_following_it(self):
         roots = [self.root / "first", self.root / "second"]
         for root in roots:

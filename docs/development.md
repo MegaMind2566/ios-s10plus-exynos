@@ -632,8 +632,16 @@ ephemeral runner filesystem. Public output is bounded metadata, never binary
 artifacts, source dumps or raw compiler logs. The original four metadata workflows
 are unchanged. Preinstalled tools are used without licence-acceptance commands;
 legal clearance and flash readiness are not inferred from private use or a build.
-The driver and workflow passed **109 project tests** and workflow lint locally;
-the first native experiment is pending.
+The first native experiment passed **109 project tests** and completed real
+provider/runtime staging, KDK authentication/8057-entry merge and XNU header
+export. It failed while compiling firehose: missing `TargetConditionals.h` under
+the inherited `-nostdinc` profile. The standalone XNU build was NOT_RUN; zero
+artifacts were exported.
+
+The focused correction stages the actual selected SDK header in the isolated
+kernel include root, checks its digest against both provider manifests and keeps
+all inherited compiler flags/targets intact. **111 local project tests passed**
+and workflow lint passed; a native follow-up is pending.
 
 ### Reproducing the completed Linux host checks
 

@@ -54,8 +54,10 @@ iOS 27 flash package; do not flash the standalone FD or shim.
 The owner reaffirmed private experimental use. The [compilation follow-up][private-compilation]
 has generated the real pinned availability tool and completed strict AES/MD5 host
 checks, preserving diagnosed failures. A new manual native compilation experiment
-keeps every binary/input/raw log private and uploads no artifacts. **109 local
-project tests passed**; native header/kernel compilation is not yet established.
+keeps every binary/input/raw log private and uploads no artifacts. The first run
+completed real provider/runtime staging, KDK merge and **native XNU header export**,
+then firehose failed on a missing SDK header. The real-header correction passed
+**111 local project tests**; firehose/kernel compilation is not yet complete.
 
 A standard GitHub macOS ARM64 runner with Xcode 27.1 is a possible build host,
 not a validated build route. The approved [metadata-only workflow][preflight]

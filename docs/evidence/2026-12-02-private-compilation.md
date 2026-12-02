@@ -82,5 +82,41 @@ detected.
 
 [Native run 46858915509](https://github.com/MegaMind2566/ios-s10plus-exynos/actions/runs/46858915509)
 was dispatched on source `777f0d1c31179eaa5927fe5667b3a27cabd1d667`.
-Its result is pending; a dispatch is not successful staging, header generation
-or a kernel build. No artifact export is configured.
+Its actual first result is recorded below; a dispatch alone is not successful
+staging, header generation or a kernel build. No artifact export is configured.
+
+## First native result: real staging/header export; firehose failed
+
+The run completed **FAILED**, 10:13:22–10:20:15 UTC. All **109 project tests**
+passed on the actual macOS runner. The [reviewed metadata summary](2026-12-02-native-build-01.json)
+is derived from its real report; raw downloaded logs/report remain only in
+`out/experiments/native-kernel-probe-01/`.
+
+Completed actual operations:
+
+- All seven source revisions fetched/verified and all **59** board patches applied.
+- Real libpthread/HFS/BearSSL staging and each upstream idempotence check passed.
+  Their manifest hashes are recorded in the summary.
+- Generated availability SHA256 exactly matched the completed local generation.
+- The inspected real iPhoneOS compiler-runtime archive was copied/verified under
+  the isolated `libcc_kext.a` path; no retained link flag was removed.
+- The exact KDK was authenticated/expanded/unmounted, and **8057** payload entries
+  merged without an escaped path or conflicting overwrite.
+- The native XNU **`installhdrs` target completed with exit 0**.
+
+Actual firehose compilation then failed with Xcode exit **65**, reporting missing
+`TargetConditionals.h`. The standalone XNU `build` target was **NOT_RUN**, not a
+failed or successful kernel link. Artifact count was zero; no binary exported.
+
+The pinned firehose xcconfig deliberately uses `-nostdinc`; the existing explicit
+kernel-header search roots did not supply this SDK header. The correction copies
+the **real selected SDK header** into the owned
+`deps/usr/local/include/kernel/TargetConditionals.h`, verifies its hash against
+both actual staged libpthread/HFS manifests, and leaves `-nostdinc`, SDK/target
+selection and all source pins unchanged. No stub header or blanket SDK search
+path is introduced.
+
+Two focused RED tests failed before that helper existed. GREEN: **13 focused /
+111 project tests**, zero skipped; workflow lint still passed. Missing/escaped
+inputs and conflicting output bytes refuse rather than being fabricated or
+overwritten. One native follow-up may exercise the diagnosed correction.

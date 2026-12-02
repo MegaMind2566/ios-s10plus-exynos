@@ -83,6 +83,27 @@ def make_command(work, deps, merged, memory, target):
     ]
 
 
+def stage_target_conditionals(sdk, deps):
+    source = sdk / "usr/include/TargetConditionals.h"
+    if not source.is_file():
+        raise ProbeError("target_conditionals_missing")
+    if not source.resolve().is_relative_to(sdk.resolve()) or not 1 <= source.stat().st_size <= 1048576:
+        raise ProbeError("target_conditionals_invalid_source")
+    target = deps / "usr/local/include/kernel/TargetConditionals.h"
+    if target.is_symlink() or not target.parent.resolve().is_relative_to(deps.resolve()):
+        raise ProbeError("target_conditionals_escaped_output")
+    if target.exists() and (not target.is_file() or kdk.file_digest(target) != kdk.file_digest(source)):
+        raise ProbeError("target_conditionals_conflict")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if not target.exists():
+        shutil.copyfile(source, target)
+    digest = kdk.file_digest(source)
+    if kdk.file_digest(target) != digest:
+        raise ProbeError("target_conditionals_copy_mismatch")
+    return {"bytes": target.stat().st_size, "sha256": digest,
+            "source": "selected-macos-sdk", "destination": "usr/local/include/kernel/TargetConditionals.h"}
+
+
 def merge_payloads(roots, destination):
     if destination.exists() or destination.is_symlink():
         raise ProbeError("kdk_merge_output_exists")
@@ -248,6 +269,13 @@ class Experiment:
         memory = preflight["resources"]["memory_bytes"]
         self.run(make_command(self.output, deps, merged, memory, "installhdrs"),
                  "xnu_installhdrs", cwd=xnu, timeout=600)
+        self.report["phase"] = "firehose_sdk_header"
+        self.save()
+        self.report["target_conditionals"] = stage_target_conditionals(sdk, deps)
+        for name in ("pthread", "hfs"):
+            manifest = json.loads((xnu / destinations[name] / "b2l-provider.json").read_text())
+            if manifest.get("files", {}).get("TargetConditionals.h") != self.report["target_conditionals"]["sha256"]:
+                raise ProbeError("sdk_header_provider_mismatch")
         headers = [
             deps / "usr/local/include/kernel",
             deps / "System/Library/Frameworks/Kernel.framework/PrivateHeaders",

@@ -298,3 +298,11 @@ is added to Git, Actions artifacts or releases.
 - A free runner's files are ephemeral and are not a delivered flash package.
   Keep legal clearance unclaimed, iOS 27 userspace/runtime NOT_RUN and flash
   clearance BLOCKED even if a real baseline kernel eventually builds.
+
+The first native experiment completed real source/provider/runtime staging, KDK
+authentication/contained merge and XNU header export, then firehose failed on
+`TargetConditionals.h`. Under the same private-compilation request, supply that
+actual installed-SDK header through the already isolated kernel include root,
+requiring byte identity with the staged providers' SDK copies. Keep `-nostdinc`,
+all pins/target flags and no-export/no-phone boundaries unchanged. One
+regression-tested native follow-up is authorized; the first failure is retained.

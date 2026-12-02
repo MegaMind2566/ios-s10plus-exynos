@@ -173,8 +173,10 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
   - Private-use continuation: real local availability generation completed
     (pinned data ends at iOS 17.3); separate strict AES/MD5/abort host controls
     passed after retained recipe/header/sanitizer failures. The new private-output
-    native build experiment passed 109 local tests and five workflow lint checks;
-    its first actual staging/header/firehose/kernel attempt is pending.
+    native build experiment passed 109 tests on the actual runner and completed
+    real staging/KDK merge/header export. Firehose failed on `TargetConditionals.h`;
+    the genuine-SDK-header correction passed 111 local tests and workflow lint.
+    A native follow-up is pending; the standalone kernel build was not reached.
 - [ ] **18. Firmware, package and target readiness**
   - Acceptance: actual 4 MiB firmware with the selected loader, coherent profile,
     checked container/target capacity and a concrete recovery route.
