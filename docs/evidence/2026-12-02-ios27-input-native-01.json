@@ -1,0 +1,28 @@
+{
+  "run_id": 46894378261,
+  "source_commit": "8f600c54a69104a5a61364f0221bb40f15565072",
+  "conclusion": "failure",
+  "completed_at_utc": "2026-12-02T13:42:53Z",
+  "native_project_tests_passed": 163,
+  "phase": "public_restore_key",
+  "error": "apple_redirect_refused",
+  "fixed_aea_prefix_checked": true,
+  "artifact_count": 0,
+  "ipsw_tool_acquisition_reached": false,
+  "userspace_extraction_reached": false,
+  "local_redirect_diagnosis": {
+    "http_status": 301,
+    "https_host": "fcs-keys-pub-prod.cdn-apple.com",
+    "same_path_and_canonical_key_identifier": true,
+    "userinfo_port_query_or_fragment": false
+  },
+  "local_corrected_handler_control": {
+    "http_status": 200,
+    "redirect_hops": 1,
+    "key_response_body_read": false
+  },
+  "corrected_native_followup": "NOT_RUN",
+  "ios_runtime": "NOT_RUN",
+  "phone_access": false,
+  "flash_clearance": "BLOCKED"
+}

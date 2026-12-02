@@ -80,3 +80,36 @@ The real pinned-tool extractor and actual Apple prefix/URL gate also passed.
 A real Linux POSIX control attempted a 17 MiB fixture write: the child failed and
 the file stopped at exactly 16 MiB. That is not native macOS extraction evidence.
 Native actual-file acquisition is the next experiment, not a completed result.
+
+## First native failure and exact FCS redirect correction
+
+[Run 46894378261](https://github.com/MegaMind2566/ios-s10plus-exynos/actions/runs/46894378261)
+used source **8f600c54a69104a5a61364f0221bb40f15565072** and completed at
+**13:42:53 UTC**. All **163 native project tests** passed. The fixed AEA prefix
+passed, then the original no-redirect policy refused the public FCS response:
+`phase=public_restore_key`, `error=apple_redirect_refused`. Tool acquisition and
+userspace extraction were never reached; the run had **zero artifacts**.
+The [reviewed record](2026-12-02-ios27-input-native-01.json) preserves that failure;
+the actual metadata, log and report remain under
+`out/experiments/ios27-input-native-01/`.
+
+A bounded local response-header diagnostic found HTTP **301** from the exact
+`wkms-public.apple.com` URL to HTTPS **fcs-keys-pub-prod.cdn-apple.com** with the
+same path/canonical key identifier, no userinfo, explicit port, query or fragment.
+No key response body was read during diagnosis.
+
+The correction permits only that exact **GET / 301 / one-hop** transition.
+Unexpected status, host, scheme, port, path, key, query, fragment, request method
+or second hop still refuses. The final response must equal the handler's exact
+accepted URL. The original FCS URL must also be byte-canonical, rejecting leading
+or trailing controls normalized by URL parsing. Archive-prefix redirects remain
+forbidden. The source report exposes only the accepted HTTPS host/hop count;
+key material stays in private job files.
+
+Five new regressions first failed on the missing correction; **17 focused /
+168 full tests** then passed, zero skipped, with all workflows lint-clean.
+A mutation allowing arbitrary HTTPS redirect targets was caught. A real local
+request using the corrected handler followed exactly one allowed hop to HTTP
+**200**, without reading its body. That proves the observed redirect handling,
+not key acceptance, native extraction or iOS 27 compatibility. One diagnosed
+native follow-up is next; no full-image fallback or runtime guard changes.

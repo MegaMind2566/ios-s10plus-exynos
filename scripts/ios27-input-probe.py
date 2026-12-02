@@ -52,15 +52,23 @@ def fcs_url(prefix):
         values[key], at = value, at + size
     try:
         url = values[b"com.apple.wkms.fcs-key-url"].decode("ascii")
+    except (KeyError, UnicodeError):
+        raise build.ProbeError("fcs_url_refused") from None
+    return checked_fcs_url(url)
+
+
+def checked_fcs_url(url):
+    try:
         parsed = urllib.parse.urlsplit(url)
         name = parsed.path.removeprefix("/fcs-keys/")
         decoded = base64.b64decode(name, altchars=b"-_", validate=True)
         check(parsed.scheme == "https" and parsed.netloc == "wkms-public.apple.com"
+              and url == "https://wkms-public.apple.com" + parsed.path
               and not parsed.query and not parsed.fragment and parsed.path == "/fcs-keys/" + name
               and len(decoded) == 32 and base64.urlsafe_b64encode(decoded).decode() == name,
               "fcs_url_refused")
         return url
-    except (KeyError, ValueError, UnicodeError):
+    except (ValueError, UnicodeError):
         raise build.ProbeError("fcs_url_refused") from None
 
 
@@ -147,6 +155,22 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         raise build.ProbeError("apple_redirect_refused")
 
 
+class FcsRedirect(urllib.request.HTTPRedirectHandler):
+    """Only the observed one-hop Apple FCS migration; never an archive redirect."""
+
+    def __init__(self, original):
+        self.original = checked_fcs_url(original)
+        self.final_url = original
+        self.redirect_hops = 0
+
+    def redirect_request(self, request, file, code, message, headers, new_url):
+        expected = "https://fcs-keys-pub-prod.cdn-apple.com" + urllib.parse.urlsplit(self.original).path
+        check(self.redirect_hops == 0 and code == 301 and request.full_url == self.original
+              and request.get_method() == "GET" and new_url == expected, "fcs_redirect_refused")
+        self.redirect_hops, self.final_url = 1, expected
+        return super().redirect_request(request, file, code, message, headers, expected)
+
+
 def apple_opener():
     return urllib.request.build_opener(NoRedirect(), urllib.request.ProxyHandler({}))
 
@@ -167,9 +191,10 @@ def fetch_prefix():
 
 
 def fetch_public_restore_key(url, output):
-    # Caller obtained this exact URL only through the pinned prefix/fcs_url gate.
-    with apple_opener().open(url, timeout=30) as response:
-        check(response.status == 200 and response.geturl() == url, "fcs_response_invalid")
+    redirect = FcsRedirect(url)
+    opener = urllib.request.build_opener(redirect, urllib.request.ProxyHandler({}))
+    with opener.open(url, timeout=30) as response:
+        check(response.status == 200 and response.geturl() == redirect.final_url, "fcs_response_invalid")
         data = response.read(8193)
     check(0 < len(data) <= 8192 and data.startswith(b"-----BEGIN PRIVATE KEY-----")
           and data.rstrip().endswith(b"-----END PRIVATE KEY-----"), "fcs_response_invalid")
@@ -177,6 +202,10 @@ def fetch_public_restore_key(url, output):
     with (output / "keys.json").open("x", encoding="utf-8") as stream:
         json.dump({name: base64.b64encode(data).decode()}, stream)
     (output / "keys.json").chmod(0o600)
+    (output / "public-restore-key-source.json").write_text(json.dumps({
+        "https_host": urllib.parse.urlsplit(redirect.final_url).hostname,
+        "redirect_hops": redirect.redirect_hops,
+    }) + "\n")
     return hashlib.sha256(data).hexdigest()
 
 
@@ -226,6 +255,7 @@ def collect(output):
         url = fcs_url(prefix)
         report["phase"] = "public_restore_key"
         report["public_restore_key_sha256"] = fetch_public_restore_key(url, output)
+        report["public_restore_key_source"] = json.loads((output / "public-restore-key-source.json").read_text())
         report["phase"] = "verified_ipsw_tool"
         with urllib.request.urlopen(TOOL_URL, timeout=60) as response:
             data = response.read(TOOL_SIZE + 1)

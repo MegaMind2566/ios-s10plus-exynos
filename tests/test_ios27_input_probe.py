@@ -20,6 +20,7 @@ SPEC = importlib.util.spec_from_file_location("ios27_input", ROOT / "scripts/ios
 probe = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(probe)
 PUBLIC_URL = "https://wkms-public.apple.com/fcs-keys/" + base64.urlsafe_b64encode(bytes(32)).decode()
+CDN_URL = PUBLIC_URL.replace("wkms-public.apple.com", "fcs-keys-pub-prod.cdn-apple.com")
 
 
 def envelope(pairs):
@@ -46,6 +47,7 @@ class Ios27InputTests(unittest.TestCase):
                       PUBLIC_URL.replace(".com/", ".com.evil/"),
                       PUBLIC_URL.replace("//wkms", "//user@wkms"),
                       PUBLIC_URL + "?extra=1", PUBLIC_URL + "#fragment",
+                      "\n" + PUBLIC_URL, PUBLIC_URL + "\n",
                       PUBLIC_URL.replace("/fcs-keys/", "/fcs-keys/../"),
                       "https://127.0.0.1/fcs-keys/PRIVATE",
                       "https://wkms-public.apple.com/fcs-keys/SHORT"):
@@ -164,6 +166,78 @@ class Ios27InputTests(unittest.TestCase):
             factory.return_value.open.return_value = Response(b"not an allowed full download")
             with self.assertRaisesRegex(probe.build.ProbeError, "invalid_prefix_range_response"):
                 probe.fetch_prefix()
+
+    def test_only_one_observed_https_fcs_redirect_with_identical_key_path_is_allowed(self):
+        handler = probe.FcsRedirect(PUBLIC_URL)
+        request = probe.urllib.request.Request(PUBLIC_URL)
+        redirected = handler.redirect_request(request, None, 301, "Moved", {}, CDN_URL)
+        self.assertEqual(redirected.full_url, CDN_URL)
+        self.assertEqual(handler.final_url, CDN_URL)
+        self.assertEqual(handler.redirect_hops, 1)
+        with self.assertRaisesRegex(probe.build.ProbeError, "fcs_redirect_refused"):
+            handler.redirect_request(redirected, None, 301, "Moved", {}, PUBLIC_URL)
+
+    def test_fcs_redirect_refuses_other_status_host_scheme_path_or_request(self):
+        targets = (PUBLIC_URL, CDN_URL.replace("https:", "http:"),
+                   CDN_URL.replace(".com/", ".com.evil/"),
+                   CDN_URL.replace("//fcs", "//user@fcs"),
+                   CDN_URL.replace(".com/", ".com:443/"),
+                   CDN_URL + "?extra=1", CDN_URL + "#fragment",
+                   CDN_URL.replace("/fcs-keys/", "/other/"),
+                   CDN_URL[:-1] + "A")
+        for target in targets:
+            with self.subTest(target=target), self.assertRaises(probe.build.ProbeError):
+                probe.FcsRedirect(PUBLIC_URL).redirect_request(
+                    probe.urllib.request.Request(PUBLIC_URL), None, 301, "Moved", {}, target)
+        for status in (302, 307, 308):
+            with self.assertRaises(probe.build.ProbeError):
+                probe.FcsRedirect(PUBLIC_URL).redirect_request(
+                    probe.urllib.request.Request(PUBLIC_URL), None, status, "Moved", {}, CDN_URL)
+        with self.assertRaises(probe.build.ProbeError):
+            probe.FcsRedirect(PUBLIC_URL).redirect_request(
+                probe.urllib.request.Request(PUBLIC_URL, method="POST"), None, 301, "Moved", {}, CDN_URL)
+
+    def test_archive_prefix_redirects_remain_forbidden(self):
+        with self.assertRaisesRegex(probe.build.ProbeError, "apple_redirect_refused"):
+            probe.NoRedirect().redirect_request(
+                probe.urllib.request.Request(probe.IPSW_URL), None, 301, "Moved", {}, CDN_URL)
+
+    def test_key_fetch_uses_the_restricted_redirect_and_records_no_material_in_source_report(self):
+        fixture = b"-----BEGIN PRIVATE KEY-----\nUNIT-FIXTURE-NOT-A-KEY\n-----END PRIVATE KEY-----\n"
+
+        class Response(io.BytesIO):
+            status = 200
+
+            def geturl(self):
+                return CDN_URL
+
+        def factory(handler, proxy):
+            class Opener:
+                def open(self, url, timeout):
+                    handler.redirect_request(probe.urllib.request.Request(url),
+                                             None, 301, "Moved", {}, CDN_URL)
+                    return Response(fixture)
+            return Opener()
+
+        with patch.object(probe.urllib.request, "build_opener", side_effect=factory):
+            digest = probe.fetch_public_restore_key(PUBLIC_URL, self.root)
+        self.assertEqual(digest, hashlib.sha256(fixture).hexdigest())
+        metadata = json.loads((self.root / "public-restore-key-source.json").read_text())
+        self.assertEqual(metadata, {"https_host": "fcs-keys-pub-prod.cdn-apple.com", "redirect_hops": 1})
+        self.assertNotIn("UNIT-FIXTURE", json.dumps(metadata))
+
+    def test_unapproved_final_key_response_refuses_before_writing_files(self):
+        class Response(io.BytesIO):
+            status = 200
+
+            def geturl(self):
+                return CDN_URL + "?unexpected=1"
+
+        with patch.object(probe.urllib.request, "build_opener") as factory:
+            factory.return_value.open.return_value = Response(b"PRIVATE")
+            with self.assertRaisesRegex(probe.build.ProbeError, "fcs_response_invalid"):
+                probe.fetch_public_restore_key(PUBLIC_URL, self.root)
+        self.assertFalse((self.root / "keys.json").exists())
 
     def test_failed_native_command_is_not_accepted_even_if_files_are_present(self):
         self.fixtures()

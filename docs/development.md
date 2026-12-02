@@ -824,6 +824,15 @@ inside private job files and is not the owner's age identity.
 with real tool-archive/prefix adapters and a Linux output-ceiling negative control.
 Native extraction and actual 27.x version/program headers remain pending.
 
+The first native attempt, **46894378261**, passed all 163 tests and the pinned
+prefix, then stopped at `public_restore_key / apple_redirect_refused` with zero
+artifacts. The diagnosed HTTP 301 has an exact same-key Apple CDN destination.
+The narrowly scoped GET/301/one-hop handler now passes **17 focused / 168 full
+tests**, including URL-control, final-response and unchanged archive-redirect
+guards. Its real local HTTP-200 control read no response body. See the
+[failed-run/redirect evidence](evidence/2026-12-02-ios27-ranged-input.md).
+Publish that correction before one new native dispatch; do not retry the old SHA.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

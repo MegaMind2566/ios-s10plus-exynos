@@ -229,6 +229,10 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
     reader and separate no-export native probe are implemented for the actual
     SystemVersion.plist and launchd. Twelve focused / 163 full tests passed.
     No actual userspace file, ABI change or native extraction result yet.
+  - First native probe 46894378261 passed 163 tests and the fixed prefix, then
+    refused the actual FCS 301 before tool acquisition/extraction; zero artifacts.
+    The exact same-key HTTPS one-hop correction passed 17 focused / 168 full
+    tests and a local HTTP-200/no-body control. Corrected native result pending.
 - [x] **20. Temporary encrypted kernel delivery**
   - Acceptance: one encrypted-only GitHub artifact, local full authentication and
     own-run hash/size/header checks, then removal of only that temporary artifact.

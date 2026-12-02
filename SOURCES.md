@@ -366,6 +366,14 @@ assumptions and actual adapter controls are in the
 Context7 supplied current documentation, not a separately indexed 3.1.758 manual;
 the exact pin was inspected directly. No code tree or key material was imported.
 
+The first native probe's actual FCS HTTP-301 response identifies the same-key
+Apple CDN migration, not an arbitrary redirect policy. Its
+[diagnosis and exact exception](docs/evidence/2026-12-02-ios27-ranged-input.md)
+retain the original failure. Python's official
+[`HTTPRedirectHandler.redirect_request`](https://docs.python.org/3/library/urllib.request.html#urllib.request.HTTPRedirectHandler.redirect_request)
+and `ProxyHandler({})` documentation informed the original restricted handler;
+the real local request followed one permitted hop without reading key material.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party

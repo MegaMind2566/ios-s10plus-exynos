@@ -82,9 +82,10 @@ Only its temporary encrypted artifact was removed after verified receipt
 (DELETE 204, GET 404). No plaintext image or private identity was published.
 The extended receiver gates passed **151 local project tests**.
 The next [read-only iOS 27 input slice][ios27-input] uses a pinned sparse reader,
-not a full-image swap. Its envelope/tool/command gates passed **163 local tests**;
-native SystemVersion/launchd acquisition is pending. No new phone write or
-iOS 27 runtime is claimed.
+not a full-image swap. The first native probe passed **163 tests**, then refused
+Apple's FCS redirect before extraction. The exact one-hop HTTPS correction passed
+**168 local tests**; native SystemVersion/launchd acquisition remains pending.
+No new phone write or iOS 27 runtime is claimed.
 
 The initial [metadata-only workflow][preflight] established host availability,
 not a kernel build route at that time. It [passed once][preflight-evidence]:

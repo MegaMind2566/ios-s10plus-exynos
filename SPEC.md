@@ -413,3 +413,12 @@ public-repository job may inspect only its real SystemVersion.plist and launchd:
   licence acceptance, disk-image mounts, device operations or kernel changes.
 - Actual version/header checks do not prove complete archive integrity, an APFS
   seal, spawn/cache ABI compatibility, first-process execution or iOS 27 runtime.
+
+The first native probe passed the fixed prefix but refused an actual Apple FCS
+HTTP 301. Permit only one GET/301 redirect from the exact canonical
+`wkms-public.apple.com` URL to `https://fcs-keys-pub-prod.cdn-apple.com` with the
+identical path/key identifier. Refuse every other redirect, including archive
+redirects, and require the exact accepted final-response URL. Record only the
+host/hop count, never response material. Keep TLS, all pins and no-export
+boundaries unchanged. One regression-tested native follow-up may exercise this
+diagnosed correction; the failed run remains evidence, not an extraction result.
