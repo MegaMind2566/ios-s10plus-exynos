@@ -2,6 +2,7 @@
 package main
 
 import (
+	"bytes"
 	"encoding/binary"
 	"fmt"
 	"testing"
@@ -13,27 +14,40 @@ func spawnNamedTrie(name string) []byte {
 	return append(data, 3, 0, 0x80, 0x10, 0)
 }
 
-func TestSpawnCatalogSetterCountIsBoundedBeforeAnyFunctionRead(t *testing.T) {
-	fixture := func(count int) []byte {
-		data := append([]byte{0, 1}, []byte(spawnSetterPrefix)...)
-		data = append(data, 0, byte(len(data)+2))
-		root := len(data)
-		data = append(data, 0, byte(count))
-		for index := 0; index < count; index++ {
-			data = append(data, []byte(fmt.Sprintf("_%02d", index))...)
-			offset := root + 2 + count*6 + index*5
-			data = append(data, 0, byte(offset&127)|128, byte(offset>>7))
-		}
-		for index := 0; index < count; index++ {
-			data = append(data, 3, 0, 0x80, 0x10, 0)
-		}
-		return data
+func spawnSetterTrieFixture(count int) []byte {
+	data := append([]byte{0, 1}, []byte(spawnSetterPrefix)...)
+	data = append(data, 0, byte(len(data)+2))
+	root := len(data)
+	data = append(data, 0, byte(count))
+	for index := 0; index < count; index++ {
+		data = append(data, []byte(fmt.Sprintf("_%02d", index))...)
+		offset := root + 2 + count*6 + index*5
+		data = append(data, 0, byte(offset&127)|128, byte(offset>>7))
 	}
-	if setters, err := spawnSetterCatalog(fixture(96)); err != nil || len(setters) != 96 {
+	for index := 0; index < count; index++ {
+		data = append(data, 3, 0, 0x80, 0x10, 0)
+	}
+	return data
+}
+
+func TestSpawnCatalogSetterCountIsBoundedBeforeAnyFunctionRead(t *testing.T) {
+	if setters, err := spawnSetterCatalog(spawnSetterTrieFixture(96)); err != nil || len(setters) != 96 {
 		t.Fatal("exact catalog ceiling refused", err)
 	}
-	if _, err := spawnSetterCatalog(fixture(97)); err == nil {
+	if _, err := spawnSetterCatalog(spawnSetterTrieFixture(97)); err == nil {
 		t.Fatal("over-budget setter catalog accepted")
+	}
+}
+
+func TestSpawnCatalogAggregateBodyBudgetStopsBeforeAnotherRead(t *testing.T) {
+	for _, prior := range []uint64{0, 4096} {
+		reader := &familyTableReader{reader: bytes.NewReader(make([]byte, 8192))}
+		view := &spawnView{Members: []spawnMember{{reader, 8192, []familyMapping{{0x1000, 8192, 0}}}}}
+		image := &spawnMachImage{Base: 0x1000, CodeStart: 0x1800, CodeSize: 4096}
+		_, err := probeSpawnSetters(view, image, []uint64{0x1800}, spawnSetterTrieFixture(96), prior, map[string]any{})
+		if err == nil || err.Error() != "spawn_setter_read_budget_refused" || uint64(reader.bytes) != (128<<10)-prior {
+			t.Fatal("aggregate setter budget did not stop before the next body read", err)
+		}
 	}
 }
 

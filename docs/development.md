@@ -1038,6 +1038,13 @@ Go checks now include the exact 96-setter ceiling, refusal at 97, and mutations
 of each instruction in the leaf pattern. This does not classify the longer
 security setter or interpret the meaning of newly observed fields.
 
+The catalog/leaf refinement is now wired through the fixed input mode. **234
+Python / 31 Go local tests** pass, no skips; actionlint/gofmt pass. The aggregate
+128-KiB function budget includes the original seven reads, and unsupported
+bodies publish no attributed argument stores. A second original native
+assembler control must verify the exact CBZ/RET leaf pattern before one
+no-export acquisition. This does not execute Apple code or modify XNU.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

@@ -13,6 +13,8 @@ TARGETS = (
 )
 CONTROL_WORDS = (0xf9400008, 0xb900b501, 0x29168901, 0x79015501, 0x3902c102,
                  0x52802001, 0xd2a00243, 0x3d800501, 0xd65f03c0)
+LEAF_CONTROL_WORDS = (0xb40000c0, 0xf9400008, 0xb4000088, 0x52800000,
+                      0x29168901, 0xd65f03c0, 0x528002c0, 0xd65f03c0)
 
 
 class SpawnError(ValueError):
@@ -32,7 +34,7 @@ def digest(value):
     return isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value) is not None
 
 
-def verify_control_object(data):
+def verify_control_object(data, words=CONTROL_WORDS):
     """Verify native assembler output, without linking or executing the control."""
     code = "spawn_assembler_control_refused"
     check(32 <= len(data) <= 65536, code)
@@ -53,12 +55,12 @@ def verify_control_object(data):
                 if data[section:section+16].rstrip(b"\0") == b"__text":
                     check(data[section+16:section+32].rstrip(b"\0") == b"__TEXT", code)
                     span, offset = struct.unpack_from("<Q", data, section+40)[0], struct.unpack_from("<I", data, section+48)[0]
-                    check(span == 4*len(CONTROL_WORDS) and offset <= len(data) and span <= len(data)-offset, code)
+                    check(span == 4*len(words) and offset <= len(data) and span <= len(data)-offset, code)
                     controls.append(bytes(data[offset:offset+span]))
         position += length
-    expected = struct.pack("<" + "I"*len(CONTROL_WORDS), *CONTROL_WORDS)
+    expected = struct.pack("<" + "I"*len(words), *words)
     check(position == 32+size and controls == [expected], code)
-    return {"instruction_words": len(CONTROL_WORDS), "text_sha256": hashlib.sha256(expected).hexdigest(),
+    return {"instruction_words": len(words), "text_sha256": hashlib.sha256(expected).hexdigest(),
             "object_sha256": hashlib.sha256(data).hexdigest(), "executed": False}
 
 
@@ -67,7 +69,9 @@ def validate_report(report):
     keys = {"image_count", "mach_o_commands_sha256", "function_starts_sha256", "exports_sha256",
             "function_starts_count", "function_bytes_read", "functions", "control_flow_verified",
             "new_field_semantics_verified", "kernel_abi_modified", "apple_code_executed"}
-    check(isinstance(report, dict) and set(report) == keys, code)
+    check(isinstance(report, dict) and keys <= set(report) <= keys | {"setter_catalog"}, code)
+    if "setter_catalog" in report:
+        validate_catalog(report["setter_catalog"])
     check(integer(report["image_count"], 1, 8192) and integer(report["function_starts_count"], 1, 262144), code)
     check(all(digest(report[key]) for key in ("mach_o_commands_sha256", "function_starts_sha256", "exports_sha256")), code)
     check(all(report[key] is False for key in ("control_flow_verified", "new_field_semantics_verified",
@@ -109,4 +113,45 @@ def validate_report(report):
               and function["other_instruction_words"] == words-len(memory_words)-len(constant_words), code)
         total += function["bytes"]
     check(integer(report["function_bytes_read"], 4, len(TARGETS)*4096) and report["function_bytes_read"] == total, code)
+    if "setter_catalog" in report:
+        check(total+report["setter_catalog"]["function_bytes_read"] <= 128 << 10, code)
+    return report
+
+
+def validate_catalog(report):
+    code = "spawn_catalog_report_invalid"
+    check(isinstance(report, dict) and set(report) == {
+        "selected_prefix", "setter_count", "function_bytes_read", "leaf_patterns_verified",
+        "new_field_semantics_verified", "setters"}, code)
+    check(report["selected_prefix"] == "_posix_spawnattr_set"
+          and integer(report["setter_count"], 1, 96) and report["new_field_semantics_verified"] is False, code)
+    setters = report["setters"]
+    check(isinstance(setters, list) and len(setters) == report["setter_count"], code)
+    names, total, proved = [], 0, 0
+    for setter in setters:
+        check(isinstance(setter, dict) and set(setter) == {
+            "symbol", "bytes", "sha256", "leaf_pattern_verified", "argument_stores"}, code)
+        name, stores, verified = setter["symbol"], setter["argument_stores"], setter["leaf_pattern_verified"]
+        check(isinstance(name, str) and len(name) <= 128 and re.fullmatch(r"_posix_spawnattr_set[A-Za-z0-9_]+", name)
+              and integer(setter["bytes"], 4, 4096) and setter["bytes"] % 4 == 0
+              and digest(setter["sha256"]) and type(verified) is bool and isinstance(stores, list), code)
+        if verified:
+            check(setter["bytes"] == 32 and 1 <= len(stores) <= 2, code)
+        else:
+            check(stores == [], code)
+        for index, store in enumerate(stores):
+            check(isinstance(store, dict) and set(store) == {"argument", "offset", "width"}, code)
+            check(type(store["argument"]) is int and store["argument"] == index+1
+                  and type(store["width"]) is int and store["width"] in (1, 2, 4, 8)
+                  and integer(store["offset"], 0, 256-store["width"])
+                  and store["offset"] % store["width"] == 0, code)
+        if len(stores) == 2:
+            check(stores[0]["width"] in (4, 8) and stores[1]["width"] == stores[0]["width"]
+                  and stores[1]["offset"] == stores[0]["offset"]+stores[0]["width"], code)
+        names.append(name)
+        total += setter["bytes"]
+        proved += int(verified)
+    check(names == sorted(set(names)) and integer(report["function_bytes_read"], 4, 128 << 10)
+          and report["function_bytes_read"] == total and integer(report["leaf_patterns_verified"], 0, len(setters))
+          and report["leaf_patterns_verified"] == proved, code)
     return report

@@ -18,16 +18,17 @@ CACHE_SPEC.loader.exec_module(cache)
 
 
 class SpawnObservationTests(unittest.TestCase):
-    def object_fixture(self):
+    def object_fixture(self, words=None):
+        words = spawn.CONTROL_WORDS if words is None else words
         data = bytearray(256)
         struct.pack_into("<8I", data, 0, 0xfeedfacf, 0x100000c, 0, 1, 1, 152, 0, 0)
         struct.pack_into("<II", data, 32, 0x19, 152)
         struct.pack_into("<I", data, 96, 1)
         data[104:110] = b"__text"
         data[120:126] = b"__TEXT"
-        struct.pack_into("<Q", data, 144, len(spawn.CONTROL_WORDS)*4)
+        struct.pack_into("<Q", data, 144, len(words)*4)
         struct.pack_into("<I", data, 152, 192)
-        struct.pack_into("<" + "I"*len(spawn.CONTROL_WORDS), data, 192, *spawn.CONTROL_WORDS)
+        struct.pack_into("<" + "I"*len(words), data, 192, *words)
         return data
 
     def report_fixture(self):
@@ -43,6 +44,16 @@ class SpawnObservationTests(unittest.TestCase):
             "function_starts_count": 100, "function_bytes_read": len(functions)*12, "functions": functions,
             "control_flow_verified": False, "new_field_semantics_verified": False,
             "kernel_abi_modified": False, "apple_code_executed": False,
+            "setter_catalog": self.catalog_fixture(),
+        }
+
+    def catalog_fixture(self):
+        return {
+            "selected_prefix": "_posix_spawnattr_set", "setter_count": 1,
+            "function_bytes_read": 32, "leaf_patterns_verified": 1, "new_field_semantics_verified": False,
+            "setters": [{"symbol": "_posix_spawnattr_set_fixture", "bytes": 32, "sha256": "e"*64,
+                         "leaf_pattern_verified": True,
+                         "argument_stores": [{"argument": 1, "offset": 176, "width": 1}]}],
         }
 
     def test_native_assembler_object_requires_exact_original_control_encodings(self):
@@ -80,6 +91,31 @@ class SpawnObservationTests(unittest.TestCase):
             with self.subTest(key=key), self.assertRaises(spawn.SpawnError):
                 spawn.validate_report(report)
 
+    def test_leaf_assembler_control_uses_the_complete_eight_word_pattern(self):
+        data = self.object_fixture(spawn.LEAF_CONTROL_WORDS)
+        report = spawn.verify_control_object(data, spawn.LEAF_CONTROL_WORDS)
+        self.assertEqual(report["instruction_words"], 8)
+        self.assertIs(report["executed"], False)
+        with self.assertRaises(spawn.SpawnError):
+            spawn.verify_control_object(data)
+
+    def test_setter_catalog_refuses_unselected_symbols_and_unproved_store_claims(self):
+        self.assertEqual(spawn.validate_catalog(self.catalog_fixture()), self.catalog_fixture())
+        unclassified = self.catalog_fixture()
+        unclassified["leaf_patterns_verified"] = 0
+        unclassified["setters"][0].update(leaf_pattern_verified=False, argument_stores=[])
+        self.assertEqual(spawn.validate_catalog(unclassified), unclassified)
+        for key, value in (("setter_count", 97), ("function_bytes_read", (128 << 10)+1),
+                           ("new_field_semantics_verified", True), ("selected_prefix", "_any_symbol")):
+            with self.subTest(key=key), self.assertRaises(spawn.SpawnError):
+                spawn.validate_catalog({**self.catalog_fixture(), key: value})
+        for key, value in (("symbol", "_unselected_symbol"), ("leaf_pattern_verified", False),
+                           ("bytes", 28), ("raw_code", "private-fixture")):
+            report = self.catalog_fixture()
+            report["setters"][0][key] = value
+            with self.subTest(key=key), self.assertRaises(spawn.SpawnError):
+                spawn.validate_catalog(report)
+
     def test_go_and_python_fixed_symbol_contracts_match(self):
         source = (ROOT / "scripts/cache-spawn-probe.go").read_text()
         for symbol in spawn.TARGETS:
@@ -107,6 +143,8 @@ class SpawnObservationTests(unittest.TestCase):
                   "binary_or_key_exported": False, "full_cache_read": False,
                   "spawn_observation": {"image_count": 1000, "target_index": 3, "exports_bytes": 2048}}
         self.assertEqual(cache.validate_helper_report(report, spawn=True)["status"], "FAILED")
+        observed = {**report["spawn_observation"], "setter_export_count": 96, "setter_index": 95, "setter_bytes_read": 128 << 10}
+        self.assertEqual(cache.validate_helper_report({**report, "spawn_observation": observed}, spawn=True)["status"], "FAILED")
         for key, value in (("target_index", 7), ("image_count", True), ("raw_bytes", "private-fixture")):
             with self.assertRaises(cache.input_probe.build.ProbeError):
                 cache.validate_helper_report({**report, "spawn_observation": {**report["spawn_observation"], key: value}}, spawn=True)

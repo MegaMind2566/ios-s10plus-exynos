@@ -92,3 +92,27 @@ provenance/control flow. Next: bounded exported-setter metadata and strict
 leaf-setter proofs, to locate changed fields without guessing their semantics.
 No XNU spawn adapter, newer-field discard policy, populated root or phone write
 has been performed.
+
+## Implemented refinement: catalog and whole-leaf proofs
+
+The next opt-in spawn run additionally visits only the
+`_posix_spawnattr_set` export subtree in the same image, with at most 8192
+visited/pending nodes, 128-byte names and 96 selected setters. Function reads
+remain at most 4096 bytes each and **128 KiB total including the original seven
+reads**. Existing HTTP/family/image budgets are unchanged.
+
+A setter gets argument-index/offset/width facts only if its complete 32-byte
+body matches the original eight-word pattern: both pointer null checks branch
+to the constant EINVAL return, the attribute pointer comes from arg0, and the
+only successful-path mutation stores untouched arg1[/arg2] before returning
+zero. Changed branches, registers, stores or returns refuse that proof.
+Unmatched bodies retain only their selected name, length/hash and explicit
+unclassified status; no derived argument-store claim is made for them.
+
+**234 Python / 31 Go local tests** pass, including the exact setter ceiling,
+complete in-memory leaf acquisition, each changed instruction and the aggregate
+read stop before another function body, accounting for prior reads. Removing
+the null guard and aggregate-byte guard was caught by original assertions.
+The native job must also assemble/check an original CBZ/RET leaf control,
+without executing it. Native catalog/leaf results are next; security/new-field
+semantics, a kernel adapter and flash clearance remain open.

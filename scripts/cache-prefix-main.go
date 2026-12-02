@@ -1,4 +1,4 @@
-// Header-only sparse acquisition. Third-party readers are linked at pinned sources.
+// Sparse acquisition with explicit metadata/function modes and no binary export.
 package main
 
 import (
@@ -198,7 +198,8 @@ func errorCategory(err error) string {
 		"spawn_linkedit_extent_refused", "spawn_install_identity_refused", "spawn_uleb_refused",
 		"spawn_export_trie_refused", "spawn_export_flags_refused", "spawn_export_missing",
 		"spawn_function_starts_refused", "spawn_export_not_function_start",
-		"spawn_function_budget_refused", "spawn_operand_budget_refused"} {
+		"spawn_function_budget_refused", "spawn_operand_budget_refused",
+		"spawn_setter_catalog_refused", "spawn_setter_read_budget_refused"} {
 		if strings.Contains(err.Error(), code) {
 			return code
 		}

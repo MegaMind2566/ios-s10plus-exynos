@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a pinned sparse reader and inspect only the main iOS 27 cache prefix."""
+"""Build a pinned sparse reader for cache geometry and bounded spawn research."""
 
 import hashlib
 import importlib.util
@@ -43,6 +43,7 @@ HELPER_FILES = (
     "cache-spawn-macho.go", "cache-spawn-macho_test.go",
     "cache-spawn-symbols.go", "cache-spawn-symbols_test.go",
     "cache-spawn-operands.go", "cache-spawn-operands_test.go", "cache-spawn-probe.go", "cache-spawn-probe_test.go",
+    "cache-spawn-catalog.go", "cache-spawn-catalog_test.go",
 )
 PHASES = {"arguments", "archive_ranges", "systemos_envelope", "aea_authentication",
           "systemos_apfs", "physical_cache_lookup", "cache_prefix", "cache_family_metadata",
@@ -64,6 +65,7 @@ HELPER_ERRORS = {
     "spawn_install_identity_refused", "spawn_uleb_refused", "spawn_export_trie_refused",
     "spawn_export_flags_refused", "spawn_export_missing", "spawn_function_starts_refused",
     "spawn_export_not_function_start", "spawn_function_budget_refused", "spawn_operand_budget_refused",
+    "spawn_setter_catalog_refused", "spawn_setter_read_budget_refused",
 }
 
 
@@ -186,12 +188,14 @@ def validate_helper_report(report, family=False, spawn=False):
     if "spawn" in report:
         try:
             spawn_contract.validate_report(report["spawn"])
+            check("setter_catalog" in report["spawn"], "spawn_catalog_missing")
         except spawn_contract.SpawnError as error:
             raise input_probe.build.ProbeError(str(error)) from None
     if "spawn_observation" in report:
         observed = report["spawn_observation"]
         bounds = {"image_count": (0, 2**32-1), "target_index": (0, len(spawn_contract.TARGETS)-1),
-                  "function_starts_bytes": (1, 1 << 20), "exports_bytes": (1, 1 << 20)}
+                  "function_starts_bytes": (1, 1 << 20), "exports_bytes": (1, 1 << 20),
+                  "setter_export_count": (1, 96), "setter_index": (0, 95), "setter_bytes_read": (0, 128 << 10)}
         check(isinstance(observed, dict) and 0 < len(observed) <= len(bounds)
               and set(observed) <= set(bounds), "spawn_observation_invalid")
         for key, value in observed.items():
@@ -293,13 +297,17 @@ def collect(output, family=False, spawn=False):
             (output / directory).mkdir(mode=0o700)
         env = command_environment(output, go)
         if spawn:
-            control = output / "operand-control.o"
-            run_command(output, env, ["/usr/bin/xcrun", "clang", "-target", "arm64-apple-macos11",
-                                     "-c", "-x", "assembler", str(ROOT / "tests/fixtures/spawn-operands.s"),
-                                     "-o", str(control)], "operand_assembler_control", report)
-            check(control.is_file() and not control.is_symlink() and control.stat().st_size <= 65536,
-                  "spawn_assembler_control_refused")
-            report["operand_assembler_control"] = spawn_contract.verify_control_object(control.read_bytes())
+            for name, fixture, words in (
+                ("operand", "spawn-operands.s", spawn_contract.CONTROL_WORDS),
+                ("leaf", "spawn-leaf-control.s", spawn_contract.LEAF_CONTROL_WORDS),
+            ):
+                control = output / (name+"-control.o")
+                run_command(output, env, ["/usr/bin/xcrun", "clang", "-target", "arm64-apple-macos11",
+                                         "-c", "-x", "assembler", str(ROOT / "tests/fixtures" / fixture),
+                                         "-o", str(control)], name+"_assembler_control", report)
+                check(control.is_file() and not control.is_symlink() and control.stat().st_size <= 65536,
+                      "spawn_assembler_control_refused")
+                report[name+"_assembler_control"] = spawn_contract.verify_control_object(control.read_bytes(), words)
         run_command(output, env, [str(go), "telemetry", "off"], "go_telemetry_off", report)
         _, log = run_command(output, env, [str(go), "env", "GOTELEMETRY"], "go_telemetry_check", report)
         check(log.read_bytes().strip() == b"off", "go_telemetry_not_disabled")
@@ -335,9 +343,9 @@ def collect(output, family=False, spawn=False):
         _, log = run_command(output, env, [str(go), "test", "-mod=readonly", "-count=1", "-v", *tests],
                              "go_boundary_tests", report, cwd=helper_source, timeout=300)
         text = log.read_text()
-        check(len(re.findall(r"^--- PASS: ", text, re.MULTILINE)) == 27 and "--- SKIP:" not in text,
+        check(len(re.findall(r"^--- PASS: ", text, re.MULTILINE)) == 31 and "--- SKIP:" not in text,
               "go_test_count_mismatch")
-        report["go_boundary_tests_passed"] = 27
+        report["go_boundary_tests_passed"] = 31
         binary = output / "cache-prefix-reader"
         run_command(output, env, [str(go), "build", "-mod=readonly", "-buildvcs=false", "-trimpath",
                                  "-o", str(binary), "."], "go_helper_build", report, cwd=helper_source, timeout=600)

@@ -72,11 +72,58 @@ func probeSpawn(view *spawnView, main io.ReaderAt, size int64, observed map[stri
 		})
 		total += length
 	}
+	catalog, err := probeSpawnSetters(view, image, starts, exports, total, observed)
+	if err != nil {
+		return nil, err
+	}
 	return map[string]any{
 		"image_count": count, "mach_o_commands_sha256": hex.EncodeToString(image.CommandsSHA256[:]),
 		"function_starts_sha256": hex.EncodeToString(startHash[:]), "exports_sha256": hex.EncodeToString(exportHash[:]),
 		"function_starts_count": len(starts), "function_bytes_read": total, "functions": functions,
 		"control_flow_verified": false, "new_field_semantics_verified": false,
 		"kernel_abi_modified": false, "apple_code_executed": false,
+		"setter_catalog": catalog,
+	}, nil
+}
+
+func probeSpawnSetters(view *spawnView, image *spawnMachImage, starts []uint64, exports []byte, alreadyRead uint64, observed map[string]any) (map[string]any, error) {
+	entries, err := spawnSetterCatalog(exports)
+	if err != nil {
+		return nil, err
+	}
+	setters, total, verifiedCount := []map[string]any{}, uint64(0), 0
+	observed["setter_export_count"] = len(entries)
+	for index, entry := range entries {
+		observed["setter_index"], observed["setter_bytes_read"] = index, total
+		if entry.Offset > ^uint64(0)-image.Base {
+			return nil, errors.New("spawn_export_not_function_start")
+		}
+		length, err := spawnFunctionLength(starts, image, image.Base+entry.Offset)
+		if err != nil {
+			return nil, err
+		}
+		if alreadyRead > 128<<10 || total > (128<<10)-alreadyRead || length > (128<<10)-alreadyRead-total {
+			return nil, errors.New("spawn_setter_read_budget_refused")
+		}
+		body, err := view.readVM(image.Base+entry.Offset, length)
+		if err != nil {
+			return nil, err
+		}
+		total += length
+		stores, verified := spawnLeafStores(body)
+		if !verified {
+			stores = []spawnArgumentStore{}
+		} else {
+			verifiedCount++
+		}
+		digest := sha256.Sum256(body)
+		setters = append(setters, map[string]any{
+			"symbol": entry.Symbol, "bytes": length, "sha256": hex.EncodeToString(digest[:]),
+			"leaf_pattern_verified": verified, "argument_stores": stores,
+		})
+	}
+	return map[string]any{
+		"selected_prefix": spawnSetterPrefix, "setter_count": len(setters), "function_bytes_read": total,
+		"leaf_patterns_verified": verifiedCount, "setters": setters, "new_field_semantics_verified": false,
 	}, nil
 }
