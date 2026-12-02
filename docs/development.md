@@ -874,6 +874,15 @@ in `CONSTRAINTS.md`; the larger actual cache stays unaccepted. No bypass or
 further identical-input retry was made. Independent loader metadata does not
 complete the blocked cache/root step or establish flash readiness.
 
+The owner subsequently requested raising our code-imposed object ceiling after
+its arbitrary, project-local origin was clarified. The active ceiling is now
+**100,000 declared objects**, not 50,000; all traversal/depth/file/time and privacy
+limits remain unchanged. The new complete-plist boundary tests and regressions
+pass **194 local tests**, with both downward and upward ceiling mutations caught.
+See the [dated decision and verification](evidence/2026-12-02-ios27-loader-contracts.md).
+A new native result is required; passing fixture tests is not real-cache or
+userspace/runtime acceptance.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

@@ -114,3 +114,33 @@ This leaves a concrete blocked validation, not a damaged-cache diagnosis or a
 completed root integration. The independent real launchd/dyld command metadata
 remains evidence within its stated limits. Shared-cache/spawn ABI, coherent
 device presentation, userspace root and live target/recovery still remain open.
+
+## Subsequent owner instruction: raise the code-imposed object ceiling
+
+The owner asked where 50,000 came from. It was introduced by this project in
+`fd848d1`, not found in Apple/Samsung documentation or the binary-plist format,
+and was not derived from measured resource requirements. Exceeding it was a
+refusal by our inspector, not evidence that iOS or the cache was incompatible.
+After that clarification, the owner explicitly requested an increase.
+
+`MAX_CACHE_OBJECTS` is now **100,000**, shared by the acceptance check and numeric
+diagnostic. The **100,000 visits / depth 32 / 4 MiB** limits and all other
+input/extraction/time/privacy guards remain unchanged. No per-file bypass,
+skipped validation or firmware/kernel change was introduced. This later owner
+instruction supersedes only the earlier object-ceiling decision.
+
+Real original binary-plist fixtures with **86,930** and exactly **100,000**
+declared objects now parse successfully. A structurally complete **100,001**
+fixture refuses before `plistlib.loads`; a small-object fixture with more than
+100,000 traversal visits still refuses. A malformed 50,001-object table also
+still refuses on its extent rather than being accepted by the increased budget.
+The new expected behavior first failed against the old ceiling, then **194 full
+tests** passed, zero skipped; workflow lint passed. Both restoring 50,000 and
+overshooting to 100,001 were detected by mutation controls.
+
+One native four-file validation is next. The existing public-only standard
+`xcode-27` workflow, ten-minute job limit and zero-artifact policy are unchanged.
+GitHub's current official billing/runner documentation confirms that standard
+hosted runners in public repositories are free, unlike larger paid runners.
+This statement concerns GitHub execution, not any separate AI/API subscription.
+Private verification is in `out/experiments/ios27-cache-budget-01/`.

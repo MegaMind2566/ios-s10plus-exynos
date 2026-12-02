@@ -26,10 +26,12 @@ decision to use a public, separate research repository.
 
 ## Confirmed iOS 27 launch-cache analysis budget
 
-The owner explicitly chose **maintain the current limits** after the actual
-86,930-object cache diagnosis on 2026-12-02. Keep at most **50,000 declared
-objects**, **100,000 traversal visits**, depth **32** and **4 MiB** input.
-Do not raise these budgets, introduce a per-file exception, skip the cache check
-or substitute a permissive parser to turn the failed acquisition into acceptance.
-The known larger cache remains unaccepted; independent investigations must not
-be presented as completing that blocked validation or a flash-ready iOS image.
+On 2026-12-02 the owner initially retained the old limits, then explicitly asked
+to raise the code-imposed object ceiling after its origin was clarified.
+The authorized budget is now **100,000 declared objects**; keep **100,000
+traversal visits**, depth **32** and **4 MiB** input unchanged. The object ceiling
+is a project parser budget, not an Apple, Samsung or binary-plist format limit.
+Do not raise other budgets, introduce per-file exceptions, skip validation or
+substitute a permissive parser. Acceptance still requires actual parsing and all
+remaining checks; the new ceiling alone proves neither valid input nor a
+flash-ready iOS image.

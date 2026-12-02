@@ -6,6 +6,10 @@ import plistlib
 import struct
 
 
+# Owner-approved project parser budget, not an iOS or binary-plist format limit.
+MAX_CACHE_OBJECTS = 100000
+
+
 class ContractError(ValueError):
     def __init__(self, code, observations=None):
         super().__init__(code)
@@ -116,12 +120,12 @@ def inspect_launch_cache(data):
         "object_count": objects, "root_object_index": top, "offset_table_offset": table,
         "offset_width_valid": offset_size in (1, 2, 4, 8),
         "reference_width_valid": ref_size in (1, 2, 4, 8),
-        "object_count_within_ceiling": 0 < objects <= 50000,
+        "object_count_within_ceiling": 0 < objects <= MAX_CACHE_OBJECTS,
         "root_index_valid": 0 <= top < objects, "table_start_within_file": 8 <= table <= len(data)-32,
         "entries_fit_before_trailer": objects * offset_size <= len(data)-32-table,
     }
     check(offset_size in (1, 2, 4, 8) and ref_size in (1, 2, 4, 8)
-          and 0 <= top < objects <= 50000 and 8 <= table <= len(data)-32
+          and 0 <= top < objects <= MAX_CACHE_OBJECTS and 8 <= table <= len(data)-32
           and objects * offset_size <= len(data)-32-table, "launch_cache_table_invalid", observed)
     try:
         cache = plistlib.loads(data, fmt=plistlib.FMT_BINARY)

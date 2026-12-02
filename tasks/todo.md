@@ -250,6 +250,10 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
   - Owner decision: maintain current limits; proposed budget expansion declined.
     Original 50,000 objects / 100,000 visits / depth 32 / 4 MiB remain enforced.
     Actual larger launch-cache validation is BLOCKED; no bypass or new retry.
+  - Subsequent owner instruction supersedes only the object ceiling: raise the
+    code-imposed limit to 100,000 objects, with every other budget unchanged.
+    194 local tests pass, including valid 86,930/exact-100,000 fixtures and
+    over-limit/traversal refusals. Native real-cache follow-up pending.
 - [x] **20. Temporary encrypted kernel delivery**
   - Acceptance: one encrypted-only GitHub artifact, local full authentication and
     own-run hash/size/header checks, then removal of only that temporary artifact.

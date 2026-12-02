@@ -147,6 +147,17 @@ def cache_fixture():
     }
 
 
+def cache_with_object_count(count):
+    source = cache_fixture()
+    source["fixture_values"] = []
+    initial = plistlib.dumps(source, fmt=plistlib.FMT_BINARY)
+    overhead = struct.unpack_from(">Q", initial, len(initial)-24)[0]
+    source["fixture_values"] = list(range(count-overhead))
+    data = plistlib.dumps(source, fmt=plistlib.FMT_BINARY)
+    assert struct.unpack_from(">Q", data, len(data)-24)[0] == count
+    return data
+
+
 class LaunchCacheContractTests(unittest.TestCase):
     def test_only_bounded_source_counts_and_hash_are_reported(self):
         data = plistlib.dumps(cache_fixture(), fmt=plistlib.FMT_BINARY)
@@ -176,9 +187,39 @@ class LaunchCacheContractTests(unittest.TestCase):
         observed = caught.exception.observations
         self.assertEqual(observed["object_count"], 50001)
         self.assertEqual(observed["file_bytes"], len(data))
-        self.assertFalse(observed["object_count_within_ceiling"])
+        self.assertTrue(observed["object_count_within_ceiling"])
+        self.assertFalse(observed["entries_fit_before_trailer"])
         self.assertTrue(all(isinstance(value, (int, bool)) for value in observed.values()))
         self.assertNotIn("com.example.fixture", str(observed))
+
+    def test_valid_binary_plist_with_actual_input_object_count_is_accepted(self):
+        data = cache_with_object_count(86930)
+        before = hashlib.sha256(data).hexdigest()
+        report = contracts.inspect_launch_cache(data)
+        self.assertEqual(report["declared_object_count"], 86930)
+        self.assertEqual(report["daemon_count"], 1)
+        self.assertEqual(report["sha256"], before)
+        self.assertEqual(hashlib.sha256(data).hexdigest(), before)
+        self.assertFalse(report["modified"])
+
+    def test_exact_new_object_boundary_passes_and_next_object_refuses_before_parsing(self):
+        self.assertEqual(contracts.inspect_launch_cache(cache_with_object_count(100000))[
+            "declared_object_count"], 100000)
+        data = cache_with_object_count(100001)
+        with patch.object(contracts.plistlib, "loads") as parse:
+            with self.assertRaisesRegex(contracts.ContractError, "launch_cache_table_invalid") as caught:
+                contracts.inspect_launch_cache(data)
+        parse.assert_not_called()
+        self.assertFalse(caught.exception.observations["object_count_within_ceiling"])
+        self.assertTrue(caught.exception.observations["entries_fit_before_trailer"])
+
+    def test_larger_object_budget_does_not_raise_traversal_limit(self):
+        source = cache_fixture()
+        source["fixture_values"] = [None] * 100001
+        data = plistlib.dumps(source, fmt=plistlib.FMT_BINARY)
+        self.assertLess(struct.unpack_from(">Q", data, len(data)-24)[0], 50000)
+        with self.assertRaisesRegex(contracts.ContractError, "launch_cache_structure_invalid"):
+            contracts.inspect_launch_cache(data)
 
     def test_daemon_dictionary_is_required_not_an_invented_empty_cache(self):
         for source in ({}, {"LaunchDaemons": []}, {"LaunchDaemons": {}},

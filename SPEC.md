@@ -452,3 +452,12 @@ current limits**. Retain the original 50,000-object / 100,000-visit / depth-32 /
 4-MiB launch-cache budgets. No exception, bypass or unchanged-input native retry
 is authorized by that decision. The actual launch-cache remains unaccepted;
 independent source/ABI research is not complete root/cache or flash acceptance.
+
+The owner subsequently asked to raise the limit imposed by our code, after
+clarification that it was an arbitrary project parser budget rather than an
+Apple/Samsung/format limit. Raise only the declared-object ceiling to **100,000**.
+Keep the 100,000 traversal-visit, depth-32, 4-MiB, extraction/time, exact-input,
+no-export and no-phone limits unchanged. Test a valid 86,930-object binary plist,
+the exact new boundary, rejection above it and unchanged traversal limits.
+One native four-file validation may follow publication of this tested change;
+the earlier failures and owner decisions remain historical evidence.
