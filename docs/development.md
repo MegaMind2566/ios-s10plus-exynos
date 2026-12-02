@@ -893,6 +893,12 @@ the cache was not modified. See the
 This resolves the parser-budget refusal only, not the remaining integration or
 hardware/runtime gates.
 
+The [next shared-cache slice](evidence/2026-12-02-ios27-shared-cache.md) adds an
+original 64-KiB-prefix inspector, with **201 Python tests** and a detected fit
+boundary mutation. The actual SystemOS AEA prefix/data offset was rechecked with
+bounded ranges. Header-only sparse acquisition is being implemented separately;
+no actual cache geometry or kernel adaptation is claimed from fixture tests.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

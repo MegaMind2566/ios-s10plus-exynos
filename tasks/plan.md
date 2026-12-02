@@ -93,3 +93,24 @@ with zero spending, on 2026-12-02. Do not stop at each completed preparatory sli
 
 Kernel and EFI/firmware work can progress independently until packaging. Source
 pins are candidate compatibility inputs until actual builds/runtime verify them.
+
+## iOS 27 shared-cache geometry continuation
+
+The owner asked to continue after real loader/launch-cache inspection succeeded.
+Keep that four-file experiment and its budgets unchanged. The next thin slices
+are recorded under task 19 in `tasks/todo.md`:
+
+1. Add an original pure inspector for a bounded main dyld-cache prefix, grounded
+   in Apple's pinned cache header. Test valid geometry, overflow, truncated
+   mapping tables and comparisons against the unchanged six-GiB baseline.
+2. Add a header-only sparse acquisition helper using the already reviewed pinned
+   AEA/APFS readers. Read only the fixed SystemOS image and known cache paths,
+   never copy the cache or whole image. Test transport/path/output boundaries.
+3. Add a separate manual, public-only free native job. Pin and retain Go/library
+   sources/notices, isolate configuration and keep raw files/logs private. Verify
+   the real prefix and numeric geometry with zero artifacts and no device access.
+4. Only after actual geometry evidence, assess the smallest kernel adaptation.
+   Do not copy Qualcomm changes or change VM/spawn/helper guards speculatively.
+
+Each slice gets tests/review before its commit. Unsupported layouts and exhausted
+read budgets remain diagnosed failures, not an implicit full-image fallback.

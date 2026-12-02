@@ -382,6 +382,13 @@ uses Python's documented `plistlib.loads(..., fmt=FMT_BINARY)` behind explicit
 size/object/table/depth bounds. The unchanged port's cache/seed generator remains
 an inspection reference, not a reused 27.x payload or authorization to change it.
 
+For the [shared-cache geometry continuation](docs/evidence/2026-12-02-ios27-shared-cache.md),
+Apple's dyld **fd8d0c4d52320ebf64db34f3cb280310d905c5ae**
+[`include/mach-o/dyld_cache_format.h`](https://github.com/apple-oss-distributions/dyld/blob/fd8d0c4d52320ebf64db34f3cb280310d905c5ae/include/mach-o/dyld_cache_format.h)
+defines the declared cache-set span, maximum slide and mapping fields. Its APSL
+notice was retained privately; only original inspector code and metadata are
+published. Prefix inspection is not validation of unread cache/subcache data.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party

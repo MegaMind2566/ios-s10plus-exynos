@@ -258,6 +258,12 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
     inspections, unchanged reference hashes and zero artifacts. Actual cache:
     86,930 objects / 732 daemons / zero agents; no modification or export.
     Parser-budget refusal resolved; handoff/ABI/root/runtime remain open.
+  - [x] Shared-cache inspector: original bounded-prefix inspector and seven new
+    tests; 201 Python tests pass. Actual geometry acquisition remains pending.
+  - [ ] Header-only acquisition: pinned AEA/APFS readers, fixed SystemOS/cache
+    paths, bounded HTTP and prefix output, with original transport/path tests.
+  - [ ] Native geometry evidence: separate free public-only no-export workflow,
+    actual source/prefix hashes and numeric result; no kernel/phone modification.
 - [x] **20. Temporary encrypted kernel delivery**
   - Acceptance: one encrypted-only GitHub artifact, local full authentication and
     own-run hash/size/header checks, then removal of only that temporary artifact.

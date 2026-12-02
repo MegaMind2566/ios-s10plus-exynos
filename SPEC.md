@@ -461,3 +461,21 @@ no-export and no-phone limits unchanged. Test a valid 86,930-object binary plist
 the exact new boundary, rejection above it and unchanged traversal limits.
 One native four-file validation may follow publication of this tested change;
 the earlier failures and owner decisions remain historical evidence.
+
+## Shared-cache geometry continuation
+
+Following the owner's request to continue, inspect only the main ARM64e shared
+cache's first **64 KiB** from the fixed 27.2/24B119 SystemOS image. Keep the
+existing four-file probe and launch-cache budgets unchanged. Use reviewed pinned
+AEA/APFS readers, explicit ranged reads and physical regular-file paths only.
+No whole-cache/image download, mount, Apple-program execution or binary/key export.
+Bound sparse network reads to **256 MiB / 1024 requests** and each range to 4 MiB.
+These are acquisition budgets, not claimed format limits.
+
+The original inspector may report bounded header/mapping counts, hashes, numeric
+shared-region/slide extents and their fit against the pinned six-GiB XNU baseline.
+Do not infer authentication of unread data, all subcache mappings, signature,
+spawn ABI, runtime or flash clearance. Pin any needed free Go toolchain/source
+inputs, retain notices and isolate tool/module caches. A separate manual standard
+public-only native job may build/run only this research helper and tests, with
+no artifacts, credentials, paid services or handset operations.
