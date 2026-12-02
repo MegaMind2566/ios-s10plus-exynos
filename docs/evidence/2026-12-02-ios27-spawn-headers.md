@@ -33,3 +33,25 @@ execution, image mount, kernel change or handset operation is added.
 Actual installed-header results are **NOT RUN** until a source-identified
 native report is retained. The complete iOS 27 root, semantic adapter and
 flash-ready package remain unproved.
+
+## Completed installed-header result
+
+[Run 46982482030](https://github.com/MegaMind2566/ios-s10plus-exynos/actions/runs/46982482030),
+source **9fc32b5125a26d55644ee8514da81bcafbc84973**, completed successfully at
+**22:12:39 UTC**, with **239 native Python tests** and zero artifacts.
+The host reported Xcode **27.1 / 27A9275**, macOS SDK **27.0** and iPhoneOS SDK
+**27.1**. The SDK versions are not the fixed 24B119 OS version.
+
+Both SDKs contain only candidate 0, `usr/include/spawn.h`, among the eight
+checked candidates. Each is **8793 bytes**, SHA256
+`2d90f16beec60b2080553613234f004b58f384003feaa5eb809fe5e91b42b884`.
+All eight selected token booleans are false, with no selected scalar-field or
+literal-policy declarations. The seven private/internal candidate paths are
+absent from each inspected SDK.
+
+This closes this exact search, not every possible SDK/header location. It does
+not supply the missing security-policy/sanitizer semantics and does not permit
+dropping those fields. Actual report/log/metadata are retained under
+`out/experiments/ios27-spawn-headers-native-01/`; the
+[reviewed result](2026-12-02-ios27-spawn-headers-native-01.json) contains no header
+text. No SDK/source/binary was exported or modified and no phone accessed.

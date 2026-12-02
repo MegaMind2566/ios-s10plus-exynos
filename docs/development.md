@@ -1064,6 +1064,12 @@ Xcode SDKs, without copying headers. Five original fixtures bring the Python
 suite to **239**; workflow lint and containment mutation checks pass. This does
 not install/download an SDK or infer semantics from missing declarations.
 
+Native header run **46982482030** passed all 239 Python tests and completed its
+fixed inventory: each SDK supplies only public `usr/include/spawn.h` among the
+eight candidates; none of the selected modern/internal tokens or declarations
+is present. This exact search does not resolve task-policy/sanitizer semantics.
+See [native header result](evidence/2026-12-02-ios27-spawn-headers-native-01.json).
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the
