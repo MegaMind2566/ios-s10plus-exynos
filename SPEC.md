@@ -127,3 +127,29 @@ This is an investigation, not approval to implement or run a build pipeline.
   host checks, future builds and runtime must remain distinct.
 - No build/preparation/flash script execution, package installation, new Actions
   dispatch or device query/write belongs to this continuation.
+
+## Approved implementation: kernel-only preparation, zero spending
+
+Owner approval: 2026-12-02, including necessary device flashing if later required,
+with an explicit **no spending** limit. The earlier read-only phase is historical.
+Live model/layout, an identified validated artifact and a concrete rollback route
+are still prerequisites to any write; none exists yet. No phone write is part
+of this source-preparation implementation.
+
+- Add an original, standard-library Python preparer requiring
+  `--profile kernel-only`, `--port-source`, `--xnu-source` and `--output`.
+  Inputs are clean local checkouts at the audited immutable revisions.
+- Read the reviewed 59-patch series and apply it in a fresh, isolated output.
+  Leave both input checkouts unchanged and never reuse/overwrite an output tree.
+- Use one generated compile-time feature header to exclude the userspace seeder
+  and exec-cache paths coherently. Do not generate a dummy payload, alter signing
+  or trust decisions, drop board patches or modify the original bootstrap route.
+- Emit an owned preparation receipt with pins, hashes and explicit build/device
+  NOT_RUN/BLOCKED boundaries. Failure must not resemble a completed preparation.
+- Test RED/GREEN with no network in the project suite, then exercise the preparer
+  on actual pinned public XNU sources. Missing SDK/KDK production compilation
+  remains BLOCKED, never replaced with an invented successful link.
+- Public source retrieval and local host tests are authorized. Do not buy tools,
+  use paid runners/services, acquire Apple binary inputs or dispatch new Actions
+  jobs for this implementation. Keep third-party source/licences only in ignored
+  local work areas; publish original code and reviewed evidence, not their trees.

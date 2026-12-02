@@ -59,3 +59,16 @@ Owner approval: 2026-12-02; scope is the final section of `SPEC.md`.
 
 No source/binary substitution is treated as acceptance. Unresolved version,
 licence and private-input questions remain explicit blockers.
+
+## Approved implementation: kernel-only preparer
+
+Owner approved implementation and conditional necessary flashing, with no spending.
+Immediate scope is the final section of `SPEC.md`, not a handset experiment.
+
+1. Implement strict source transformations with RED/GREEN tests.
+2. Add a fail-closed local preparer: validate inputs/profile/output, prepare only
+   a new isolated tree, retain provenance and reject stale/partial output reuse.
+3. Exercise the real 59-patch XNU preparation and actual-source preprocessor-edge
+   checks where host tools permit. Keep full SDK/KDK compilation/link BLOCKED.
+4. Review, publish and read back code/evidence. Do not alter the metadata workflow,
+   spend money or write a phone with an unvalidated artifact.
