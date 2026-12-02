@@ -1058,6 +1058,12 @@ padding. All seven original observations and family metadata are unchanged.
 See [native catalog evidence](evidence/2026-12-02-ios27-spawn-native-02.json);
 policy/sanitizer semantics and a compatible kernel adapter remain open.
 
+A separate [fixed installed-SDK spawn-header inventory](evidence/2026-12-02-ios27-spawn-headers.md)
+is now implemented to seek authoritative declarations in the already installed
+Xcode SDKs, without copying headers. Five original fixtures bring the Python
+suite to **239**; workflow lint and containment mutation checks pass. This does
+not install/download an SDK or infer semantics from missing declarations.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

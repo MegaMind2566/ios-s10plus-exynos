@@ -559,3 +559,12 @@ remain explicitly unclassified, not guessed successful translations. Verify
 the branch pattern against an original native assembler control first.
 The security setter and unknown-field meanings remain separate requirements;
 never infer permission to ignore a field from an unclassified setter.
+
+After the native catalog identified task-security-policy and sanitizer APIs,
+one separate manual free runner may inspect fixed candidate spawn headers in
+the already installed Xcode 27.1 macOS/iPhoneOS SDKs. Bound each header to
+128 KiB and require contained regular files. Publish only candidate presence,
+size/hash, fixed-token presence, directly declared scalar field widths and
+bounded literal policy-constant metadata. Do not copy headers, run an Apple
+program, install/download an SDK, infer absent declarations as permission to
+drop fields, modify SDK/kernel files or operate the handset.
