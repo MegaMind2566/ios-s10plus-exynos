@@ -1,0 +1,27 @@
+{
+  "scope": "fixed-three-root-component-central-directory-metadata-only",
+  "observed_at_utc": "2026-12-02T22:27:43.768575+00:00",
+  "product_version": "27.2",
+  "product_build": "24B119",
+  "product_type": "iPhone12,1",
+  "board": "n104ap",
+  "selected_variant": "Customer Erase Install (IPSW)",
+  "manifest_sha256": "8de323d663b8fcb69b7bc852be5a43cecfe5a3235577c81fcd4c56cba62289b2",
+  "zip_members": 122,
+  "components": [
+    {"component": "OS", "physical_zip_member": "141-08279-215.dmg.aea", "zip_compression_method": 0, "compressed_member_bytes": 7985954816, "logical_member_bytes": 7985954816},
+    {"component": "Cryptex1,SystemOS", "physical_zip_member": "141-10128-227.dmg.aea", "zip_compression_method": 0, "compressed_member_bytes": 2415919104, "logical_member_bytes": 2415919104},
+    {"component": "Cryptex1,AppOS", "physical_zip_member": "141-08824-244.dmg", "zip_compression_method": 8, "compressed_member_bytes": 8962415, "logical_member_bytes": 16777216}
+  ],
+  "combined_compressed_bytes": 10410836335,
+  "combined_logical_member_bytes": 10418651136,
+  "diagnostic_range_requests": 4,
+  "diagnostic_fetched_bytes": 11405,
+  "initial_stored_only_assumption": "REFUSED_APPOS",
+  "member_bodies_opened": false,
+  "images_extracted_or_mounted": false,
+  "payload_digests_verified": false,
+  "populated_root_exists": false,
+  "phone_access": false,
+  "flash_clearance": "BLOCKED"
+}

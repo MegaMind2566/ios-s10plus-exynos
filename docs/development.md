@@ -1077,6 +1077,18 @@ field width/offset, then requires exact complete-text identity with the retained
 **243 Python tests** pass locally; an altered-control mismatch remains FAILED
 and removal of that gate is caught. No original/Apple control is executed.
 
+Native control run **46984906788** passed all 243 Python tests and produced a
+complete **60-byte text hash identical** to the actual 24B119 security-shim
+wrapper, with zero artifacts and no code execution. The widened legacy wrapper
+algorithm is now established; modern kernel policy/sanitizer semantics remain
+separate. See [actual comparison](evidence/2026-12-02-ios27-spawn-security-control-native-01.json).
+
+The independent [root-input metadata check](evidence/2026-12-02-ios27-root-image-metadata.json)
+also measured the three archive components: approximately 10.41 GB compressed
+in total, with AppOS ZIP-DEFLATED rather than STORED. The failed stored-only
+assumption and numeric diagnostic are preserved; no image body was opened,
+decrypted, mounted or accepted as a populated root.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

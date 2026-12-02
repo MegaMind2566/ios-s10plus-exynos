@@ -118,6 +118,9 @@ The [bounded spawn-function probe](docs/evidence/2026-12-02-ios27-spawn-observat
 passed **232 Python / 27 Go native tests**, native assembler control and seven
 actual fixed-function observations. A changed security-setter store width/offset
 requires further ABI work; no spawn adapter or iOS 27 boot is claimed.
+The follow-up proved **19 of 56 setter bodies** and reproduced the complete
+security-shim wrapper text from an original C control, with **243 native Python
+tests**. Modern policy/sanitizer behavior and the complete BOOT/root remain open.
 
 The initial [metadata-only workflow][preflight] established host availability,
 not a kernel build route at that time. It [passed once][preflight-evidence]:

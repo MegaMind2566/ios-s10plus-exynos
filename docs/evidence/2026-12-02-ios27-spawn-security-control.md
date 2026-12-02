@@ -42,3 +42,22 @@ Command:
 ```sh
 python3 scripts/ios27-spawn-security-control.py --output out/ios27-security-control-01
 ```
+
+## Completed exact native comparison
+
+[Run 46984906788](https://github.com/MegaMind2566/ios-s10plus-exynos/actions/runs/46984906788),
+source **9531b415c1901cf31ba80b492ab27b4e3040252f**, completed at **22:26:34 UTC**.
+All **243 native Python tests** passed; original control compilation returned
+zero and its **entire 60-byte text hash exactly matches** the observed 24B119
+security-shim wrapper. No compiler/hash predicate was relaxed or retry needed.
+There were zero artifacts.
+
+This establishes the actual wrapper's widened legacy bit-operation algorithm
+from an original compiled control, not a guessed partial instruction listing.
+It does not establish modern kernel policy-bit meanings, sanitizer support,
+all spawn descriptor contracts, first-process execution or runtime compatibility.
+Neither control nor Apple function was executed.
+
+The [reviewed result](2026-12-02-ios27-spawn-security-control-native-01.json)
+matches retained log/report/metadata under
+`out/experiments/ios27-spawn-security-control-native-01/`.

@@ -1,0 +1,26 @@
+{
+  "run_id": 46984906788,
+  "source_commit": "9531b415c1901cf31ba80b492ab27b4e3040252f",
+  "conclusion": "success",
+  "completed_at_utc": "2026-12-02T22:26:34Z",
+  "native_python_tests_passed": 243,
+  "artifact_count": 0,
+  "status": "ORIGINAL_CONTROL_TEXT_IDENTICAL",
+  "compile_exit_status": 0,
+  "original_source_sha256": "80888bfead577b4ed7b3f03deefbac871979700515fd96463aeeb8cb3b9205f4",
+  "control": {
+    "text_bytes": 60,
+    "text_sha256": "6b3d1d8f2a7a71ef76cff191627df15efa64824073ffbf163ded62be400466ab",
+    "object_sha256": "a026bcad4d936cdf4871ee5b0e95d177c6b915a7b0ce4d8dbbf3ebed4508acb0",
+    "reference_wrapper_sha256": "6b3d1d8f2a7a71ef76cff191627df15efa64824073ffbf163ded62be400466ab",
+    "actual_wrapper_text_identical": true,
+    "modern_kernel_policy_bits_verified": false,
+    "executed": false
+  },
+  "binary_or_source_exported": false,
+  "apple_code_executed": false,
+  "modern_kernel_policy_bits_verified": false,
+  "kernel_modified": false,
+  "phone_access": false,
+  "flash_clearance": "BLOCKED"
+}

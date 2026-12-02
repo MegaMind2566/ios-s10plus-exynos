@@ -37,3 +37,25 @@ changing its command line or putting it in the existing BOOT TAR. Bootstrap,
 identity, root contents and optional cache must be assembled and checked as a
 new matched profile after actual ABI evidence. No such root/package or runtime
 is claimed here.
+
+## Measured three-component archive footprint
+
+A bounded local central-directory check used the retained hash-matched
+BuildManifest and its unique `n104ap` Customer Erase identity. The first
+one-shot refused an assumption that all three image members were ZIP-STORED;
+its rejected numeric fields were not retained. The separate numeric diagnostic
+identified **AppOS method 8 / DEFLATE**, not a corrupt member.
+
+The [reviewed metadata](2026-12-02-ios27-root-image-metadata.json) records:
+OS **7,985,954,816 bytes**, SystemOS **2,415,919,104 bytes**, both ZIP-STORED;
+AppOS **8,962,415 compressed / 16,777,216 member bytes**, ZIP-DEFLATED.
+Combined compressed inputs: **10,410,836,335 bytes**.
+
+These are archive/image-member lengths, **not** populated filesystem payload,
+decrypted APFS allocation, HFS free-space requirement or full input verification.
+The diagnostic fetched **11,405 bytes in four ranges**, opened no member bodies
+and extracted/mounted no image. Existing fixed SystemOS reader acceptance was
+not weakened to accommodate AppOS. A future complete root input plan needs
+explicit bounded DEFLATE handling plus image-digest/content/metadata checks.
+Both failure and diagnostic records are retained under
+`out/experiments/ios27-root-image-metadata-01/`.
