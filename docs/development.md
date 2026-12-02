@@ -248,7 +248,8 @@ switched, fetched or modified.
 
 ### Smallest proposed change on the current snapshot
 
-**Design only; NOT IMPLEMENTED or compiled.** Keep the audited revision rather
+**At this source-audit checkpoint: design only, not implemented or compiled.**
+The later implementation is recorded below. Keep the audited revision rather
 than silently downgrading. Introduce an explicit, shared preparation/compile
 profile: kernel-only versus the existing iOS bootstrap profile.
 
@@ -376,6 +377,92 @@ licence is established. Use the older snapshot only as a comparison/control.
 This would be a separate code/preparation-test scope, **not approval for KDK
 acquisition, a kernel link, an Actions dispatch or a hardware operation**.
 The input recipe is now more specific, but build clearance remains BLOCKED.
+
+## Kernel-only preparer implemented - 2026-12-02
+
+The owner approved implementation and conditionally necessary flashing, with no
+spending. This result is **source preparation, not a flashable artifact**. Live
+model/layout, a validated image and a concrete rollback route are still missing;
+no phone operation was necessary or performed.
+
+`scripts/prepare-kernel.py` is original Python standard-library code. It reads
+the pinned patch list as data; it does not execute `prepare-xnu.sh`, the bootstrap
+generator, a compiler, signer, package manager or device tool. Its subprocesses
+are local Git commands with a 120-second timeout, disabled hooks/interactive
+credential prompts and no network protocol except local file cloning.
+
+### Contract and usage
+
+```sh
+python scripts/prepare-kernel.py --profile kernel-only \
+  --port-source out/sources/b2l-9c6bae4d \
+  --xnu-source out/sources/xnu-ac9718fb \
+  --output out/prepared/kernel-only-new
+```
+
+The two inputs must already be clean, top-level local checkouts at
+`9c6bae4dab4345ff537b1fc2c9de90ae01362c4b` and
+`ac9718fb1af618d5ce8678d0dc6e8a58f252216f`. The preparer performs no fetch.
+It checks each selected port file against its committed Git blob, including
+files hidden from status by `assume-unchanged`; it rejects symlink inputs,
+untracked changes, malformed/duplicate patch lists and existing output trees.
+
+The Windows audit checkout uses CRLF. Instead of weakening byte checks or
+modifying that input, this experiment made a separate, local LF checkout with
+`core.autocrlf=false`. The original audit checkout stayed unchanged. The public
+XNU source was fetched at its exact pin; its `APPLE_LICENSE` remains alongside
+the source. No SDK/KDK or Apple binary was downloaded.
+
+Output layout:
+
+```text
+<new-output>/preparation.json
+<new-output>/board-0001.patch ... board-0059.patch
+<new-output>/xnu/
+```
+
+The new output directory is claimed exclusively. A receipt starts PREPARING and
+becomes PREPARED only after all patches, overlay transfers, strict profile edits
+and final input checks succeed. A failed operation retains its owned output with
+a FAILED receipt for inspection; it is never automatically deleted/reused.
+Missing required arguments and invalid profiles fail before preparation.
+
+The receipt records the input pins, preparer/patch hashes and final copied/profile
+file hashes. `copied_files` describes final bytes, including the persona file
+after transformation. Build and packaging clearance always remain BLOCKED.
+The only supported wrapper profile is `kernel-only`; the original upstream
+bootstrap route is unchanged, not simulated or reimplemented.
+
+### Verification result and limits
+
+The five transformation tests and fifteen preparation/command-boundary tests
+passed: **42 project tests total, zero skipped**. The tests use small original
+fixtures and real local Git, with no network. RED/GREEN and negative controls
+include rejecting a bootstrap-enabled profile, malformed/dirty inputs, stale
+output reuse, symlinks, patch failure, conflicting overlays and noisy subprocesses.
+A receipt-hash regression exposed a stale pre-transformation persona hash; it was
+fixed and now checks final bytes.
+The inventory is read from the immutable port revision, not a moving `HEAD`;
+its regression compares two actual local commits.
+
+The actual preparer also completed on the real pinned source: **59 patches
+applied, private payload absent, generator not invoked**, both source inputs
+unchanged. This is stronger than the earlier patch-path inventory but still not
+a kernel build. Detailed dated evidence records source/profile hashes.
+
+WSL GCC 13.3.0 preprocessed include/call blocks extracted verbatim from the actual
+prepared persona/exec sources with the generated profile header. Both passed
+without defining the persona host-test macro. Error-only canary headers rejected
+both blocks when bootstrap was deliberately enabled in the separate probe copy.
+These probes cover the feature edges, **not complete production translation
+units**; no Apple headers, fake payload arrays or fake readiness service were
+used to substitute for a real kernel compile/link.
+
+The first probe-construction attempt hit Windows' implicit CP1252 decoder on the
+UTF-8 exec source, before preprocessing. Explicit UTF-8 reads fixed the probe;
+the preparer already uses explicit UTF-8. Prepared source bytes were unchanged.
+Full SDK/KDK production compilation and link closure remain BLOCKED. No new
+Actions job or paid service was used.
 
 [input-prepare]: https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/scripts/prepare-xnu.sh#L70-L96
 [input-bootstrap]: https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/scripts/build-userspace-bootstrap.py#L9-L42

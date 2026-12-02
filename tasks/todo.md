@@ -102,12 +102,14 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
   - Files: `scripts/prepare-kernel.py`, `tests/test_kernel_profile.py`.
   - Result: five focused tests passed (27 project tests); enabling the bootstrap
     in the generated profile was caught by the negative control and restored.
-- [ ] **12. Isolated local source preparation**
+- [x] **12. Isolated local source preparation**
   - Acceptance: pinned clean inputs, explicit profile, fresh output, no generator
     or network/build/device command; a complete receipt only after success.
   - Verify: local Git fixtures, refusal/failure tests, unchanged inputs.
   - Files: `scripts/prepare-kernel.py`, `tests/test_kernel_preparation.py`.
   - Dependencies: 11.
+  - Result: 15 local preparation/command tests passed (42 total). Real pinned
+    sources prepared separately with all 59 patches; no generator/image access.
 - [ ] **13. Actual-source preparation and publication**
   - Acceptance: real source/patch result and honest preprocessing/SDK limitations;
     no money spent, new Actions run, Apple binary input or phone write.
