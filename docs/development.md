@@ -921,6 +921,21 @@ sparse AEA/APFS access. The actual advertised set/slide span needs
 A seven-GiB B2L-only derivative is now justified for source/build investigation;
 it does not allocate that much physical RAM or close other runtime interfaces.
 
+The [geometry source derivative](evidence/2026-12-02-ios27-geometry-profile.md)
+has now been exercised on real pinned inputs with all 59 patches. It is separate
+from the unchanged original preparer/profile. Its evidence/source gates and
+macro probes pass locally, with 221 project tests; native compilation is next.
+
+```sh
+python3 scripts/prepare-ios27-geometry.py --port-source <pinned-port> --xnu-source <pinned-xnu> --output out/geometry-source-01
+python3 scripts/ios27-geometry-build.py --output out/ios27-geometry-kernel-01
+```
+
+The second command requires the verified native Mac host and keeps binaries/raw
+logs in its owned work area. It preserves the original 26.5 SDK / Darwin 25.5.0
+baseline target and kernel-only bootstrap exclusion; it is not a newer XNU source
+release or proof that iOS 27 executes.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

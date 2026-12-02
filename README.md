@@ -103,7 +103,9 @@ Cache handoff, shared-cache/spawn ABI, root integration and runtime remain open.
 The [actual shared-cache geometry probe][ios27-shared-cache] passed **210 Python /
 11 Go native tests**. Its advertised cache/slide span needs **7,106,510,848 bytes**
 of virtual space and does not fit the six-GiB baseline. A separate B2L-only
-seven-GiB geometry derivative is next; no kernel or phone change has run yet.
+[seven-GiB source derivative][ios27-geometry] has now applied all 59 patches and
+passed board/non-board macro checks, with **221 project tests** passing.
+Its native kernel build is next; no phone operation or iOS 27 runtime is claimed.
 
 The initial [metadata-only workflow][preflight] established host availability,
 not a kernel build route at that time. It [passed once][preflight-evidence]:
@@ -133,3 +135,4 @@ project licence has been selected yet; public visibility is not a licence.
 [ios27-input]: docs/evidence/2026-12-02-ios27-ranged-input.md
 [ios27-contracts]: docs/evidence/2026-12-02-ios27-loader-contracts.md
 [ios27-shared-cache]: docs/evidence/2026-12-02-ios27-shared-cache.md
+[ios27-geometry]: docs/evidence/2026-12-02-ios27-geometry-profile.md

@@ -269,8 +269,10 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
     Run 46950606288 passed 210 Python / 11 Go native tests and all command phases;
     39 sparse ranges / 4,168,221 bytes, zero artifacts. Actual required virtual
     span is 7,106,510,848 bytes, beyond the six-GiB baseline.
-  - [ ] B2L-only seven-GiB geometry derivative: fresh source preparation with
-    reviewed evidence, original baseline untouched, board/non-board C checks.
+  - [x] B2L-only seven-GiB geometry derivative: real fresh source preparation
+    applied all 59 patches with reviewed evidence and the original baseline
+    untouched. Actual macro-block C checks passed for B2L/non-B2L/other board.
+    221 project tests pass; the full native kernel build remains separate.
   - [ ] Native geometry-derivative kernel build/parser inspection, preserving all
     existing pins/flags and no-export/no-phone boundaries.
 - [x] **20. Temporary encrypted kernel delivery**

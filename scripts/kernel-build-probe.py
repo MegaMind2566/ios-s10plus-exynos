@@ -246,12 +246,15 @@ class Experiment:
         prep.validate_repo(source.resolve(), revision)
         return source
 
+    def prepare_sources(self, sources):
+        return prep.prepare(sources["port"], sources["xnu"], self.output / "prepared", "kernel-only")
+
     def compile(self, preflight):
         self.report["source_revisions"] = {name: revision for name, (url, revision) in SOURCES.items()}
         sources = {name: self.checkout(name) for name in SOURCES}
         self.report["phase"] = "prepare_kernel"
         self.save()
-        receipt = prep.prepare(sources["port"], sources["xnu"], self.output / "prepared", "kernel-only")
+        receipt = self.prepare_sources(sources)
         self.report["patch_count"] = receipt["patch_count"]
         xnu = self.output / "prepared/xnu"
         sdk_raw = kdk.run(["/usr/bin/xcrun", "--sdk", "macosx", "--show-sdk-path"], "sdk_path")
@@ -384,7 +387,7 @@ class Experiment:
         self.report["status"] = "COMPLETED"
 
 
-def collect(output):
+def collect(output, experiment_type=None):
     preflight = host.collect()
     if not preflight["metadata_checks_passed"]:
         return {"status": "FAILED", "error": "host_preflight_failed", "kernel_build": "NOT_RUN"}
@@ -394,7 +397,9 @@ def collect(output):
     if not output.is_relative_to(ROOT / "out") or output == ROOT / "out" or output.exists():
         raise ProbeError("invalid_or_existing_output")
     output.mkdir(parents=True)
-    experiment = Experiment(output)
+    if experiment_type is None:
+        experiment_type = Experiment
+    experiment = experiment_type(output)
     experiment.report["xcode"] = preflight["xcode"]
     try:
         experiment.compile(preflight)
