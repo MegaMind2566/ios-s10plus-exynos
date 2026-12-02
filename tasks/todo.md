@@ -293,6 +293,10 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
     Original bounded fixed-function probe now implemented; 232 Python / 27 Go
     local tests, including end-to-end in-memory acquisition. Separate no-export
     native assembler/actual-function evidence is next. Kernel ABI unchanged.
+    Native run 46976269390 succeeded (232 Python / 27 Go): seven functions /
+    1032 bytes, exact assembler control, zero artifacts. Security setter stores
+    32 bits at 0xac versus the older uint16_t field; do not apply a tail-only
+    external adjustment. Leaf provenance and changed-field semantics remain open.
 - [x] **20. Temporary encrypted kernel delivery**
   - Acceptance: one encrypted-only GitHub artifact, local full authentication and
     own-run hash/size/header checks, then removal of only that temporary artifact.

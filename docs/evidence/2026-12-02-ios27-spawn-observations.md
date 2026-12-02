@@ -64,3 +64,31 @@ Manual workflow: `.github/workflows/ios27-spawn-probe.yml`, standard free public
 `xcode-27`, `contents: read`, unchanged pinned checkout/no credentials. Actual
 function acquisition, native assembler validation and ABI acceptance remain
 **NOT RUN** until a source-identified result is retained.
+
+## Completed first native observations
+
+[Run 46976269390](https://github.com/MegaMind2566/ios-s10plus-exynos/actions/runs/46976269390)
+at **ff67eb5c6853f098bcc2a16d9fb3a4533ace9893** completed successfully at
+**21:40:47 UTC**. It passed **232 Python / 27 Go native tests**, built the helper,
+verified unchanged module pins and checked the native assembler's exact nine
+control encodings. The control object was not linked or executed.
+
+The real main file has **4759 image entries**; the selected libsystem image
+has **1558 explicit function starts**. Exactly **1032 bytes across seven
+bounded functions** were read in memory. Acquisition used **43,965,268 bytes /
+118 ranges**, with zero artifacts and the same verified family-header digest.
+The [reviewed numeric record](2026-12-02-ios27-spawn-native-01.json) is checked
+against retained metadata/log/report under `out/experiments/ios27-spawn-native-01/`.
+
+The three resource-limit setters have observed 32-bit stores through X8 at
+`0xb4/0xb8`, `0xbc/0xc0` and `0xc4`; launch type has an 8-bit store at `0xa8`.
+The security-transition setter instead has a **32-bit store at `0xac`**.
+The pinned older header declares `psa_sec_flags` as **uint16_t**. Consequently,
+an external tail-only adjustment is not an adequate whole-ABI contract.
+Do not label `0xac` a meaningless new field and discard it.
+
+The existing output does not classify every instruction or prove register
+provenance/control flow. Next: bounded exported-setter metadata and strict
+leaf-setter proofs, to locate changed fields without guessing their semantics.
+No XNU spawn adapter, newer-field discard policy, populated root or phone write
+has been performed.

@@ -115,9 +115,9 @@ The [family-metadata probe][ios27-family] then verified all **79 members / 105
 mapping intervals**, slide v5 / 16-KiB pages and seven-GiB fit, with **224 Python /
 16 Go native tests**. Process ABI, populated root and actual boot remain open.
 The [bounded spawn-function probe](docs/evidence/2026-12-02-ios27-spawn-observations.md)
-is implemented with **232 Python / 27 Go local tests**. Its native assembler
-control and real fixed-function observations are next, not an already verified
-spawn adapter or iOS 27 boot.
+passed **232 Python / 27 Go native tests**, native assembler control and seven
+actual fixed-function observations. A changed security-setter store width/offset
+requires further ABI work; no spawn adapter or iOS 27 boot is claimed.
 
 The initial [metadata-only workflow][preflight] established host availability,
 not a kernel build route at that time. It [passed once][preflight-evidence]:

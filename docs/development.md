@@ -1024,6 +1024,14 @@ In particular, USERDATA is the intended populated HFS root; SYSTEM's optional
 native-code cache is a different object, bound to that root's volume metadata.
 Upstream's older 32-GiB/20.28-GB example is not a measured 27.x root requirement.
 
+First actual spawn run **46976269390** succeeded with 232 Python / 27 Go native
+tests and native assembler control. It observed seven functions / 1032 bytes
+inside 118 ranges, zero artifacts. Important: the security-transition setter
+stores 32 bits at `0xac`, while the older header's security field is 16 bits;
+the externally reported tail shift alone is insufficient. See
+[actual observations](evidence/2026-12-02-ios27-spawn-native-01.json).
+Control-flow/register-provenance and newer-field semantics remain unverified.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the
