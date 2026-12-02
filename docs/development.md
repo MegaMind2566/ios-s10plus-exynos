@@ -899,6 +899,20 @@ boundary mutation. The actual SystemOS AEA prefix/data offset was rechecked with
 bounded ranges. Header-only sparse acquisition is being implemented separately;
 no actual cache geometry or kernel adaptation is claimed from fixture tests.
 
+The separate header-only acquisition workflow is now implemented. Its local
+verification is **210 Python tests / 11 Go boundary tests**, with workflow lint
+and actual Go-SDK archive verification. The first native run will compile the
+small pinned-reader adapter and request only the main cache prefix:
+
+```sh
+python3 scripts/ios27-cache-probe.py --output out/ios27-cache-01
+```
+
+`report.json` retains only source/tool hashes, fixed command outcomes, sanitized
+reader metadata and numeric geometry. A geometry result outside the baseline
+range is evidence for an adaptation, not permission to change guards or flash.
+No native prefix acquisition or helper compilation is claimed before that run.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

@@ -262,6 +262,8 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
     tests; 201 Python tests pass. Actual geometry acquisition remains pending.
   - [ ] Header-only acquisition: pinned AEA/APFS readers, fixed SystemOS/cache
     paths, bounded HTTP and prefix output, with original transport/path tests.
+    Implementation and separate workflow ready: 210 Python / 11 Go local tests
+    pass; native reader compilation and acquisition still pending.
   - [ ] Native geometry evidence: separate free public-only no-export workflow,
     actual source/prefix hashes and numeric result; no kernel/phone modification.
 - [x] **20. Temporary encrypted kernel delivery**

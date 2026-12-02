@@ -63,3 +63,36 @@ global installation occurred, and telemetry was disabled in an owned isolated
 configuration. The pinned Darwin archive was also verified and exercised through
 the new extraction adapter locally, but its binaries were not executed here.
 Native reader-library compilation and actual prefix acquisition remain pending.
+
+## Separate native acquisition experiment implemented
+
+`ios27-cache-probe.yml` is manual, public-only, standard `xcode-27`, read-only
+contents, fifteen-minute job limit and no artifact upload. It leaves the
+successful four-file workflow unchanged. Its original driver stages the verified
+Go SDK and pinned ipsw source in a fresh owned output, disables telemetry in an
+isolated home, and uses a private module/cache directory with checksum checking
+and no VCS fallback. It runs the eleven standard-library boundary tests before
+building the small reader, not the full ipsw CLI.
+
+The helper links the existing pinned AEA reader and go-apfs v1.0.33. Reviewed
+`reader.go` supplies physical directory/inode access and sparse `ReaderAt`;
+its exact digest is checked after the build, along with unchanged `go.mod` and
+`go.sum`. Notices remain with sources/module/tool outputs. Explicit PEM input
+prevents the AEA library's embedded/online-key fallback; only the already
+restricted Python FCS request retrieves that public restoration key.
+
+The helper supports a naked APFS container or the reviewed UDIF/APFS reader,
+refusing unsupported layouts. It authenticates AEA cluster metadata and touched
+segments, not unread payloads or an APFS seal. Only the main cache's 64-KiB prefix
+is written; private helper output is checked against an allowlisted JSON schema
+and its own prefix digest before the independent geometry inspector runs.
+Raw compiler/reader logs, prefix bytes and restoration keys are never uploaded.
+
+The added Python driver/workflow/schema tests passed after RED; review additionally
+caught and fixed optional-field validation on failed helper reports. **210 full
+Python tests** and **11 Go boundary tests** pass locally, with no skipped tests
+or workflow-lint diagnostics. Mutations widening the archive host policy,
+following aliases, accepting arbitrary report fields and bypassing the SDK
+digest were caught. The real pinned Darwin SDK extraction adapter also passed.
+Native library compilation and actual geometry are still the next experiment,
+not inferred from these local fixtures.

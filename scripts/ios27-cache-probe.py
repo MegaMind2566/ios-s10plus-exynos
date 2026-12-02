@@ -1,0 +1,297 @@
+#!/usr/bin/env python3
+"""Build a pinned sparse reader and inspect only the main iOS 27 cache prefix."""
+
+import hashlib
+import importlib.util
+import io
+import json
+import os
+from pathlib import Path, PurePosixPath
+import re
+import shutil
+import subprocess
+import tarfile
+import urllib.request
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def load(name, filename):
+    spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / filename)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+input_probe = load("cache_input_probe", "ios27-input-probe.py")
+geometry = load("cache_geometry", "inspect-dyld-cache.py")
+check = input_probe.check
+GO_URL = "https://go.dev/dl/go1.27.4.darwin-arm64.tar.gz"
+GO_SIZE = 68231011
+GO_SHA256 = "91a44a2b8a716600ad94a4f143e156116620db8828086a6e3602291be9bd0bb4"
+IPSW_SOURCE = "b7c78d3da084aaab765a526bbda30dc6785eec20"
+APFS_READER_SHA256 = "531b73b203a582e235875b335bc076ff83d211847275445bcc6ca1e60ad7b3a9"
+SYSTEMOS_OFFSET = 8184688763
+SYSTEMOS_PREFIX_SHA256 = "9348e73864d9f5970992a8750b8043ff8015de537d8dc04b5e903b9ca74a3e85"
+HELPER_FILES = (
+    "cache-prefix-transport.go", "cache-prefix-transport_test.go",
+    "cache-prefix-files.go", "cache-prefix-files_test.go", "cache-prefix-main.go",
+)
+PHASES = {"arguments", "archive_ranges", "systemos_envelope", "aea_authentication",
+          "systemos_apfs", "physical_cache_lookup", "cache_prefix"}
+HELPER_ERRORS = {
+    "arguments_refused", "archive_request_refused", "archive_response_refused",
+    "archive_read_budget_exceeded", "systemos_layout_refused", "systemos_prefix_mismatch",
+    "restore_key_file_refused", "physical_cache_missing", "physical_cache_path_ambiguous",
+    "physical_cache_type_refused", "cache_file_size_refused", "prefix_output_exists_or_unavailable",
+    "prefix_write_failed", "reader_panicked", "aea_authentication_refused", "apfs_layout_refused",
+    "reader_or_io_failed",
+}
+
+
+def unpack_go(data, output):
+    check(len(data) == GO_SIZE and hashlib.sha256(data).hexdigest() == GO_SHA256, "go_sdk_digest_mismatch")
+    try:
+        with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as archive:
+            entries = archive.getmembers()
+            check(0 < len(entries) <= 40000, "go_sdk_archive_invalid")
+            total, names = 0, set()
+            for entry in entries:
+                path = PurePosixPath(entry.name)
+                total += entry.size
+                check(path.parts and path.parts[0] == "go" and not path.is_absolute()
+                      and ".." not in path.parts and "\\" not in entry.name and ":" not in entry.name
+                      and entry.name not in names and (entry.isfile() or entry.isdir())
+                      and 0 <= entry.size <= 128*1024**2 and total <= 512*1024**2, "go_sdk_archive_invalid")
+                names.add(entry.name)
+            check({"go/bin/go", "go/LICENSE", "go/PATENTS"} <= names, "go_sdk_archive_invalid")
+            check(not output.exists() and not output.is_symlink(), "go_sdk_output_exists")
+            output.mkdir(parents=True, mode=0o700)
+            for entry in entries:
+                target = output.joinpath(*PurePosixPath(entry.name).parts)
+                if entry.isdir():
+                    target.mkdir(parents=True, exist_ok=True, mode=0o700)
+                else:
+                    target.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+                    with archive.extractfile(entry) as source, target.open("xb") as destination:
+                        shutil.copyfileobj(source, destination, 1024**2)
+                    check(target.stat().st_size == entry.size, "go_sdk_entry_truncated")
+                    target.chmod(0o600 | (entry.mode & 0o100))
+    except tarfile.TarError:
+        raise input_probe.build.ProbeError("go_sdk_archive_invalid") from None
+    return output / "go/bin/go"
+
+
+def command_environment(output, go):
+    return {
+        "PATH": str(go.parent) + ":/usr/bin:/bin:/usr/sbin:/sbin",
+        "HOME": str(output / "home"), "TMPDIR": str(output / "tmp") + "/",
+        "LANG": "C", "LC_ALL": "C", "DEVELOPER_DIR": input_probe.build.host.DEVELOPER_DIR,
+        "GOENV": "off", "GOTOOLCHAIN": "local", "GOWORK": "off",
+        "GOCACHE": str(output / "go-cache"), "GOMODCACHE": str(output / "go-modules"),
+        "GOPATH": str(output / "go-path"), "GOPROXY": "https://proxy.golang.org",
+        "GOSUMDB": "sum.golang.org", "GOVCS": "*:off",
+        "CGO_ENABLED": "1", "CC": "/usr/bin/clang",
+        "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull,
+        "GIT_TERMINAL_PROMPT": "0", "BASH_ENV": os.devnull, "ENV": os.devnull,
+    }
+
+
+def fetch_systemos_prefix():
+    end = SYSTEMOS_OFFSET + 2171
+    request = urllib.request.Request(input_probe.IPSW_URL, headers={
+        "Range": f"bytes={SYSTEMOS_OFFSET}-{end}", "Accept-Encoding": "identity",
+    })
+    with input_probe.apple_opener().open(request, timeout=30) as response:
+        check(response.status == 206 and response.geturl() == input_probe.IPSW_URL
+              and response.headers.get("Content-Range") == f"bytes {SYSTEMOS_OFFSET}-{end}/{input_probe.RESTORE_SIZE}"
+              and response.headers.get("Content-Encoding", "identity") == "identity",
+              "systemos_prefix_response_invalid")
+        data = response.read(2173)
+    check(len(data) == 2172 and hashlib.sha256(data).hexdigest() == SYSTEMOS_PREFIX_SHA256,
+          "systemos_prefix_digest_mismatch")
+    return data
+
+
+def validate_helper_report(report):
+    allowed = {"status", "phase", "binary_or_key_exported", "full_cache_read", "range_requests",
+               "fetched_bytes", "image_format", "path_variant", "prefix", "error"}
+    check(isinstance(report, dict) and set(report) <= allowed
+          and isinstance(report.get("phase"), str) and report["phase"] in PHASES
+          and report.get("binary_or_key_exported") is False and report.get("full_cache_read") is False,
+          "helper_report_invalid")
+    for key, maximum in (("range_requests", 1024), ("fetched_bytes", 256*1024**2)):
+        if key in report:
+            check(type(report[key]) is int and 0 <= report[key] <= maximum, "helper_report_invalid")
+    if "image_format" in report:
+        check(report["image_format"] in ("naked_apfs", "udif_apfs"), "helper_report_invalid")
+    if "path_variant" in report:
+        check(type(report["path_variant"]) is int and report["path_variant"] in (0, 1), "helper_report_invalid")
+    if "error" in report:
+        check(isinstance(report["error"], str) and report["error"] in HELPER_ERRORS, "helper_report_invalid")
+    if "prefix" in report:
+        prefix = report["prefix"]
+        check(isinstance(prefix, dict) and set(prefix) == {"file_bytes", "prefix_bytes", "prefix_sha256"}
+              and type(prefix["file_bytes"]) is int and 65536 <= prefix["file_bytes"] <= 16*1024**3
+              and type(prefix["prefix_bytes"]) is int and prefix["prefix_bytes"] == 65536
+              and isinstance(prefix["prefix_sha256"], str)
+              and re.fullmatch(r"[0-9a-f]{64}", prefix["prefix_sha256"]), "helper_report_invalid")
+    if report.get("status") == "FAILED":
+        check(report.get("error") in HELPER_ERRORS, "helper_report_invalid")
+    else:
+        check(report.get("status") == "READ_ONLY_CACHE_PREFIX_READ" and report["phase"] == "cache_prefix"
+              and {"prefix", "path_variant", "image_format", "range_requests", "fetched_bytes"} <= set(report)
+              and "error" not in report and report["range_requests"] > 0 and report["fetched_bytes"] >= 2172,
+              "helper_report_invalid")
+    return report
+
+
+def run_command(output, env, args, phase, report, *, cwd=None, timeout=300, allow_failure=False):
+    report["phase"] = phase
+    log = output / (phase + ".log")
+    try:
+        with log.open("xb") as stream:
+            result = subprocess.run(args, cwd=cwd, env=env, stdin=subprocess.DEVNULL,
+                                    stdout=stream, stderr=subprocess.STDOUT, timeout=timeout, shell=False)
+    except (OSError, subprocess.SubprocessError):
+        raise input_probe.build.ProbeError(phase + "_unavailable") from None
+    entry = {"phase": phase, "exit_status": result.returncode}
+    if result.returncode:
+        with log.open("rb") as stream:
+            stream.seek(max(0, stream.seek(0, 2)-65536))
+            tail = stream.read(65536)
+        entry["diagnostics"] = input_probe.build.diagnostics(tail)
+        categories = {
+            "go_api_undefined": b"undefined:", "go_api_field": b"has no field or method",
+            "go_module_sum": b"missing go.sum entry", "go_module_update": b"updates to go.mod needed",
+            "go_version_required": b"requires go", "cgo_toolchain": b"cgo:",
+            "module_cache_modified": b"has been modified",
+        }
+        entry["go_diagnostic_categories"] = sorted(name for name, pattern in categories.items() if pattern in tail)
+    report["commands"].append(entry)
+    check(allow_failure or result.returncode == 0, phase + "_failed")
+    return result.returncode, log
+
+
+def collect(output):
+    if not input_probe.build.host.collect()["metadata_checks_passed"]:
+        return {"status": "FAILED", "error": "host_preflight_failed"}
+    output = Path(output)
+    if output.is_symlink():
+        return {"status": "FAILED", "error": "invalid_or_existing_output"}
+    output = output.resolve()
+    if not output.is_relative_to(ROOT / "out") or output == ROOT / "out" or output.exists():
+        return {"status": "FAILED", "error": "invalid_or_existing_output"}
+    output.mkdir(parents=True, mode=0o700)
+    report = {
+        "status": "FAILED", "scope": "fixed-systemos-main-cache-prefix-only", "commands": [],
+        "ipsw_source": IPSW_SOURCE, "go_version": "1.27.4", "go_apfs_version": "1.0.33",
+        "go_apfs_source": "7276edc9498844cb9bc19708372f50b6af5983b8",
+        "binary_or_key_exported": False, "owner_age_identity_in_runner": False,
+        "full_cache_verified": False, "apfs_seal_verified": False, "filesystem_mounted": False,
+        "kernel_modified": False, "ios_runtime": "NOT_RUN", "phone_access": False,
+        "licence_clearance": "NOT_CLAIMED", "flash_clearance": "BLOCKED",
+    }
+    try:
+        report["phase"] = "systemos_prefix"
+        prefix = fetch_systemos_prefix()
+        report["phase"] = "public_restore_key"
+        report["public_restore_key_sha256"] = input_probe.fetch_public_restore_key(input_probe.fcs_url(prefix), output)
+        report["public_restore_key_source"] = json.loads((output / "public-restore-key-source.json").read_text())
+        report["phase"] = "go_toolchain"
+        with urllib.request.urlopen(GO_URL, timeout=60) as response:
+            archive = response.read(GO_SIZE+1)
+        go = unpack_go(archive, output / "sdk")
+        del archive
+        go_digest = input_probe.build.kdk.file_digest(go)
+        check(go_digest == "d4f87582b3289f95d5913feeda16a0682e6ec9ac37b48a600b32b00fb58b1b81",
+              "go_executable_digest_mismatch")
+        for directory in ("home", "tmp", "go-cache", "go-modules", "go-path", "empty-template"):
+            (output / directory).mkdir(mode=0o700)
+        env = command_environment(output, go)
+        run_command(output, env, [str(go), "telemetry", "off"], "go_telemetry_off", report)
+        _, log = run_command(output, env, [str(go), "env", "GOTELEMETRY"], "go_telemetry_check", report)
+        check(log.read_bytes().strip() == b"off", "go_telemetry_not_disabled")
+        _, log = run_command(output, env, [str(go), "version"], "go_version", report)
+        check(log.read_bytes().strip() == b"go version go1.27.4 darwin/arm64", "go_version_mismatch")
+        source = output / "ipsw"
+        git = ["/usr/bin/git", "-c", "core.hooksPath=" + os.devnull, "-c", "core.autocrlf=false",
+               "-c", "credential.helper="]
+        run_command(output, env, git + ["init", "-q", "--template=" + str(output / "empty-template"), str(source)],
+                    "source_init", report)
+        run_command(output, env, git + ["-C", str(source), "fetch", "-q", "--depth", "1",
+                                      "https://github.com/blacktop/ipsw.git", IPSW_SOURCE],
+                    "source_fetch", report, timeout=600)
+        run_command(output, env, git + ["-C", str(source), "checkout", "-q", "--detach", IPSW_SOURCE],
+                    "source_checkout", report)
+        check((source / ".git/HEAD").read_text().strip() == IPSW_SOURCE and (source / "LICENSE").is_file(),
+              "ipsw_source_mismatch")
+        module_hashes = {name: input_probe.build.kdk.file_digest(source / name) for name in ("go.mod", "go.sum")}
+        helper_source = source / "cmd/b2l-cache-prefix"
+        helper_source.mkdir()
+        report["helper_source_sha256"] = {}
+        for name in HELPER_FILES:
+            incoming, target = ROOT / "scripts" / name, helper_source / name
+            check(incoming.is_file() and not incoming.is_symlink(), "helper_source_invalid")
+            data = incoming.read_bytes()
+            with target.open("xb") as stream:
+                stream.write(data)
+            report["helper_source_sha256"][name] = hashlib.sha256(data).hexdigest()
+        tests = ["cache-prefix-transport.go", "cache-prefix-transport_test.go",
+                 "cache-prefix-files.go", "cache-prefix-files_test.go"]
+        _, log = run_command(output, env, [str(go), "test", "-mod=readonly", "-count=1", "-v", *tests],
+                             "go_boundary_tests", report, cwd=helper_source, timeout=300)
+        text = log.read_text()
+        check(len(re.findall(r"^--- PASS: ", text, re.MULTILINE)) == 11 and "--- SKIP:" not in text,
+              "go_test_count_mismatch")
+        report["go_boundary_tests_passed"] = 11
+        binary = output / "cache-prefix-reader"
+        run_command(output, env, [str(go), "build", "-mod=readonly", "-buildvcs=false", "-trimpath",
+                                 "-o", str(binary), "."], "go_helper_build", report, cwd=helper_source, timeout=600)
+        run_command(output, env, [str(go), "mod", "verify"], "go_modules_verify", report, cwd=source)
+        check(all(input_probe.build.kdk.file_digest(source / name) == digest for name, digest in module_hashes.items()),
+              "module_pins_changed")
+        library = output / "go-modules/github.com/blacktop/go-apfs@v1.0.33"
+        check(input_probe.build.kdk.file_digest(library / "reader.go") == APFS_READER_SHA256
+              and (library / "LICENSE").is_file(), "apfs_reader_pin_mismatch")
+        report["helper_sha256"] = input_probe.build.kdk.file_digest(binary)
+        code, log = run_command(output, env, [str(binary), str(output / "keys.json"), str(output / "prefix")],
+                                "sparse_cache_prefix", report, timeout=300, allow_failure=True)
+        with log.open("rb") as stream:
+            stream.seek(max(0, stream.seek(0, 2)-65536))
+            lines = stream.read(65536).splitlines()
+        candidates = [json.loads(line) for line in lines if line.startswith(b'{"')]
+        check(len(candidates) == 1, "helper_report_missing")
+        report["acquisition"] = validate_helper_report(candidates[0])
+        check(code == 0 and report["acquisition"]["status"] == "READ_ONLY_CACHE_PREFIX_READ", "sparse_reader_failed")
+        path = output / "prefix/cache-prefix.bin"
+        check(path.is_file() and not path.is_symlink() and path.stat().st_size == 65536, "cache_prefix_file_invalid")
+        data = path.read_bytes()
+        receipt = report["acquisition"]["prefix"]
+        check(hashlib.sha256(data).hexdigest() == receipt["prefix_sha256"], "cache_prefix_digest_mismatch")
+        report["geometry"] = geometry.inspect(data, receipt["file_bytes"])
+        check(input_probe.build.kdk.file_digest(go) == go_digest
+              and input_probe.build.kdk.file_digest(binary) == report["helper_sha256"], "tool_bytes_changed")
+        report["status"] = "READ_ONLY_CACHE_GEOMETRY_CHECKED"
+    except (input_probe.build.ProbeError, geometry.CacheError) as error:
+        report["error"] = str(error)
+    except (OSError, ValueError):
+        report["error"] = "cache_probe_io_or_format_error"
+    (output / "report.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+    return report
+
+
+def main(argv=None):
+    parser = input_probe.build.Parser(description=__doc__)
+    parser.add_argument("--output", required=True, type=Path)
+    try:
+        report = collect(parser.parse_args(argv).output)
+    except (OSError, ValueError):
+        report = {"status": "FAILED", "error": "cache_probe_io_error"}
+    print(json.dumps(report, sort_keys=True))
+    return 0 if report["status"] == "READ_ONLY_CACHE_GEOMETRY_CHECKED" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
