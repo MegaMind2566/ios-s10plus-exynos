@@ -100,6 +100,10 @@ budgets unchanged. **194 local and native tests** pass; the real cache now
 parses with **86,930 objects and 732 daemon entries**, and all four selected file
 inspections pass. No phone operation, binary export or paid runner was added.
 Cache handoff, shared-cache/spawn ABI, root integration and runtime remain open.
+The [actual shared-cache geometry probe][ios27-shared-cache] passed **210 Python /
+11 Go native tests**. Its advertised cache/slide span needs **7,106,510,848 bytes**
+of virtual space and does not fit the six-GiB baseline. A separate B2L-only
+seven-GiB geometry derivative is next; no kernel or phone change has run yet.
 
 The initial [metadata-only workflow][preflight] established host availability,
 not a kernel build route at that time. It [passed once][preflight-evidence]:
@@ -128,3 +132,4 @@ project licence has been selected yet; public visibility is not a licence.
 [stock-reference]: docs/evidence/2026-12-02-stock-recovery-reference.md
 [ios27-input]: docs/evidence/2026-12-02-ios27-ranged-input.md
 [ios27-contracts]: docs/evidence/2026-12-02-ios27-loader-contracts.md
+[ios27-shared-cache]: docs/evidence/2026-12-02-ios27-shared-cache.md

@@ -96,3 +96,32 @@ following aliases, accepting arbitrary report fields and bypassing the SDK
 digest were caught. The real pinned Darwin SDK extraction adapter also passed.
 Native library compilation and actual geometry are still the next experiment,
 not inferred from these local fixtures.
+
+## Actual native geometry: the six-GiB baseline does not fit
+
+[Run 46950606288](https://github.com/MegaMind2566/ios-s10plus-exynos/actions/runs/46950606288),
+source **7feb1407bd79438583db21a105b041f48ae502a5**, completed successfully at
+**19:23:12 UTC**. It passed **210 Python / 11 Go native tests**, built the actual
+reader, verified module/source pins and returned zero from every command.
+The [reviewed numeric record](2026-12-02-ios27-cache-native-01.json) matches the
+retained actual report/log/metadata and zero-artifact response.
+
+The fixed SystemOS image is naked APFS. The main metadata cache is **802,816
+bytes**; only its first **65,536 bytes** were copied into private job output.
+The sparse reader fetched **4,168,221 bytes in 39 requests**; these counts do not
+include toolchain/source/module downloads. Prefix SHA256:
+`0d7bfe66bae3e81a1dbb6d33d731de1d0d40c8adac0798a88e73f38e0a9cd66d`.
+The header reports one main-file mapping and **79 subcaches**, whose individual
+payloads/mappings were not acquired or validated.
+
+The actual declared cache-set span is **6,569,639,936 bytes**, starting at
+`0x180000000`; maximum slide is **536,870,912 bytes**. The resulting required
+span is **7,106,510,848 bytes**. Both the unslid and maximum-slide extents exceed
+the unchanged six-GiB kernel region. Seven GiB would cover the advertised span
+with **409,681,920 bytes** remaining. This is virtual-address space, **not an
+allocation of seven GiB of physical RAM** or a hardware-purchase requirement.
+
+No kernel, firmware, source input or handset was modified. A B2L-only geometry
+derivative can now be based on actual input data, but all-subcache, fixup, spawn,
+root, device-profile and hardware-runtime acceptance remain open. Private
+records are in `out/experiments/ios27-cache-native-01/`.

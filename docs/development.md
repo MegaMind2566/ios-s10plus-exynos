@@ -913,6 +913,14 @@ reader metadata and numeric geometry. A geometry result outside the baseline
 range is evidence for an adaptation, not permission to change guards or flash.
 No native prefix acquisition or helper compilation is claimed before that run.
 
+That native run now succeeded: **46950606288**, 210 Python / 11 Go tests and all
+command exits zero. It read only the main cache prefix through authenticated
+sparse AEA/APFS access. The actual advertised set/slide span needs
+**7,106,510,848 virtual bytes**, exceeding the baseline's six GiB. See the
+[actual numeric evidence](evidence/2026-12-02-ios27-cache-native-01.json).
+A seven-GiB B2L-only derivative is now justified for source/build investigation;
+it does not allocate that much physical RAM or close other runtime interfaces.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

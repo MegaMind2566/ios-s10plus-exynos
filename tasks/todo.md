@@ -260,12 +260,19 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
     Parser-budget refusal resolved; handoff/ABI/root/runtime remain open.
   - [x] Shared-cache inspector: original bounded-prefix inspector and seven new
     tests; 201 Python tests pass. Actual geometry acquisition remains pending.
-  - [ ] Header-only acquisition: pinned AEA/APFS readers, fixed SystemOS/cache
+  - [x] Header-only acquisition: pinned AEA/APFS readers, fixed SystemOS/cache
     paths, bounded HTTP and prefix output, with original transport/path tests.
     Implementation and separate workflow ready: 210 Python / 11 Go local tests
     pass; native reader compilation and acquisition still pending.
-  - [ ] Native geometry evidence: separate free public-only no-export workflow,
+  - [x] Native geometry evidence: separate free public-only no-export workflow,
     actual source/prefix hashes and numeric result; no kernel/phone modification.
+    Run 46950606288 passed 210 Python / 11 Go native tests and all command phases;
+    39 sparse ranges / 4,168,221 bytes, zero artifacts. Actual required virtual
+    span is 7,106,510,848 bytes, beyond the six-GiB baseline.
+  - [ ] B2L-only seven-GiB geometry derivative: fresh source preparation with
+    reviewed evidence, original baseline untouched, board/non-board C checks.
+  - [ ] Native geometry-derivative kernel build/parser inspection, preserving all
+    existing pins/flags and no-export/no-phone boundaries.
 - [x] **20. Temporary encrypted kernel delivery**
   - Acceptance: one encrypted-only GitHub artifact, local full authentication and
     own-run hash/size/header checks, then removal of only that temporary artifact.

@@ -479,3 +479,24 @@ spawn ABI, runtime or flash clearance. Pin any needed free Go toolchain/source
 inputs, retain notices and isolate tool/module caches. A separate manual standard
 public-only native job may build/run only this research helper and tests, with
 no artifacts, credentials, paid services or handset operations.
+
+## Measured B2L-only shared-region derivative
+
+The successful native prefix probe measured a required 7,106,510,848-byte
+cache/slide span, which the current six-GiB region cannot contain. Prepare an
+explicit **kernel-only-ios27-geometry** derivative with a seven-GiB ARM64 shared
+region only under `ARM64_BOARD_CONFIG_B2L`; keep the original preparer/profile
+and six-GiB non-B2L path unchanged. Preserve all 59 patches, input pins, bootstrap
+exclusion, runtime link/target/sanitizer flags and map-range checks.
+
+Require the reviewed actual evidence/prefix identity, exact source anchors,
+fresh owned output and an explicit derivative receipt. Exercise real pinned
+source preparation and C preprocessor/compile-time checks for both board modes
+before one separate no-export native kernel build. This changes virtual geometry,
+not physical RAM, root data, signing policy, spawn ABI or the handset.
+
+The owner also authorized working on GitHub without encrypting publishable
+outputs. Do not promise repository deletion erases copies/caches. Firmware,
+proprietary dependencies and secrets remain excluded from Git/releases, and
+input-use/redistribution rights are not inferred from that steering. No extra
+spending, driver change or unverified handset write is authorized.
