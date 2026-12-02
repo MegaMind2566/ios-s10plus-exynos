@@ -582,7 +582,12 @@ shims and builds a modified toolchain; neither script was executed here.
 installed Clang archives with native `lipo` and `nm -arch arm64 -g -U -j`.
 Only defined generic-arm64 profiling symbols count; no library is copied,
 linked or published. A successful inventory still leaves build/use-rights
-clearance BLOCKED. Real runner observation is pending at this source checkpoint.
+clearance BLOCKED. The [first native attempt](evidence/2026-12-02-compiler-runtime.md)
+passed all 88 tests but rejected an architecture list without retaining its
+values. Official LLVM permits historical Darwin slices omitted by that initial
+classifier. The correction recognizes those named slices, keeps the exact-arm64
+and defined-symbol gate, and adds bounded failure observations. All **90 project
+tests passed** locally; a single native follow-up is pending.
 
 [input-prepare]: https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/scripts/prepare-xnu.sh#L70-L96
 [input-bootstrap]: https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/scripts/build-userspace-bootstrap.py#L9-L42

@@ -1,6 +1,6 @@
 # Compiler-runtime identity correction - 2026-12-02
 
-**Source/local checks complete; native toolchain observation pending. No XNU
+**Source/local checks complete; first native inventory rejected. No XNU
 build, archive staging, package or phone write is claimed.**
 
 ## Correction to the previous conclusion
@@ -56,7 +56,32 @@ The original three workflows are unchanged.
   Windows and a symlink on macOS/Linux; the escape still fails before commands.
   No test was skipped and no production guard was weakened.
 
-Native inspection is the next experiment. Even a positive observation leaves
+## First native attempt: rejected architecture list
+
+[Run 46841567042](https://github.com/MegaMind2566/ios-s10plus-exynos/actions/runs/46841567042),
+source `f17ac7c50e3fa114f6f531f4fc1d52c2f1dab7cc`, ran from
+08:28:27 to 08:28:56 UTC. All **88 project tests passed** on the macOS runner,
+but the collector returned `FAILED / invalid_architectures`. Raw logs and job
+metadata are retained only in `out/experiments/runtime-inventory-01/`.
+
+The original error discarded the rejected values, so it does not identify the
+exact failing archive/token and does not prove a provider is absent. Source
+inspection of official LLVM `compiler-rt/cmake/builtin-config-ix.cmake` exposed
+a definite fixture/classifier gap: Darwin runtime archives may include i386 and
+armv7/armv7s/armv7k slices as well as the four originally allowlisted names.
+
+The correction recognizes LLVM's named Darwin slices (including arm64_32 for
+classification only), still requires **exact arm64**, still runs `nm -arch arm64`
+with undefined symbols excluded, and leaves every build/licence gate unchanged.
+Unknown/duplicate/empty architecture lists still reject; failure now retains only
+the exact candidate basename, a count and allowlisted architecture categories.
+Two focused RED tests reproduced the whitelist and lost-diagnostic gaps before
+the correction. A single native follow-up will test this source-backed
+false-negative hypothesis; no blind rerun or fabricated success is recorded.
+GREEN: **15 focused tests / 90 project tests**, zero skipped; all four
+workflow lint checks still passed.
+
+Even a positive observation leaves
 archive staging, all remaining providers, licensed input use, production
 compilation/link, iOS 27 integration and handset/layout/recovery verification
 open. No spending, agreement acceptance, binary publication or phone operation.

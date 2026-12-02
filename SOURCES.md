@@ -219,7 +219,10 @@ profiling sources with separately installed XNU/Libc headers. It was reviewed as
 a reference only: its truncated builtins set, different target/LLVM revision and
 warning suppression were not adopted; its setup/launcher was not executed.
 The earlier SDK/KDK observations remain valid only for the searched roots/names.
-The new compiler-runtime collector's real runner result is pending.
+The [first native compiler-runtime inventory](docs/evidence/2026-12-02-compiler-runtime.md)
+rejected an architecture list; it did not establish absence. The source-backed
+Darwin-slice classifier correction retains the exact-arm64/symbol gate; a native
+follow-up is pending.
 
 ## Decisions not yet made
 

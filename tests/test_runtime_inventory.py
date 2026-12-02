@@ -61,6 +61,17 @@ class RuntimeInventoryTests(unittest.TestCase):
         self.assertEqual(native.call_count, 1)
         self.assertNotIn("required_symbols", report["libraries"][0])
 
+    def test_historical_darwin_slices_do_not_disqualify_real_arm64(self):
+        def native(args, phase):
+            if phase == "runtime_lipo":
+                return b"i386 x86_64 x86_64h armv7 armv7s armv7k arm64 arm64e arm64_32\n"
+            return self.native(args, phase)
+
+        with patch.object(runtime.kdk, "run", side_effect=native):
+            report = runtime.inventory(self.root)
+        self.assertTrue(report["generic_arm64_profile_symbols_found"])
+        self.assertTrue(all(report["libraries"][0]["required_symbols"].values()))
+
     def test_incomplete_or_undefined_symbols_never_close_the_input(self):
         self.symbols = self.symbols.replace(b"___llvm_profile_write_buffer\n", b"")
         with patch.object(runtime.kdk, "run", side_effect=self.native):
@@ -82,6 +93,21 @@ class RuntimeInventoryTests(unittest.TestCase):
                 with patch.object(runtime.kdk, "run", return_value=arches):
                     with self.assertRaisesRegex(runtime.kdk.InspectionError, "invalid_architectures"):
                         runtime.inventory(self.root)
+
+    def test_invalid_architecture_cli_keeps_only_allowlisted_diagnostic_categories(self):
+        output = io.StringIO()
+        with patch.object(runtime.kdk, "run", return_value=b"arm64 PRIVATE/private-host\n"):
+            with contextlib.redirect_stdout(output):
+                try:
+                    runtime.inventory(self.root)
+                except runtime.kdk.InspectionError as error:
+                    with patch.object(runtime, "collect", side_effect=error):
+                        self.assertEqual(runtime.main(), 1)
+        report = json.loads(output.getvalue())
+        self.assertEqual(report["error"], "invalid_architectures")
+        self.assertEqual(report["observation"]["architecture_tokens"], ["arm64", "UNRECOGNIZED"])
+        self.assertEqual(report["observation"]["architecture_token_count"], 2)
+        self.assertNotIn("PRIVATE", output.getvalue())
 
     def test_nonarchive_bytes_are_rejected_before_native_commands(self):
         self.archive.write_bytes(b"not an archive")

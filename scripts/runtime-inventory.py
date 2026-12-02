@@ -23,6 +23,12 @@ REQUIRED_SYMBOLS = (
 )
 # LLVM 18.1.3 Darwin.cpp::AddCCKextLibArgs: ResourceDir/lib/darwin, not SDKROOT.
 ARCHIVES = ("libclang_rt.cc_kext.a", "libclang_rt.cc_kext_ios.a")
+# compiler-rt/cmake/builtin-config-ix.cmake also permits historical Darwin slices.
+# Recognizing a slice is not selecting it: only exact arm64 qualifies below.
+ARCHITECTURES = {
+    "i386", "x86_64", "x86_64h", "armv7", "armv7s", "armv7k",
+    "arm64", "arm64e", "arm64_32",
+}
 
 
 def resource_root(raw, developer):
@@ -56,8 +62,13 @@ def inventory(root):
             raise kdk.InspectionError("invalid_runtime_archive")
         arches = kdk.run(["/usr/bin/lipo", "-archs", str(path)], "runtime_lipo").decode("ascii").split()
         if (not arches or len(set(arches)) != len(arches)
-                or not set(arches) <= {"x86_64", "x86_64h", "arm64", "arm64e"}):
-            raise kdk.InspectionError("invalid_architectures")
+                or not set(arches) <= ARCHITECTURES):
+            raise kdk.InspectionError("invalid_architectures", {
+                "archive": name, "architecture_token_count": len(arches),
+                "architecture_tokens": [
+                    arch if arch in ARCHITECTURES else "UNRECOGNIZED" for arch in arches[:16]
+                ],
+            })
         entry = {
             "path": path.relative_to(root).as_posix(), "bytes": path.stat().st_size,
             "sha256": kdk.file_digest(path), "architectures": arches,
@@ -104,6 +115,8 @@ def main():
         report = collect()
     except kdk.InspectionError as error:
         report = {"status": "FAILED", "error": str(error), "build_clearance": "BLOCKED"}
+        if error.report is not None:
+            report["observation"] = error.report
     except (OSError, ValueError):
         report = {"status": "FAILED", "error": "runtime_inventory_io_error", "build_clearance": "BLOCKED"}
     print(json.dumps(report, sort_keys=True))

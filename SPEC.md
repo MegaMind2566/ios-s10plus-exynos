@@ -251,3 +251,11 @@ only their searched roots/names. Keep the existing port/XNU pins and `-lcc_kext`
 - Required-symbol presence is metadata, not complete ABI/link/licence clearance.
   The original three workflows remain unchanged. Preserve failures and require
   RED/GREEN tests, workflow lint and a source-identified real result.
+
+The first native inventory rejected its architecture list after all 88 tests
+passed. The original error lost the exact rejected values. Official compiler-rt
+rules show legitimate historical Darwin slices omitted by that classifier.
+Recognize only the documented named slices, preserve the exact-arm64/symbol
+gate, and retain bounded allowlisted failure observations. One native follow-up
+may validate that regression-tested correction; unknown/duplicate lists still
+reject and none of the build/staging/licence boundaries changes.
