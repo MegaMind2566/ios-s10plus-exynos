@@ -500,3 +500,15 @@ outputs. Do not promise repository deletion erases copies/caches. Firmware,
 proprietary dependencies and secrets remain excluded from Git/releases, and
 input-use/redistribution rights are not inferred from that steering. No extra
 spending, driver change or unverified handset write is authorized.
+
+## Cache-family metadata before process-ABI adaptation
+
+The measured main header declares 79 subcaches. Extend the sparse investigation
+in a separate mode to verify their physical regular-file identities, UUID
+membership, bounded mapping/slide-info metadata and seven-GiB virtual fit.
+Read at most 64 KiB of each cache header plus fixed-size slide-info prefixes;
+retain the 256-MiB / 1024-request / 4-MiB range acquisition budgets.
+Do not copy cache bodies, export raw headers/code/keys, execute Apple programs
+or modify kernel spawn structures based solely on another project's offsets.
+Report only bounded numeric/count/hash metadata and distinguish all-header
+checks from unread-payload, signature, ABI and runtime validation.

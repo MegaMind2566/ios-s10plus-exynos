@@ -412,6 +412,13 @@ access; SHA256 `531b73b203a582e235875b335bc076ff83d211847275445bcc6ca1e60ad7b3a9
 Its licence is **Apache-2.0**, not assumed to be the ipsw CLI's MIT licence.
 These sources/notices remain private external dependencies, not imported code.
 
+The [family-metadata continuation](docs/evidence/2026-12-02-ios27-cache-family.md)
+uses the same pinned Apple cache-format structs and AEA/APFS APIs. The external
+HakiOS pin's `kernel/patches/0006-bsd-process.patch` was inspected as a process-ABI
+lead: its comments attribute the 24B119 attribute-size/tail offsets to selected
+libsystem setters. No patch/code was imported and no new field semantics,
+copy-in compatibility or Exynos runtime was inferred from that external account.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party

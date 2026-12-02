@@ -37,9 +37,10 @@ SYSTEMOS_PREFIX_SHA256 = "9348e73864d9f5970992a8750b8043ff8015de537d8dc04b5e903b
 HELPER_FILES = (
     "cache-prefix-transport.go", "cache-prefix-transport_test.go",
     "cache-prefix-files.go", "cache-prefix-files_test.go", "cache-prefix-main.go",
+    "cache-family-metadata.go", "cache-family-metadata_test.go", "cache-family-probe.go",
 )
 PHASES = {"arguments", "archive_ranges", "systemos_envelope", "aea_authentication",
-          "systemos_apfs", "physical_cache_lookup", "cache_prefix"}
+          "systemos_apfs", "physical_cache_lookup", "cache_prefix", "cache_family_metadata"}
 HELPER_ERRORS = {
     "arguments_refused", "archive_request_refused", "archive_response_refused",
     "archive_read_budget_exceeded", "systemos_layout_refused", "systemos_prefix_mismatch",
@@ -47,6 +48,11 @@ HELPER_ERRORS = {
     "physical_cache_type_refused", "cache_file_size_refused", "prefix_output_exists_or_unavailable",
     "prefix_write_failed", "reader_panicked", "aea_authentication_refused", "apfs_layout_refused",
     "reader_or_io_failed",
+    "family_main_prefix_mismatch", "family_table_refused", "family_directory_refused",
+    "family_member_missing_or_ambiguous", "family_header_refused", "family_suffix_refused",
+    "family_suffix_or_identity_refused", "family_member_header_refused", "family_member_table_refused",
+    "family_member_mapping_refused", "family_slide_extent_refused", "family_member_mapping_overlap",
+    "family_slide_header_refused", "family_member_vm_offset_refused", "family_global_mapping_overlap",
 }
 
 
@@ -114,9 +120,40 @@ def fetch_systemos_prefix():
     return data
 
 
-def validate_helper_report(report):
+def validate_family_report(report):
+    keys = {
+        "subcache_members_verified", "mapping_count", "slide_region_count", "header_bytes_read",
+        "header_set_sha256", "uuid_membership_verified", "global_mapping_nonoverlap", "maximum_mapped_end",
+        "fits_seven_gib_all_slides", "baseline_slide_formats_present", "slide_versions", "slide_page_bytes",
+        "all_payloads_verified", "signatures_verified", "kernel_runtime",
+    }
+    check(isinstance(report, dict) and set(report) == keys, "family_report_invalid")
+    for key, low, high in (
+        ("subcache_members_verified", 79, 79), ("mapping_count", 80, 80*(65536//32)),
+        ("slide_region_count", 0, 80*(65536//32)), ("header_bytes_read", 80*456, 80*65536),
+        ("maximum_mapped_end", 0x180000000, 13012090880),
+    ):
+        check(type(report[key]) is int and low <= report[key] <= high, "family_report_invalid")
+    check(isinstance(report["header_set_sha256"], str)
+          and re.fullmatch(r"[0-9a-f]{64}", report["header_set_sha256"])
+          and report["uuid_membership_verified"] is True and report["global_mapping_nonoverlap"] is True
+          and type(report["fits_seven_gib_all_slides"]) is bool
+          and type(report["baseline_slide_formats_present"]) is bool
+          and report["all_payloads_verified"] is False and report["signatures_verified"] is False
+          and report["kernel_runtime"] == "NOT_RUN", "family_report_invalid")
+    for key, maximum in (("slide_versions", 2**32-1), ("slide_page_bytes", 65536)):
+        values = report[key]
+        check(isinstance(values, list) and len(values) <= report["slide_region_count"]
+              and all(type(value) is int and 0 < value <= maximum for value in values)
+              and len(set(values)) == len(values), "family_report_invalid")
+    return report
+
+
+def validate_helper_report(report, family=False):
     allowed = {"status", "phase", "binary_or_key_exported", "full_cache_read", "range_requests",
                "fetched_bytes", "image_format", "path_variant", "prefix", "error"}
+    if family:
+        allowed.add("family")
     check(isinstance(report, dict) and set(report) <= allowed
           and isinstance(report.get("phase"), str) and report["phase"] in PHASES
           and report.get("binary_or_key_exported") is False and report.get("full_cache_read") is False,
@@ -130,6 +167,8 @@ def validate_helper_report(report):
         check(type(report["path_variant"]) is int and report["path_variant"] in (0, 1), "helper_report_invalid")
     if "error" in report:
         check(isinstance(report["error"], str) and report["error"] in HELPER_ERRORS, "helper_report_invalid")
+    if "family" in report:
+        validate_family_report(report["family"])
     if "prefix" in report:
         prefix = report["prefix"]
         check(isinstance(prefix, dict) and set(prefix) == {"file_bytes", "prefix_bytes", "prefix_sha256"}
@@ -144,6 +183,7 @@ def validate_helper_report(report):
               and {"prefix", "path_variant", "image_format", "range_requests", "fetched_bytes"} <= set(report)
               and "error" not in report and report["range_requests"] > 0 and report["fetched_bytes"] >= 2172,
               "helper_report_invalid")
+        check(not family or "family" in report, "family_report_missing")
     return report
 
 
@@ -174,7 +214,7 @@ def run_command(output, env, args, phase, report, *, cwd=None, timeout=300, allo
     return result.returncode, log
 
 
-def collect(output):
+def collect(output, family=False):
     if not input_probe.build.host.collect()["metadata_checks_passed"]:
         return {"status": "FAILED", "error": "host_preflight_failed"}
     output = Path(output)
@@ -185,7 +225,9 @@ def collect(output):
         return {"status": "FAILED", "error": "invalid_or_existing_output"}
     output.mkdir(parents=True, mode=0o700)
     report = {
-        "status": "FAILED", "scope": "fixed-systemos-main-cache-prefix-only", "commands": [],
+        "status": "FAILED",
+        "scope": "fixed-systemos-cache-family-metadata" if family else "fixed-systemos-main-cache-prefix-only",
+        "commands": [],
         "ipsw_source": IPSW_SOURCE, "go_version": "1.27.4", "go_apfs_version": "1.0.33",
         "go_apfs_source": "7276edc9498844cb9bc19708372f50b6af5983b8",
         "binary_or_key_exported": False, "owner_age_identity_in_runner": False,
@@ -239,13 +281,14 @@ def collect(output):
                 stream.write(data)
             report["helper_source_sha256"][name] = hashlib.sha256(data).hexdigest()
         tests = ["cache-prefix-transport.go", "cache-prefix-transport_test.go",
-                 "cache-prefix-files.go", "cache-prefix-files_test.go"]
+                 "cache-prefix-files.go", "cache-prefix-files_test.go",
+                 "cache-family-metadata.go", "cache-family-metadata_test.go"]
         _, log = run_command(output, env, [str(go), "test", "-mod=readonly", "-count=1", "-v", *tests],
                              "go_boundary_tests", report, cwd=helper_source, timeout=300)
         text = log.read_text()
-        check(len(re.findall(r"^--- PASS: ", text, re.MULTILINE)) == 11 and "--- SKIP:" not in text,
+        check(len(re.findall(r"^--- PASS: ", text, re.MULTILINE)) == 15 and "--- SKIP:" not in text,
               "go_test_count_mismatch")
-        report["go_boundary_tests_passed"] = 11
+        report["go_boundary_tests_passed"] = 15
         binary = output / "cache-prefix-reader"
         run_command(output, env, [str(go), "build", "-mod=readonly", "-buildvcs=false", "-trimpath",
                                  "-o", str(binary), "."], "go_helper_build", report, cwd=helper_source, timeout=600)
@@ -256,14 +299,17 @@ def collect(output):
         check(input_probe.build.kdk.file_digest(library / "reader.go") == APFS_READER_SHA256
               and (library / "LICENSE").is_file(), "apfs_reader_pin_mismatch")
         report["helper_sha256"] = input_probe.build.kdk.file_digest(binary)
-        code, log = run_command(output, env, [str(binary), str(output / "keys.json"), str(output / "prefix")],
+        arguments = [str(binary), str(output / "keys.json"), str(output / "prefix")]
+        if family:
+            arguments.append("family")
+        code, log = run_command(output, env, arguments,
                                 "sparse_cache_prefix", report, timeout=300, allow_failure=True)
         with log.open("rb") as stream:
             stream.seek(max(0, stream.seek(0, 2)-65536))
             lines = stream.read(65536).splitlines()
         candidates = [json.loads(line) for line in lines if line.startswith(b'{"')]
         check(len(candidates) == 1, "helper_report_missing")
-        report["acquisition"] = validate_helper_report(candidates[0])
+        report["acquisition"] = validate_helper_report(candidates[0], family)
         check(code == 0 and report["acquisition"]["status"] == "READ_ONLY_CACHE_PREFIX_READ", "sparse_reader_failed")
         path = output / "prefix/cache-prefix.bin"
         check(path.is_file() and not path.is_symlink() and path.stat().st_size == 65536, "cache_prefix_file_invalid")
@@ -285,8 +331,10 @@ def collect(output):
 def main(argv=None):
     parser = input_probe.build.Parser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--family", action="store_true", help="Inspect member headers/slide metadata, never cache payloads.")
     try:
-        report = collect(parser.parse_args(argv).output)
+        args = parser.parse_args(argv)
+        report = collect(args.output, args.family)
     except (OSError, ValueError):
         report = {"status": "FAILED", "error": "cache_probe_io_error"}
     print(json.dumps(report, sort_keys=True))

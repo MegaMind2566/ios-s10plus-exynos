@@ -114,3 +114,10 @@ are recorded under task 19 in `tasks/todo.md`:
 
 Each slice gets tests/review before its commit. Unsupported layouts and exhausted
 read budgets remain diagnosed failures, not an implicit full-image fallback.
+
+After the geometry derivative builds, verify the actual 79-member cache family
+with the same sparse reader before locating selected process-ABI evidence.
+Keep the successful main-prefix mode and kernel build unchanged. First test
+subcache-entry/header/mapping/slide decoders with original fixtures, then run a
+separate no-export native mode. Only subsequent actual setter/attribute evidence
+can justify a spawn-layout adapter.

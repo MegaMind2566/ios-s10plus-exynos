@@ -62,7 +62,7 @@ func acquire(args []string, report map[string]any) (err error) {
 		}
 	}()
 	report["phase"] = "arguments"
-	if len(args) != 2 {
+	if len(args) != 2 && (len(args) != 3 || args[2] != "family") {
 		return errors.New("arguments_refused")
 	}
 	transport := &http.Transport{DisableCompression: true, ResponseHeaderTimeout: 30 * time.Second, MaxConnsPerHost: 2}
@@ -150,6 +150,15 @@ func acquire(args []string, report map[string]any) (err error) {
 		return err
 	}
 	report["prefix"], report["path_variant"] = receipt, variant
+	if len(args) == 3 {
+		report["phase"] = "cache_family_metadata"
+		family, err := probeCacheFamily(filesystem, file, variant)
+		if err != nil {
+			return err
+		}
+		report["family"] = family
+		report["phase"] = "cache_prefix"
+	}
 	report["status"] = "READ_ONLY_CACHE_PREFIX_READ"
 	return nil
 }
@@ -159,7 +168,12 @@ func errorCategory(err error) string {
 		"archive_read_budget_exceeded", "systemos_layout_refused", "systemos_prefix_mismatch",
 		"restore_key_file_refused", "physical_cache_missing", "physical_cache_path_ambiguous",
 		"physical_cache_type_refused", "cache_file_size_refused", "prefix_output_exists_or_unavailable",
-		"prefix_write_failed", "reader_panicked"} {
+		"prefix_write_failed", "reader_panicked", "family_main_prefix_mismatch", "family_table_refused",
+		"family_directory_refused", "family_member_missing_or_ambiguous", "family_header_refused",
+		"family_suffix_refused", "family_suffix_or_identity_refused", "family_member_header_refused",
+		"family_member_table_refused", "family_member_mapping_refused", "family_slide_extent_refused",
+		"family_member_mapping_overlap", "family_slide_header_refused", "family_member_vm_offset_refused",
+		"family_global_mapping_overlap"} {
 		if strings.Contains(err.Error(), code) {
 			return code
 		}

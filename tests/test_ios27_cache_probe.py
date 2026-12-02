@@ -118,6 +118,24 @@ class SharedCacheProbeTests(unittest.TestCase):
             with self.subTest(key=key, value=value), self.assertRaises(probe.input_probe.build.ProbeError):
                 probe.validate_helper_report({**report, key: value})
 
+    def test_family_mode_requires_bounded_metadata_and_never_accepts_payload_claims(self):
+        family = {
+            "subcache_members_verified": 79, "mapping_count": 80, "slide_region_count": 40,
+            "header_bytes_read": 80*65536, "header_set_sha256": "b"*64,
+            "uuid_membership_verified": True, "global_mapping_nonoverlap": True,
+            "maximum_mapped_end": 13012090880, "fits_seven_gib_all_slides": True,
+            "baseline_slide_formats_present": True, "slide_versions": [5], "slide_page_bytes": [16384],
+            "all_payloads_verified": False, "signatures_verified": False, "kernel_runtime": "NOT_RUN",
+        }
+        report = {**self.report_fixture(), "family": family}
+        self.assertEqual(probe.validate_helper_report(report, family=True)["family"], family)
+        with self.assertRaises(probe.input_probe.build.ProbeError):
+            probe.validate_helper_report(report)
+        for key, value in (("subcache_members_verified", 78), ("all_payloads_verified", True),
+                           ("header_bytes_read", 80*65536+1), ("slide_versions", ["raw private data"])):
+            with self.subTest(key=key), self.assertRaises(probe.input_probe.build.ProbeError):
+                probe.validate_helper_report({**report, "family": {**family, key: value}}, family=True)
+
     def test_command_failure_retains_categories_not_raw_compiler_output(self):
         private = b"OWNER_FIXTURE_DO_NOT_EXPORT\nundefined: privateIdentifier\n"
         def failed_run(args, **options):
@@ -147,6 +165,18 @@ class SharedCacheProbeTests(unittest.TestCase):
         self.assertEqual(len(job["steps"]), 3)
         for unsafe in ("upload", "secrets.", "continue-on-error"):
             self.assertNotIn(unsafe, json.dumps(workflow))
+
+    def test_family_workflow_changes_only_fixed_mode_and_output(self):
+        prefix = json.loads((ROOT / ".github/workflows/ios27-cache-probe.yml").read_text())
+        family = json.loads((ROOT / ".github/workflows/ios27-cache-family.yml").read_text())
+        expected = json.loads(json.dumps(prefix))
+        expected["name"] = "Read-only iOS 27 cache-family metadata"
+        expected["jobs"]["inspect"]["steps"][2] = {
+            "name": "Inspect only cache-family headers and slide metadata",
+            "run": "python3 scripts/ios27-cache-probe.py --output out/ios27-cache-family-01 --family",
+            "timeout-minutes": 12,
+        }
+        self.assertEqual(family, expected)
 
 
 if __name__ == "__main__":

@@ -278,6 +278,10 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
     stages. Actual kernel 18,978,872 bytes; ten segments accepted under fatal
     sanitizers. Zero artifacts, no local receipt or runtime. Watcher connection
     failure recovered without another build; all pins/flags preserved.
+  - [ ] Cache-family metadata: bounded identity/mapping/slide checks for the 79
+    declared subcaches, without copying payloads or changing the spawn ABI.
+    Implementation/local checks pass 223 Python / 15 Go tests; member-identity
+    bypass mutation caught. Separate native no-export acquisition is pending.
 - [x] **20. Temporary encrypted kernel delivery**
   - Acceptance: one encrypted-only GitHub artifact, local full authentication and
     own-run hash/size/header checks, then removal of only that temporary artifact.

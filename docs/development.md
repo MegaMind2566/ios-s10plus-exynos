@@ -944,6 +944,17 @@ build. No derivative binary was exported/received or packaged, and no runtime
 is inferred. The next integration evidence must cover the real 27.x spawn/cache
 and identity/root contracts, not only the now-built geometry adaptation.
 
+The next [family-metadata probe](evidence/2026-12-02-ios27-cache-family.md)
+verifies declared member identities/mappings and fixed-size slide headers before
+locating process-ABI evidence inside the shared cache. Its separate command is:
+
+```sh
+python3 scripts/ios27-cache-probe.py --output out/ios27-cache-family-01 --family
+```
+
+Local checks pass 223 Python / 15 Go tests. No family payload, code body or
+spawn-ABI change is claimed; the first native family run is next.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the
