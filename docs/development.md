@@ -1032,6 +1032,12 @@ the externally reported tail shift alone is insufficient. See
 [actual observations](evidence/2026-12-02-ios27-spawn-native-01.json).
 Control-flow/register-provenance and newer-field semantics remain unverified.
 
+The next refinement adds an original bounded setter-prefix catalog and a strict
+eight-word null-guard/argument-store/return recognizer. Fourteen reader-focused
+Go checks now include the exact 96-setter ceiling, refusal at 97, and mutations
+of each instruction in the leaf pattern. This does not classify the longer
+security setter or interpret the meaning of newly observed fields.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

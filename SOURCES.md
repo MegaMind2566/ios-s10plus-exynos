@@ -437,6 +437,12 @@ must produce the expected encodings using native Clang before actual acquisition
 No LLVM implementation, external disassembler or Apple instruction bytes are
 published.
 
+The guarded-leaf refinement uses the same LLVM pin's `BaseCmpBranch` and
+`BaseBranchReg` encodings for CBZ/RET. Its entire eight-word pattern is checked,
+not inferred from a store operand alone; native assembly of an original control
+is still required before recognizing actual setter bodies. Prefix traversal
+remains within the already bounded export metadata of the selected image.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party

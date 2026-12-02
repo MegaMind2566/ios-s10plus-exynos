@@ -544,3 +544,18 @@ alone establish control flow, new-field semantics, ABI compatibility, first
 process execution or flash clearance. Keep the existing prefix/family modes,
 kernel, loader and handset unchanged. Require original RED/GREEN boundary tests,
 regressions and one diagnosed native no-export experiment before adapting XNU.
+
+The first native run observed all seven functions and a changed security-setter
+store width/offset. The next bounded refinement may enumerate only exports
+beginning `_posix_spawnattr_set` in that same libsystem image. Limit the traversed
+prefix subtree to 8192 nodes / 128-byte names, at most 96 setters, 4096 bytes per
+function and 128 KiB aggregate function reads. Keep every HTTP/image/family
+budget and no-export/no-execution/no-phone boundary unchanged.
+
+Recognize only a fully checked eight-instruction null-guard / argument-store /
+return leaf pattern, with both null paths returning EINVAL. Publish derived
+argument-index/offset/width facts only for exact matches. Unsupported bodies
+remain explicitly unclassified, not guessed successful translations. Verify
+the branch pattern against an original native assembler control first.
+The security setter and unknown-field meanings remain separate requirements;
+never infer permission to ignore a field from an unclassified setter.
