@@ -74,6 +74,36 @@ skipped, including both native-success classes and all earlier rejection cases.
 Both workflows passed actionlint; workflow capabilities and the exact Apple chain
 were unchanged.
 
+## Native authentication passed; real payload layout identified
+
+[Run 46794502497](https://github.com/MegaMind2566/ios-s10plus-exynos/actions/runs/46794502497)
+used `1b68973d1673a83ca662d8ec8523a4a9cd24eea5` and passed all **69 tests**.
+The exact native `signed Apple Software` class and expected chain passed.
+The authenticated installer SHA256 is
+`77a1d5cf816ba191165651cc56eb692e31ce2350c6b2c6f09ec8ec0e21649b8e`.
+Expansion then succeeded, but inventory failed `kdk_version_layout_missing`;
+detach succeeded. This establishes native installer authentication, **not**
+payload compatibility, use rights or a successful kernel build.
+
+The locally retained package matched that authenticated installer hash.
+Bounded XAR metadata inspection found both exact install locations:
+`/Library/Developer/KDKs/KDK_26.5_25F71.kdk`, with identifiers
+`com.apple.pkg.KDK.25F71` and `com.apple.pkg.KDK_SDK.25F71`.
+Their package versions are respectively `1.0.0.0.1777575334` and
+`1.0.0.0.1777575071`. The payload roots are relative to that signed install
+location; the original rooted-directory fixture had modeled a different layout.
+
+The initial 7zip metadata extraction did not support this XAR octet-stream
+encoding. Direct bounded TOC reads then rejected an overly small 64 KiB limit
+and an unnecessary XML-declaration assumption; KDK's valid `PackageInfo` is
+188,856 bytes and has no XML declaration. No installer or payload script ran.
+The production correction allows at most 1 MiB of XML and requires exact
+component identifiers/install location, not an arbitrary unversioned payload.
+Wrong identifiers/versions, entities and excessive XML have regression coverage.
+The new install-relative fixture failed the old implementation (RED); **70
+project tests passed** after correction, zero skipped. Native archive-architecture
+inventory remains pending; no generic-arm64 provider is inferred yet.
+
 7zip package `23.01+dfsg-11` SHA256:
 `0f79450d81e64326a862a8645ae1613890e486115101e51e41ca07d929388d87`;
 its notices remain local. This is a package-integrity observation, not a complete

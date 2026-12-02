@@ -126,8 +126,9 @@ arbitrary supplied loader's execution semantics.
 ## Remaining gates
 
 SDK/KDK trust and licensing, generic-arm64 `cc_kext`, providers/firehose and a
-real kernel link are unresolved. The separate KDK inspection failed its strict
-signature check; see [KDK evidence](2026-12-02-kdk-inspector.md).
+real kernel link are unresolved. The separate KDK inspection later passed native
+installer authentication; payload inventory is still open. See
+[KDK evidence](2026-12-02-kdk-inspector.md).
 The historical six fixture failures and the separately completed-fixture result
 are both retained.
 There is no iOS 27 userspace/ABI reproduction or validated flash archive.

@@ -35,10 +35,11 @@ firmware-only failures remain separate. No money spent or phone writes performed
 
 The continuation has built real AARCH64 EFI applications and a 4 MiB firmware FD
 in isolated local workspaces; [actual FD inspection][efi-firmware] matched the
-selected loader and excluded Windows UFP applications. BootShim also built. **69
+selected loader and excluded Windows UFP applications. BootShim also built. **70
 project tests passed**; six upstream firmware checks also passed with completed
-fixtures, preserving their earlier failures. The [manual KDK inspection][kdk-inspector] failed its strict
-signature check; neither this nor a firmware build is an iOS 27 flash package.
+fixtures, preserving their earlier failures. [Native KDK authentication][kdk-inspector]
+passed; payload-layout inventory is still being corrected. Neither this nor a
+firmware build is an iOS 27 flash package.
 
 A standard GitHub macOS ARM64 runner with Xcode 27.1 is a possible build host,
 not a validated build route. The approved [metadata-only workflow][preflight]

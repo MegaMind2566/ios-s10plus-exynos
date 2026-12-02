@@ -11,6 +11,7 @@ import re
 import subprocess
 import tempfile
 import urllib.request
+import xml.etree.ElementTree as ET
 
 
 URL = (
@@ -112,21 +113,44 @@ def signature_observation(text):
     }
 
 
+def payload_root(package, name):
+    rooted = package / "Payload/Library/Developer/KDKs" / EXPECTED_ROOT
+    metadata = package / "PackageInfo"
+    if metadata.exists():
+        if not metadata.is_file() or metadata.is_symlink():
+            raise InspectionError("invalid_package_metadata")
+        with metadata.open("rb") as stream:
+            data = stream.read(1048577)
+        if len(data) > 1048576 or b"<!DOCTYPE" in data or b"<!ENTITY" in data:
+            raise InspectionError("invalid_package_metadata")
+        try:
+            info = ET.fromstring(data)
+        except ET.ParseError:
+            raise InspectionError("invalid_package_metadata") from None
+        if (info.tag != "pkg-info"
+                or info.get("identifier") != "com.apple.pkg." + name.removesuffix(".pkg") + ".25F71"
+                or info.get("install-location") != "/Library/Developer/KDKs/" + EXPECTED_ROOT):
+            raise InspectionError("invalid_package_metadata")
+        if not rooted.is_dir():
+            return package / "Payload", "install-relative"
+    return rooted, "fully-rooted"
+
+
 def inventory(expanded):
     packages = ("KDK.pkg", "KDK_SDK.pkg")
     if any(not (expanded / name).is_dir() or (expanded / name).is_symlink()
            for name in packages):
         raise InspectionError("kdk_payloads_missing")
-    roots = [
-        expanded / name / "Payload/Library/Developer/KDKs" / EXPECTED_ROOT
-        for name in packages
-    ]
+    locations = [payload_root(expanded / name, name) for name in packages]
+    roots = [path for path, layout in locations]
     if not any(path.is_dir() for path in roots):
         raise InspectionError("kdk_version_layout_missing")
     libraries = []
     for package, root in zip(packages, roots):
         if not root.is_dir():
             continue
+        if root.is_symlink() or not root.resolve().is_relative_to(expanded.resolve()):
+            raise InspectionError("invalid_library_layout")
         for path in sorted(root.rglob("libcc_kext.a")):
             relative = path.relative_to(expanded).as_posix()
             if (not path.is_file() or path.is_symlink()
@@ -147,6 +171,7 @@ def inventory(expanded):
             })
     return {
         "payloads": list(packages), "expected_root": EXPECTED_ROOT,
+        "payload_layouts": {name: layout for name, (path, layout) in zip(packages, locations)},
         "cc_kext_libraries": libraries,
         "generic_arm64_cc_kext_found": any("arm64" in item["architectures"] for item in libraries),
     }

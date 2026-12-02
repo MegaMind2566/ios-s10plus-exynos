@@ -212,3 +212,12 @@ parser's false-negative candidate by adding only the established exact
 and explicit expired/unknown/duplicate-status negative tests. One post-fix native
 validation may exercise that exact case; any other output still fails closed.
 This corrects classification, not the trust or licensing requirement.
+
+The post-fix job authenticated the installer but exposed a second fixture
+assumption: its component payloads are relative to the signed `PackageInfo`
+install location, not rooted under `Library/Developer/KDKs` inside `Payload`.
+Support that explicit layout only when both the component identifier and exact
+`/Library/Developer/KDKs/KDK_26.5_25F71.kdk` install location match. Keep XML reads
+bounded and reject entities, unknown versions and escaped paths. One native
+layout-validation run may follow the regression-tested correction, with the
+same download pin, trust checks, free runner and no build/install capability.

@@ -114,6 +114,34 @@ class KdkInspectionTests(unittest.TestCase):
         with self.assertRaisesRegex(kdk.InspectionError, "kdk_version_layout_missing"):
             kdk.inventory(expanded)
 
+    def test_install_relative_payload_requires_exact_signed_package_metadata(self):
+        expanded = self.root / "expanded"
+        for name in ("KDK.pkg", "KDK_SDK.pkg"):
+            package = expanded / name
+            (package / "Payload/usr/local/lib/kernel/platform").mkdir(parents=True)
+            (package / "PackageInfo").write_text(
+                '<pkg-info identifier="com.apple.pkg.' + name.removesuffix(".pkg")
+                + '.25F71" install-location="/Library/Developer/KDKs/'
+                + kdk.EXPECTED_ROOT + '" version="1.0.0.0.123"/>'
+            )
+        archive = expanded / "KDK_SDK.pkg/Payload/usr/local/lib/kernel/platform/libcc_kext.a"
+        archive.write_bytes(b"original metadata fixture; not a library")
+        with patch.object(kdk, "run", return_value=b"arm64e\n"):
+            report = kdk.inventory(expanded)
+        self.assertEqual(report["payload_layouts"]["KDK_SDK.pkg"], "install-relative")
+        self.assertFalse(report["generic_arm64_cc_kext_found"])
+        metadata = expanded / "KDK_SDK.pkg/PackageInfo"
+        original = metadata.read_text()
+        for invalid in (
+            original.replace("25F71", "25F99"),
+            original.replace(kdk.EXPECTED_ROOT, "wrong-version.kdk"),
+            '<!DOCTYPE x [<!ENTITY x "PRIVATE">]>' + original,
+            "X" * 1048577,
+        ):
+            metadata.write_text(invalid)
+            with self.assertRaisesRegex(kdk.InspectionError, "invalid_package_metadata"):
+                kdk.inventory(expanded)
+
     def test_wrong_platform_stops_before_output_download_or_native_commands(self):
         output = self.root / "inspection"
         with patch.object(kdk.platform, "system", return_value="Windows"):
