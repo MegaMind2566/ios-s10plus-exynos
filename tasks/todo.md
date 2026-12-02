@@ -273,8 +273,11 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
     applied all 59 patches with reviewed evidence and the original baseline
     untouched. Actual macro-block C checks passed for B2L/non-B2L/other board.
     221 project tests pass; the full native kernel build remains separate.
-  - [ ] Native geometry-derivative kernel build/parser inspection, preserving all
-    existing pins/flags and no-export/no-phone boundaries.
+  - [x] Native geometry-derivative kernel build/parser inspection: run
+    46955774360 passed 221 tests, both native macro checks and real build/parser
+    stages. Actual kernel 18,978,872 bytes; ten segments accepted under fatal
+    sanitizers. Zero artifacts, no local receipt or runtime. Watcher connection
+    failure recovered without another build; all pins/flags preserved.
 - [x] **20. Temporary encrypted kernel delivery**
   - Acceptance: one encrypted-only GitHub artifact, local full authentication and
     own-run hash/size/header checks, then removal of only that temporary artifact.

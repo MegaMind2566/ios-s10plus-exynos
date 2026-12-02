@@ -936,6 +936,14 @@ logs in its owned work area. It preserves the original 26.5 SDK / Darwin 25.5.0
 baseline target and kernel-only bootstrap exclusion; it is not a newer XNU source
 release or proof that iOS 27 executes.
 
+Native derivative run **46955774360** succeeded with 221 tests, both native
+macro checks, real XNU build and ten-segment EFI parser acceptance under fatal
+sanitizers. See the [actual result](evidence/2026-12-02-ios27-geometry-kernel-native-01.json).
+The local watcher's API disconnection was recovered without restarting the
+build. No derivative binary was exported/received or packaged, and no runtime
+is inferred. The next integration evidence must cover the real 27.x spawn/cache
+and identity/root contracts, not only the now-built geometry adaptation.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

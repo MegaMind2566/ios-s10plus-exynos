@@ -104,8 +104,10 @@ The [actual shared-cache geometry probe][ios27-shared-cache] passed **210 Python
 11 Go native tests**. Its advertised cache/slide span needs **7,106,510,848 bytes**
 of virtual space and does not fit the six-GiB baseline. A separate B2L-only
 [seven-GiB source derivative][ios27-geometry] has now applied all 59 patches and
-passed board/non-board macro checks, with **221 project tests** passing.
-Its native kernel build is next; no phone operation or iOS 27 runtime is claimed.
+passed board/non-board macro checks. Its native run passed **221 tests**, built
+the **18,978,872-byte** derivative kernel and accepted it with the real EFI
+parser under fatal sanitizers. No local derivative-kernel receipt, phone
+operation or iOS 27 runtime is claimed.
 
 The initial [metadata-only workflow][preflight] established host availability,
 not a kernel build route at that time. It [passed once][preflight-evidence]:

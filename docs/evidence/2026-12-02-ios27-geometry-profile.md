@@ -56,3 +56,30 @@ Native derivative compilation is next, not yet a passed result.
 No root image, bootstrap/helper identity, spawn ABI, firmware or phone was
 changed. This is not an iOS 27 userspace package or flash clearance.
 Private records: `out/experiments/ios27-geometry-source-01/`.
+
+## Completed actual native kernel build
+
+[Run 46955774360](https://github.com/MegaMind2566/ios-s10plus-exynos/actions/runs/46955774360),
+source **faad9343fac5a7196db53ca8f291505917b7144e**, completed successfully at
+**20:03:06 UTC**. All **221 native tests** passed. Native Clang verified both
+macro modes, all original provider/KDK/runtime stages passed, and XNU `make build`
+returned 0 with all 59 patches and unchanged original input repositories.
+
+The actual **18,978,872-byte** derivative kernel has SHA256
+`fb8dae0095ef143ad6ed44b90523fd68af28c4d7d9036a8ba2f90102d0a50ef8`.
+The pinned real EFI parser accepted **10 segments** under fatal ASan/UBSan.
+Leak detection remains explicitly unsupported, not a passed check or a newly
+disabled instrument. No source/target/runtime/provider/sanitizer gate was relaxed.
+
+The local run watcher lost its GitHub API connection and exited 1. This was not
+a failed build: a single status recovery query confirmed the existing run had
+completed successfully. No replacement build was dispatched. The actual
+metadata/log/report, watcher failure and zero-artifact response are retained in
+`out/experiments/ios27-geometry-kernel-native-01/`; the
+[reviewed result](2026-12-02-ios27-geometry-kernel-native-01.json) matches them.
+
+This kernel existed in the no-export runner work area; it has not been received
+locally, packaged into a new BOOT or executed. It is still the older XNU baseline
+with one measured virtual-geometry adaptation, **not complete iOS 27 support**.
+Spawn/cache handoff, helper/device identity, root/firmware and live recovery/
+hardware acceptance remain open. No job remains running.
