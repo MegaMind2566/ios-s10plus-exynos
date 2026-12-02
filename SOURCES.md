@@ -102,6 +102,36 @@ actionlint's [v1.7.12 label table][actionlint-labels] does not. Its
 [documented label-extension field][actionlint-config] is restricted to that one
 exact label, with no ignored diagnostics.
 
+## 7. Source-only dependency closure
+
+The [source-only follow-up](docs/evidence/2026-12-02-input-closure.md) leaves the
+audited checkout pinned and unchanged. It distinguishes a proposed kernel-only
+profile from an older public source control:
+
+- Bootstrap generator introduced at `53abba664c46231ceb6b0a21c0825e154da61309`;
+  [path history][bootstrap-history] identifies parent
+  `1e77ae3afa690e2ae0bb8b2af3bdf9152406c83d`.
+  Its [preparation][old-prepare] has 52 patches and no generator call; its
+  [persona source][old-persona] has no generated-payload include/call.
+  It lacks later memory fixes and is **not selected or build-verified**.
+- Apple XNU's [dependency instructions][xnu-dependencies] and
+  [actual link rule][xnu-link] at the existing XNU pin establish header/firehose
+  order and the retained `cc_kext` link input. They do not prove an authorized
+  compatible KDK is present.
+- AvailabilityVersions' [CMake source][availability-install] generates and
+  installs the DSL-embedded program as `availability.pl`. The root wrapper is
+  not the installed generated tool. No general licence file exists in the
+  enumerated 19-file tree; reuse clearance is unresolved.
+- [libdispatch kernel config][firehose-config] identifies iPhoneOS support,
+  kernel flags, filtered headers and installation paths. Its
+  [licence][libdispatch-license] is Apache 2.0.
+- [XNU licence][xnu-license] and inspected
+  [libpthread][pthread-notice]/[HFS][hfs-notice] notices identify APSL 2.0.
+  These are per-component observations, not blanket port/Apple-OS clearance.
+- BearSSL's [official commit record][bearssl-commit] now independently resolves
+  `7bea48e5e850ab4cafbe68d3765cdaba13a86d6f`; its [pinned licence][bearssl-license]
+  is MIT. Source text/metadata only; no provider was staged.
+
 ## Decisions not yet made
 
 The S10+ source was checked out only under ignored `upstream/`; no third-party
@@ -133,3 +163,16 @@ redistribute Apple/Samsung binaries. Those checks remain open.
 [actionlint-labels]: https://github.com/rhysd/actionlint/blob/v1.7.12/rule_runner_label.go
 [actionlint-config]: https://github.com/rhysd/actionlint/blob/v1.7.12/docs/config.md
 [preflight-evidence]: docs/evidence/2026-12-02-macos-preflight.md
+[bootstrap-history]: https://api.github.com/repos/orhunnx/beyond2lte-ios/commits?sha=9c6bae4dab4345ff537b1fc2c9de90ae01362c4b&path=scripts%2Fbuild-userspace-bootstrap.py&per_page=30
+[old-prepare]: https://github.com/orhunnx/beyond2lte-ios/blob/1e77ae3afa690e2ae0bb8b2af3bdf9152406c83d/scripts/prepare-xnu.sh
+[old-persona]: https://github.com/orhunnx/beyond2lte-ios/blob/1e77ae3afa690e2ae0bb8b2af3bdf9152406c83d/xnu-overlay/bsd/kern/b2l_persona_seed.c
+[xnu-dependencies]: https://github.com/apple-oss-distributions/xnu/blob/ac9718fb1af618d5ce8678d0dc6e8a58f252216f/README.md#L55-L109
+[xnu-link]: https://github.com/apple-oss-distributions/xnu/blob/ac9718fb1af618d5ce8678d0dc6e8a58f252216f/makedefs/MakeInc.kernel#L224-L236
+[availability-install]: https://github.com/apple-oss-distributions/AvailabilityVersions/blob/149b1777f3e8c2133042d8e188f72e3adf6a7110/CMakeLists.txt#L59-L137
+[firehose-config]: https://github.com/apple-oss-distributions/libdispatch/blob/701f4d1a24ae9c6863901bbbb22624b7d1b87321/xcodeconfig/libfirehose_kernel.xcconfig#L23-L39
+[libdispatch-license]: https://github.com/apple-oss-distributions/libdispatch/blob/701f4d1a24ae9c6863901bbbb22624b7d1b87321/LICENSE
+[xnu-license]: https://github.com/apple-oss-distributions/xnu/blob/ac9718fb1af618d5ce8678d0dc6e8a58f252216f/APPLE_LICENSE
+[pthread-notice]: https://github.com/apple-oss-distributions/libpthread/blob/1f4f5265b319111142f1bf3a27d4484ef5a98314/kern/kern_synch.c#L1-L27
+[hfs-notice]: https://github.com/apple-oss-distributions/hfs/blob/124b970fd5390f1c2cd6f985478616a04f6eeb1f/core/hfs_vnops.c#L1-L27
+[bearssl-commit]: https://www.bearssl.org/gitweb/?p=BearSSL;a=commit;h=7bea48e5e850ab4cafbe68d3765cdaba13a86d6f
+[bearssl-license]: https://www.bearssl.org/gitweb/?p=BearSSL;a=blob_plain;f=LICENSE.txt;hb=7bea48e5e850ab4cafbe68d3765cdaba13a86d6f

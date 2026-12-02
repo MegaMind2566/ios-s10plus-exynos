@@ -45,3 +45,17 @@ Owner approval: 2026-12-02; the initial audit tasks above remain historical.
 Scope is the approved extension in `SPEC.md`. No package/binary input downloads,
 builds, artifact uploads or phone operations. Missing build dependencies remain
 blocked even if the core host metadata preflight succeeds.
+
+## Approved continuation: source-only input closure
+
+Owner approval: 2026-12-02; scope is the final section of `SPEC.md`.
+
+1. Trace private-image coupling from preparation through every generated-header
+   consumer; identify a complete existing opt-out or a testable proposed seam.
+2. Resolve the kernel dependency order, source pins, SDK/KDK layout assumptions
+   and licensing. Inspect firmware/test fixtures separately from the kernel path.
+3. Verify source citations and unchanged upstream state; publish the findings
+   and one bounded next proposal. Do not execute a build or change Actions.
+
+No source/binary substitution is treated as acceptance. Unresolved version,
+licence and private-input questions remain explicit blockers.

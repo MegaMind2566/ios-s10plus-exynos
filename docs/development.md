@@ -17,7 +17,7 @@ Source paths below refer to `orhunnx/beyond2lte-ios` at
 | Apple XNU | `ac9718fb1af618d5ce8678d0dc6e8a58f252216f` | Public commit resolves; not staged/built here. |
 | libpthread | `1f4f5265b319111142f1bf3a27d4484ef5a98314` | Public commit resolves; staging also needs an SDK header. |
 | HFS | `124b970fd5390f1c2cd6f985478616a04f6eeb1f` | Public commit resolves; same external SDK boundary. |
-| BearSSL | `7bea48e5e850ab4cafbe68d3765cdaba13a86d6f` | Pin declared in `scripts/stage-bearssl.py`; not independently fetched. |
+| BearSSL | `7bea48e5e850ab4cafbe68d3765cdaba13a86d6f` | Official commit/licence checked in the follow-up; provider not staged. |
 | AvailabilityVersions | `149b1777f3e8c2133042d8e188f72e3adf6a7110` | Public commit resolves; dependency-root preparation not reproduced. |
 | libdispatch/firehose | `701f4d1a24ae9c6863901bbbb22624b7d1b87321` | Public commit resolves; requires Apple build tools. |
 | Mu Basecore | `762a65dad79e2934cddbefa467b7e2c7b5ee4bc0` | Public commit resolves; does not pin the complete firmware workspace. |
@@ -202,3 +202,189 @@ closure, private-image coupling, firmware dependency pins, licensing and the six
 upstream fixture failures remain unresolved. No build or phone operation followed.
 Next proposed scope: source-only dependency/input closure; further downloads,
 builds and hardware experiments require their own scope approval.
+
+## Source-only build-input closure - 2026-12-02
+
+Scope approved after the preflight: investigate sources, with no Apple binary
+downloads, upstream execution, build, new Actions run or phone access.
+[Evidence](evidence/2026-12-02-input-closure.md).
+
+### Exact private-image dependency
+
+At the audited `9c6bae4dab4345ff537b1fc2c9de90ae01362c4b` revision:
+
+1. [`prepare-xnu.sh:80`][input-prepare] always invokes the bootstrap generator.
+2. [`build-userspace-bootstrap.py:9-41`][input-bootstrap] compiles/signs an owned
+   arm64e helper, reads the original launch cache from a local HFS image, and emits
+   three arrays: executable, launch job and derived launch cache.
+3. [`b2l_persona_seed.c:97-104`][input-persona] includes the userspace seeder and
+   calls it. The seeder includes the generated payload at line 6, defines
+   `b2l_apps_cache_is_ready()` at line 9 and uses all three arrays at lines 90-94.
+4. [`b2l_exec_bootstrap_cache.h:7-20`][input-exec-cache] calls that readiness symbol.
+   Patch 0058 includes and calls this helper from `kern_exec.c`.
+
+The `b2l_userspace_bootstrap` boot argument gates execution **after compilation**;
+setting it to 0 cannot supply a missing header or prevent the generator running.
+`B2L_PERSONA_HOST_TEST` only omits kernel includes/calls for a synthetic host test;
+it is not a complete kernel build profile. No complete opt-out was found in the
+audited entry points. Deleting the generator call alone would leave the missing
+header, and deleting the seeder alone would leave the exec path's external symbol.
+
+### Historical source control, not a baseline switch
+
+GitHub's path history places the generator's introduction in
+`53abba664c46231ceb6b0a21c0825e154da61309`. Its parent,
+**`1e77ae3afa690e2ae0bb8b2af3bdf9152406c83d`**, provides a useful source-only
+comparison: [preparation][input-old-prepare] lists 52 patches, does not call the
+generator, and its persona source has no userspace seeder include/call. The
+generator, seeder, exec-cache helper and patch 0055 are absent from its tree.
+
+This identifies a pre-bootstrap compile candidate, **not a passing build**.
+It predates patch 0055's discontiguous-RAM changes and other later fixes; it is
+not interchangeable with the audited 59-patch snapshot or appropriate to flash
+without separate analysis. It still needs Apple SDK/KDK inputs and has unresolved
+licensing. Only public text/tree metadata was read; the local checkout was not
+switched, fetched or modified.
+
+### Smallest proposed change on the current snapshot
+
+**Design only; NOT IMPLEMENTED or compiled.** Keep the audited revision rather
+than silently downgrading. Introduce an explicit, shared preparation/compile
+profile: kernel-only versus the existing iOS bootstrap profile.
+
+- Kernel-only must skip the Objective-C/sign/cache generator and compile out both
+  the seeder include/call in the persona translation unit and the exec-cache
+  include/call added by patch 0058. Remove those feature paths from that profile,
+  rather than inventing payload arrays or a fake “cache ready” implementation.
+- Use one validated feature value in both translation units; record the profile
+  in an owned preparation receipt. Refuse mixed/stale profile trees and preserve
+  existing patch-state/overwrite checks. The full bootstrap profile must keep
+  all existing image, architecture, cache-integrity and publication checks.
+- Do not package a kernel-only result with the current loader's hard-coded
+  `b2l_userspace_bootstrap=1` boot configuration. This proposed first profile is
+  for preparation/link experiments, not iOS installation or a read-only boot.
+  Other persona/native-cache code can still write at runtime.
+
+Required RED/GREEN tests before accepting such a change:
+
+1. Missing/invalid profile and a profile/tree mismatch fail before source mutation.
+2. Kernel-only preparation never invokes the image reader, Objective-C compiler
+   or signer, even when no payload header/image exists.
+3. Preprocess/compile the actual affected translation-unit paths with the profile
+   off: no generated-header or readiness-symbol dependency may remain. A grep
+   check or a replacement one-byte payload is not sufficient.
+4. The bootstrap profile still refuses missing/malformed inputs and passes its
+   existing publication/cache gates; profile switching must not reuse old output.
+5. A later real kernel link must confirm symbol closure and generic ARM64
+   instruction requirements. Synthetic tests alone cannot establish that.
+
+Checks needing the complete SDK/KDK header environment must remain BLOCKED until
+those inputs are available; an offline preparation fixture is not a full
+production-translation-unit check.
+
+The existing exec-cache host test itself reads an ignored prepared
+`out/build-env-0063/src/xnu/bsd/kern/kern_exec.c`; it cannot be claimed runnable
+from a fresh checkout. A future regression must derive its real source input
+from a verified, pinned preparation tree rather than substitute an invented helper.
+
+### Ordered kernel dependency recipe: source-derived, not executed
+
+This is the construction order to verify, **not a ready-to-run build script**:
+
+1. Establish Xcode 27.1's actual SDK/tool identities and an authorized merged
+   KDK 26.5 / 25F71 root containing both package payloads. Retain origin, licence,
+   signatures, hashes, member paths and symlink layout locally. No package or
+   merged-root inventory has been obtained in this project.
+2. Prepare the pinned XNU source/profile, then stage the pinned libpthread,
+   BearSSL and HFS providers. Their stagers verify source revisions and record
+   staged hashes. libpthread/HFS additionally copy the selected macOS SDK's
+   `TargetConditionals.h`. A future recipe must also reject untracked source
+   additions; their current `git diff HEAD` checks cover tracked files only.
+3. Generate/install the pinned AvailabilityVersions into isolated `B2L_DEPSROOT`.
+   Its [CMake install rule][input-availability] puts the **preprocessed, DSL-embedded
+   `availability` program under the name `availability.pl`** in
+   `usr/local/libexec`. Copying the repository's tiny `availability.pl` shell
+   wrapper alone is not equivalent. The Makefile requires CMake and Ninja; the
+   generator uses Python's standard library.
+4. Install XNU public/private headers into that isolated root before building
+   firehose; XNU's [official dependency sequence][input-xnu-readme] confirms this
+   order. Derive and verify the B2L/iPhoneOS header configuration rather than
+   copying the Mac example or installing into the runner's shared SDK.
+5. Build/install real `libfirehose_kernel.a` from the pinned libdispatch for
+   **iPhoneOS / generic arm64**, preserving the inherited kernel flags.
+   The [provider config][input-firehose-config] installs the archive and
+   kernel-filtered headers. The port's wrapper supplies the isolated/KDK include
+   paths but sources an ignored `env.sh`; creation of that environment remains
+   missing. Its final archive rename must be checked, not assumed portable.
+6. Only after every input is verified, attempt the standalone `build` target
+   with fresh object/output roots. Do not use `all` to pull unsupported Apple
+   kext KPI bundles into this first experiment.
+
+**Additional link input:** XNU's pinned `MakeInc.def:1150` retains
+`LD_KERNEL_LIBS = -lcc_kext`; [`MakeInc.kernel:226-236`][input-xnu-link] passes it to
+the linker. No audited B2L patch overrides it. The actual provider, generic-arm64
+compatibility, provenance and licence remain unverified. BearSSL's AES/MD5
+provider is not evidence that the whole corecrypto link dependency is removed.
+Do not delete `-lcc_kext` or fabricate missing functions to get a successful link.
+
+SDK selection must remain distinct from version targeting:
+`build-kernel.sh:20-23` chooses `SDKROOT=macosx` but `PLATFORM=iPhoneOS`,
+`SDKVERSION=26.5` and Darwin 25.5.0. XNU resolves the SDK path separately, then
+uses `SDKVERSION` for deployment flags. Those values do not download/select an
+iOS 26.5 SDK, and Xcode 27.1 does not mean the kernel target is iOS 27.
+See the pinned [XNU tool rules][input-xnu-tools] and
+[Apple build-setting definitions][input-xcode-settings].
+
+The wrapper advertises 16 GiB/4 jobs by default, whereas the observed runner has
+7 GiB/3 CPUs. `MakeInc.top:301-312` uses memory for concurrency heuristics, and
+the wrapper already forces one kernel configuration at a time: **16 GiB is not
+a measured minimum**. A later experiment should use real resource readings and
+conservative job limits, then measure peak usage. Tool availability beyond the
+preflight's seven probes/presence list remains unverified. Do not inherit the
+upstream guide's blanket `CWARNFLAGS=-w CXXWARNFLAGS=-w` as a new project guard.
+
+### Licensing and firmware boundary
+
+Public source access does not clear binary-input or redistribution rights.
+XNU's `APPLE_LICENSE` and inspected HFS/libpthread source notices identify APSL
+2.0; libdispatch identifies Apache 2.0; BearSSL's pinned licence is MIT.
+AvailabilityVersions has no general licence file in its enumerated 19-file tree;
+that component needs clarification, not an assumed permissive licence.
+The three seeder/exec/persona files have BSD-2-Clause SPDX headers, but this
+does not license every shell script, patch or overlay file. No third-party code
+was imported and no SDK/KDK/archive redistribution was approved.
+
+Mu/EDK II, native BaseTools, the board/DTB/BootShim inputs and CLANGPDB tools are
+**firmware/loader dependencies, not inputs to `build-kernel.sh`**. Their missing
+pins and the six fixture failures block trustworthy firmware packaging; they do
+not by themselves prove the standalone kernel cannot compile.
+
+Static inspection reconfirms that all six fixture methods share a missing
+RamManager file; the memory-map fixture also lacks the required `// DDR Regions`
+anchor. A real repair must model the RamManager source/query anchors and exercise
+hole sorting/clipping/overflow/error handling, not add an empty file or bypass the
+memory checks. `--enable-touch` currently edits two files before this complete
+input validation, so future failure/no-mutation coverage is also warranted.
+These are source-level findings, not new execution results; the earlier six
+failures remain recorded and untouched.
+
+### Next bounded experiment
+
+Recommend implementing/testing the explicit kernel-only preparation seam on the
+current pinned snapshot, in an isolated work area and only for files whose reuse
+licence is established. Use the older snapshot only as a comparison/control.
+This would be a separate code/preparation-test scope, **not approval for KDK
+acquisition, a kernel link, an Actions dispatch or a hardware operation**.
+The input recipe is now more specific, but build clearance remains BLOCKED.
+
+[input-prepare]: https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/scripts/prepare-xnu.sh#L70-L96
+[input-bootstrap]: https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/scripts/build-userspace-bootstrap.py#L9-L42
+[input-persona]: https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/xnu-overlay/bsd/kern/b2l_persona_seed.c#L97-L106
+[input-exec-cache]: https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/xnu-overlay/bsd/kern/b2l_exec_bootstrap_cache.h#L7-L20
+[input-old-prepare]: https://github.com/orhunnx/beyond2lte-ios/blob/1e77ae3afa690e2ae0bb8b2af3bdf9152406c83d/scripts/prepare-xnu.sh
+[input-availability]: https://github.com/apple-oss-distributions/AvailabilityVersions/blob/149b1777f3e8c2133042d8e188f72e3adf6a7110/CMakeLists.txt#L59-L137
+[input-xnu-readme]: https://github.com/apple-oss-distributions/xnu/blob/ac9718fb1af618d5ce8678d0dc6e8a58f252216f/README.md#L55-L109
+[input-firehose-config]: https://github.com/apple-oss-distributions/libdispatch/blob/701f4d1a24ae9c6863901bbbb22624b7d1b87321/xcodeconfig/libfirehose_kernel.xcconfig#L23-L39
+[input-xnu-link]: https://github.com/apple-oss-distributions/xnu/blob/ac9718fb1af618d5ce8678d0dc6e8a58f252216f/makedefs/MakeInc.kernel#L224-L236
+[input-xnu-tools]: https://github.com/apple-oss-distributions/xnu/blob/ac9718fb1af618d5ce8678d0dc6e8a58f252216f/makedefs/MakeInc.cmd#L120-L144
+[input-xcode-settings]: https://developer.apple.com/documentation/xcode/build-settings-reference

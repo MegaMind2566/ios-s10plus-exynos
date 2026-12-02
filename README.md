@@ -24,6 +24,12 @@ private-image dependency in source preparation, incomplete dependency pins and
 licensing, and six failing upstream fixture tests. Twelve packaging tests and
 one launch-cache model passed; none establishes a working handset image.
 
+The [source-only follow-up][input-closure] locates the private-payload dependency,
+an older pre-bootstrap source control and the required kernel-only profile seam.
+It also identifies a retained `cc_kext` link input. Next proposed experiment:
+implement/test that explicit profile, not build or flash. No profile change or
+build has been performed; firmware-only failures remain separate from the kernel.
+
 A standard GitHub macOS ARM64 runner with Xcode 27.1 is a possible build host,
 not a validated build route. The approved [metadata-only workflow][preflight]
 [passed once][preflight-evidence]: actual ARM64/Xcode 27.1, SDK iOS 27.1,
@@ -39,3 +45,4 @@ project licence has been selected yet; public visibility is not a licence.
 
 [preflight]: .github/workflows/macos-preflight.yml
 [preflight-evidence]: docs/evidence/2026-12-02-macos-preflight.md
+[input-closure]: docs/evidence/2026-12-02-input-closure.md

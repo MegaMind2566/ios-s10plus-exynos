@@ -105,3 +105,25 @@ Verification: RED/GREEN collector tests, workflow lint and boundary checks,
 then one real manual run tied to the published source commit. Record its ID,
 conclusion and sanitized readings in dated evidence. Do not retry a failed run
 without diagnosing the cause.
+
+## Approved continuation: source-only build-input closure
+
+Owner approval: 2026-12-02 (“procedi”), following the proposal to investigate
+the iOS 26.6.2 recipe without downloading Apple material or touching the phone.
+This is an investigation, not approval to implement or run a build pipeline.
+
+- Trace the pinned preparation/build entry points, generated payload consumers
+  and dependency installation paths. Keep the upstream checkout unchanged.
+- Determine whether an existing, complete kernel-only mode avoids private iOS
+  image data; otherwise describe the smallest real change and its required tests,
+  without fake payloads, removed guards or a claim that the change already works.
+- Separate public source pins, proprietary SDK/KDK inputs, firmware-only inputs
+  and licensing/provenance gaps. Public source text and metadata may be read;
+  no Apple binary, SDK/KDK, firmware or IPSW may be downloaded.
+- Review the six known UEFI fixture failures at source level only; do not silently
+  fix them, import third-party code or erase the earlier failing evidence.
+- Deliver a source-linked dependency order and an explicit next experiment in
+  `docs/development.md` and dated `docs/evidence/` records. Source inspection,
+  host checks, future builds and runtime must remain distinct.
+- No build/preparation/flash script execution, package installation, new Actions
+  dispatch or device query/write belongs to this continuation.

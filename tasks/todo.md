@@ -63,3 +63,32 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
   - Result: run `46773756786`, attempt 1, completed successfully; 22 tests passed,
     sanitized metadata captured, zero artifacts. Build clearance remains BLOCKED;
     kernel/firmware build, image readback and iOS runtime remain NOT_RUN.
+
+## Source-only build-input closure
+
+- [x] **8. Kernel/private-payload dependency seam**
+  - Acceptance: all generated-payload consumers traced; existing opt-out proven
+    or a complete, explicitly unimplemented change/testing proposal described.
+  - Verify: pinned source paths, feature guards and symbol/include references.
+  - Files: `docs/development.md`, dated input-closure evidence.
+  - Dependencies: approved source-only scope; no upstream execution.
+  - Result: current opt-out absent; generator/seeder/exec paths traced.
+    Explicit profile proposed; historical 52-patch control identified, not selected.
+- [x] **9. Kernel versus firmware input closure**
+  - Acceptance: ordered public/proprietary input inventory with exact known pins,
+    unresolved values and licence/provenance limits; fixture mismatch localized.
+  - Verify: pinned scripts, build rules, dependency metadata and licence text.
+  - Files: `SOURCES.md`, `docs/development.md`, dated input-closure evidence.
+  - Dependencies: 8.
+  - Result: ordered input recipe, retained `cc_kext`, generated availability
+    installation, SDK/target distinction and licence gaps recorded. No build run.
+- [x] **10. Publish source-only findings**
+  - Acceptance: no Apple binary inputs or third-party code import; no new workflow
+    execution; one bounded next experiment and all NOT_RUN limits retained.
+  - Verify: project regression checks, citation/privacy review, staged diff,
+    unchanged upstream and remote readback.
+  - Files: `README.md`, `tasks/todo.md`, dated input-closure evidence.
+  - Dependencies: 8 and 9.
+  - Result: documentation/evidence only; 22 project tests passed and 13 reviewed
+    upstream file hashes verified. Next proposal is profile implementation/tests,
+    not KDK acquisition, a kernel link, firmware packaging or device access.
