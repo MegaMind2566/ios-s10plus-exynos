@@ -197,3 +197,10 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
     a flash archive. Independent BOOT container checks have eight focused tests;
     no complete real package has been inspected. The 11:03 UTC USB query again
     found zero matching Download-mode interfaces.
+- [ ] **19. Actual iOS 27 userspace/ABI integration**
+  - Acceptance: verified real 27.x system/root inputs, matching loader/kernel/
+    launch-cache/ABI contracts and actual first-process/UI evidence on the target.
+  - Partial result: Apple-hosted 27.2/24B119 BuildManifest identity checked using
+    seven bounded ranges; no full IPSW, payload extraction or ABI changes.
+    Baseline shared-region/spawn/helper gates require further verification.
+  - Kernel-only builds and offline BOOT checks cannot complete this task.

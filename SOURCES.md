@@ -292,6 +292,14 @@ references, not imported implementations. Actual DTB bytes were compared with
 the board-overlay pin's `mu-silicium-overlay/Resources/DTBs/beyond2lte.dtb`;
 they are not a tracked Mu-root input or proof of the connected handset's layout.
 
+The [iOS 27 metadata check](docs/evidence/2026-12-02-ios27-input-metadata.md)
+used IPSW.me only as a public archive locator, then read bounded ranges of the
+Apple-hosted 27.2/24B119 archive itself. Its BuildManifest product/build/board
+identity was checked; no full archive hash, payload signature, extracted userland
+or Exynos ABI/runtime was verified. The baseline pins and build target remain
+unchanged. External HakiOS compatibility observations are attributed to that
+project, not treated as this project's successful port.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party

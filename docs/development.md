@@ -688,6 +688,16 @@ No local kernel or authorized private binary-delivery route exists yet; no
 complete package is claimed. The 11:03 UTC USB query again found zero matching
 Download-mode interfaces; target/recovery verification remains open.
 
+## iOS 27 inputs remain a separate milestone
+
+The [bounded archive-metadata experiment](evidence/2026-12-02-ios27-input-metadata.md)
+read the actual Apple-hosted BuildManifest for **27.2 / 24B119 / iPhone12,1**:
+seven HTTP ranges, 52,138 compressed bytes, not a full IPSW or extracted userland.
+This identifies a concrete comparison input while preserving the original
+kernel baseline. Shared-region bounds, spawn attributes, helper identity guards
+and display/filesystem contracts still need actual 27.x input/runtime evidence.
+Do not turn those gaps into permissive guards or relabel the kernel-only package.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

@@ -327,3 +327,9 @@ An optional integer capacity is an offline comparison, not live target evidence.
 Never return seed/identifier bytes, execute code, write files or grant flash
 clearance. Synthetic fixtures test this inspector only; no fixture may be
 packaged or described as a real kernel or phone image.
+
+The iOS 27 continuation may identify public restore candidates and read bounded
+Apple-CDN ZIP/BuildManifest metadata without fetching a complete IPSW or extracting
+userspace. Keep this evidence separate from trusted full-input verification,
+ABI changes and runtime. Preserve the baseline; do not relax old build/device
+guards or adopt Qualcomm patches solely because external notes describe them.
