@@ -577,3 +577,21 @@ retained actual 60-byte 24B119 wrapper. Do not execute/link either function or
 copy Apple code; exact byte equivalence is a strict experiment result, not a
 modern-kernel policy proof. A mismatch remains FAILED with only numeric/hash
 observations and no automatic retry or weakened comparison.
+
+The original control now matches all 60 actual wrapper bytes. Implement a
+separate **kernel-only-ios27-spawn-guarded** source/build experiment on top of
+the unchanged seven-GiB derivative. Only B2L 64-bit attributes of size 0x100
+use the measured 0xc8-byte prefix translation. Preserve the normal old 0xf8
+path and the original 32-bit/non-B2L path and copy-in errors; refuse unknown
+64-bit sizes in this new experimental profile.
+
+Translate only the measured common prefix, known legacy security-option bits
+and five shifted resource-limit fields. Refuse nonzero sanitizer selection,
+unknown security/option bits and a changed old reserved/coalition sentinel,
+rather than claiming those modern features are implemented. Keep extension
+pointers in the separate descriptor path. Include compile-time old-layout
+assertions and original host C error/boundary tests before touching real
+prepared source or attempting a separate native build. Preserve all pins,
+59 patches, bootstrap exclusion, target/link/sanitizer settings and the
+original two preparers/profiles. This is not a full modern-policy ABI, userspace,
+root, flash-ready image or permission to write an incomplete package.

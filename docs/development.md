@@ -1089,6 +1089,13 @@ in total, with AppOS ZIP-DEFLATED rather than STORED. The failed stored-only
 assumption and numeric diagnostic are preserved; no image body was opened,
 decrypted, mounted or accepted as a populated root.
 
+The [guarded spawn decoder component](evidence/2026-12-02-ios27-spawn-guarded.md)
+is now implemented and passed separate original C boundary tests under GCC
+13.3.0 with fatal ASan/UBSan, plus the actual source-extracted old declaration.
+It preserves normal old/32-bit copy-in, rejects unsupported modern requests and
+does not touch extension pointers. It is not yet wired into prepared XNU or
+built as a kernel. The Python count remains 243, separate from these C checks.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the
