@@ -306,6 +306,11 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
     after preserving the CP1252 failure; B2L/non-B2L routing blocks compile.
     Full modern-policy/sanitizer support is not implemented. Separate no-export
     native guarded build is next; userspace/root/runtime/flash remain open.
+    Native run 46990867898 succeeded: 251 Python tests, fatal sanitized original
+    C tests, both geometry macros, actual XNU build and EFI acceptance of ten
+    segments. Guarded kernel SHA256 ec384cfa2c67a4096d44ec1bd1334852eea5dc353d6e588a37bc4abe0b33b5e5.
+    Zero artifacts/local receipt/new BOOT. This does not complete task 19 or
+    full modern-policy/sanitizer/root/runtime integration.
 - [x] **20. Temporary encrypted kernel delivery**
   - Acceptance: one encrypted-only GitHub artifact, local full authentication and
     own-run hash/size/header checks, then removal of only that temporary artifact.

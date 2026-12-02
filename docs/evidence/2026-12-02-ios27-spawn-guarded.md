@@ -89,3 +89,35 @@ python3 scripts/ios27-spawn-build.py --output out/ios27-spawn-kernel-01
 The guarded native kernel build is next. Modern-policy/sanitizer requests,
 complete userspace/root/identity/bootstrap integration, actual hardware runtime
 and a tested restoration transport are still separate open requirements.
+
+## Completed native guarded build
+
+[Run 46990867898](https://github.com/MegaMind2566/ios-s10plus-exynos/actions/runs/46990867898),
+source **1172bda0dd284ea8654ac3ebaeee22f77a64811c**, completed successfully at
+**2026-12-02 23:24:46 UTC** (recorded on December 3).
+All **251 native Python tests**, both geometry macro modes and the original
+decoder C tests under fatal native ASan/UBSan passed. KDK authentication and
+the 8057-entry merge passed; actual XNU `make build` returned zero.
+
+The resulting generic-ARM64 kernel is **18,978,872 bytes**, SHA256
+`ec384cfa2c67a4096d44ec1bd1334852eea5dc353d6e588a37bc4abe0b33b5e5`.
+The pinned real EFI parser accepted all **10 segments** under fatal ASan/UBSan.
+Leak detection remains explicitly NOT RUN under the previously diagnosed Apple
+toolchain limitation. Source/decoder hashes match the local prepared derivative,
+and original pinned inputs remain unchanged.
+
+The [reviewed native record](2026-12-03-ios27-spawn-kernel-native-01.json)
+matches retained report/log/metadata under
+`out/experiments/ios27-spawn-kernel-native-01/`. Zero artifacts existed.
+The kernel was **not delivered locally, packaged into a new BOOT or executed**.
+The existing local BOOT/TAR still contains the original baseline kernel.
+
+All three kernels have the same file length but different hashes: baseline
+`08915eeb...`, geometry-only `fb8dae00...`, guarded `ec384cfa...`.
+File length is not identity. Do not reuse the baseline package as this new
+derivative or as a completed iOS 27 system.
+
+The recipe remains the older pinned XNU / SDK target 26.5 / Darwin 25.5.0 with
+bootstrap excluded, not a newer XNU release. Complete modern policy/sanitizer,
+root/helper/identity/bootstrap integration, restoration transport and handset
+runtime remain unproved.

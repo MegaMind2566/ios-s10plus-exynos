@@ -1109,6 +1109,15 @@ Original six-GiB/geometry profiles and workflows remain unchanged. The new
 Python source/build tests bring the suite to **251**, with no skips; native
 guarded compilation and runtime are still NOT RUN.
 
+Guarded native run **46990867898** now succeeded: 251 Python tests, native
+decoder C tests with fatal ASan/UBSan, both geometry macro modes, real XNU build
+and ten-segment EFI parser acceptance. The kernel is 18,978,872 bytes, SHA256
+`ec384cfa2c67a4096d44ec1bd1334852eea5dc353d6e588a37bc4abe0b33b5e5`.
+See [native build evidence](evidence/2026-12-03-ios27-spawn-kernel-native-01.json).
+It differs from both earlier kernels despite equal length. Zero artifacts,
+no local receipt/new BOOT packaging and no kernel/iOS runtime. This guarded
+legacy subset remains a kernel-only prerequisite, not the complete iOS 27 goal.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the
