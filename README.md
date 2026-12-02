@@ -88,6 +88,9 @@ Apple's FCS redirect before extraction. The exact one-hop HTTPS correction passe
 the actual **27.2/24B119 plist and ARM64e launchd**, and produced zero artifacts.
 Loading/cache/spawn contracts and the root filesystem remain open; no phone
 write or iOS 27 runtime is claimed.
+The next [bounded loader/cache inspection][ios27-contracts] adds only dyld and the
+launch-cache metadata. Its pure inspectors and workflow gates pass **188 tests**;
+native four-file validation is pending.
 
 The initial [metadata-only workflow][preflight] established host availability,
 not a kernel build route at that time. It [passed once][preflight-evidence]:
@@ -115,3 +118,4 @@ project licence has been selected yet; public visibility is not a licence.
 [complete-boot]: docs/evidence/2026-12-02-complete-boot.md
 [stock-reference]: docs/evidence/2026-12-02-stock-recovery-reference.md
 [ios27-input]: docs/evidence/2026-12-02-ios27-ranged-input.md
+[ios27-contracts]: docs/evidence/2026-12-02-ios27-loader-contracts.md

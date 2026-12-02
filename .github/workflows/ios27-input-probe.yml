@@ -39,7 +39,7 @@
         },
         {
           "name": "Read only selected actual iOS 27 input files",
-          "run": "python3 scripts/ios27-input-probe.py --output out/ios27-input-01",
+          "run": "python3 scripts/ios27-input-probe.py --output out/ios27-input-01 --loader-contracts",
           "timeout-minutes": 8
         }
       ]

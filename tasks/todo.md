@@ -237,6 +237,9 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
     actual 27.2/24B119 plist (571 bytes) and ARM64e launchd (639,568 bytes), zero
     artifacts. No binary/key export or Apple-program execution. Loading/cache/
     spawn ABI, complete root, first process and UI remain unverified.
+  - Next bounded slice implemented: exact dyld/launch-cache reads, prior-file
+    hash gates and pure Mach-O/binary-plist metadata inspectors. 188 tests passed;
+    native four-file validation pending. No baseline helper/kernel guard change.
 - [x] **20. Temporary encrypted kernel delivery**
   - Acceptance: one encrypted-only GitHub artifact, local full authentication and
     own-run hash/size/header checks, then removal of only that temporary artifact.

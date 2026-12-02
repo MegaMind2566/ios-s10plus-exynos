@@ -1,6 +1,7 @@
 """Original envelope/program-header fixtures; never real Apple programs or keys."""
 
 import base64
+import contextlib
 import hashlib
 import importlib.util
 import io
@@ -96,6 +97,15 @@ class Ios27InputTests(unittest.TestCase):
         ])
         for unsafe in ("--insecure", "--key", "--fcs-key", "--sys-ver", "--dyld", "--flat"):
             self.assertNotIn(unsafe, command)
+
+    def test_loader_mode_extends_only_the_four_fixed_paths(self):
+        command = probe.extract_command(self.root / "tool/ipsw", self.root, loader_contracts=True)
+        expected = probe.extract_command(self.root / "tool/ipsw", self.root)
+        expected[expected.index("--pattern")+1] = (
+            r"^/?(System/Library/CoreServices/SystemVersion\.plist|sbin/launchd"
+            r"|usr/lib/dyld|System/Library/xpc/launchd\.plist)$"
+        )
+        self.assertEqual(command, expected)
 
     def fixtures(self, version="27.2", subtype=2):
         output = self.root / "raw/reference"
@@ -249,6 +259,22 @@ class Ios27InputTests(unittest.TestCase):
         self.assertEqual(native.call_args.kwargs["timeout"], 300)
         self.assertEqual(native.call_args.kwargs["stdin"], subprocess.DEVNULL)
 
+    def test_loader_flag_reaches_native_extraction_without_changing_limits(self):
+        with patch.object(probe.subprocess, "run",
+                          return_value=subprocess.CompletedProcess([], 0)) as native:
+            probe.run_extract(self.root / "tool", self.root, {}, loader_contracts=True)
+        command = native.call_args.args[0]
+        self.assertIn("usr/lib/dyld", command[command.index("--pattern")+1])
+        self.assertEqual(native.call_args.kwargs["timeout"], 300)
+        self.assertIsNotNone(native.call_args.kwargs["preexec_fn"])
+
+    def test_cli_loader_flag_accepts_only_the_loader_collection_success(self):
+        with patch.object(probe, "collect", return_value={"status": "READ_ONLY_LOADER_CONTRACTS_CHECKED"}) as collect:
+            with contextlib.redirect_stdout(io.StringIO()):
+                code = probe.main(["--output", str(self.root), "--loader-contracts"])
+        self.assertEqual(code, 0)
+        collect.assert_called_once_with(self.root, True)
+
     def test_workflow_remains_manual_public_free_and_without_binary_export(self):
         workflow = json.loads((ROOT / ".github/workflows/ios27-input-probe.yml").read_text())
         self.assertEqual(workflow["on"], {"workflow_dispatch": {}})
@@ -262,7 +288,7 @@ class Ios27InputTests(unittest.TestCase):
         self.assertEqual(job["steps"][:2], reference["steps"][:2])
         self.assertEqual(job["steps"][2], {
             "name": "Read only selected actual iOS 27 input files",
-            "run": "python3 scripts/ios27-input-probe.py --output out/ios27-input-01",
+            "run": "python3 scripts/ios27-input-probe.py --output out/ios27-input-01 --loader-contracts",
             "timeout-minutes": 8,
         })
         self.assertEqual(len(job["steps"]), 3)

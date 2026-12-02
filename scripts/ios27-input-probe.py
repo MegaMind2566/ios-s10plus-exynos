@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only, no-export inspection of two files from the fixed iOS 27 input."""
+"""Read-only, no-export identity or loader inspection of the fixed iOS 27 input."""
 
 import base64
 import hashlib
@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path, PurePosixPath
 import plistlib
+import re
 import struct
 import subprocess
 import tarfile
@@ -20,6 +21,9 @@ ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location("ios27_build_tools", ROOT / "scripts/kernel-build-probe.py")
 build = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(build)
+CONTRACT_SPEC = importlib.util.spec_from_file_location("ios27_contracts", ROOT / "scripts/ios27-loader-contracts.py")
+contracts = importlib.util.module_from_spec(CONTRACT_SPEC)
+CONTRACT_SPEC.loader.exec_module(contracts)
 IPSW_URL = "https://updates.cdn-apple.com/2026FallFCS/22a2de9b-5ef9-44b7-9ace-62f861167fd8/iPhone12,1_27.2_24B119_Restore.ipsw"
 RESTORE_SIZE = 10977446442
 PREFIX_SHA256 = "2ae9d042038dfd28dfd00657e50de19b5b667b0b4b629c22220b0dd14ebc8122"
@@ -29,6 +33,16 @@ TOOL_SHA256 = "82e994644123e88eb1f036d3f34bd08156916c3cd56f420c469f40c662be7a3a"
 TOOL_FILES = {
     "ipsw": "cc69a0bd27c0fd06b93dd249dbc2576a06566504224296b8d19fc8bcfd46cf53",
     "LICENSE": "1be9aa3150025004e57f170ce29dab4825b41dc0f05414eb7751411517a6ef6e",
+}
+FILE_LIMITS = {
+    "System/Library/CoreServices/SystemVersion.plist": 65536,
+    "sbin/launchd": 8 * 1024**2,
+    "usr/lib/dyld": 8 * 1024**2,
+    "System/Library/xpc/launchd.plist": 4 * 1024**2,
+}
+REFERENCE_IDENTITY_HASHES = {
+    "system_version_sha256": "0d4e7a14fb34a28716c429b85555b14e2456e5ae37ec849d5c34caf42c6dea9d",
+    "launchd_sha256": "0776cff26027264644dbf7a36049e8bc9c10fa296a787d1c62f174ccccaf40d3",
 }
 
 
@@ -99,19 +113,21 @@ def unpack_tool(data, output):
     return output / "ipsw"
 
 
-def extract_command(tool, output):
+def extract_command(tool, output, loader_contracts=False):
+    names = tuple(FILE_LIMITS) if loader_contracts else tuple(FILE_LIMITS)[:2]
+    pattern = "^/?(" + "|".join(re.escape(name) for name in names) + ")$"
     return [
         str(tool), "--config", str(output / "config.yml"), "--config-quiet", "--no-color",
         "extract", "--remote", "--files", "--ranged", "--ranged-dmg", "fs",
         "--device", "iPhone12,1",
-        "--pattern", r"^/?(System/Library/CoreServices/SystemVersion\.plist|sbin/launchd)$",
+        "--pattern", pattern,
         "--pem-db", str(output / "keys.json"), "--output", str(output / "raw"), IPSW_URL,
     ]
 
 
-def inspect_files(output):
+def inspect_files(output, loader_contracts=False):
     check(output.is_dir() and not output.is_symlink(), "extracted_files_missing")
-    expected = ("System/Library/CoreServices/SystemVersion.plist", "sbin/launchd")
+    expected = tuple(FILE_LIMITS) if loader_contracts else tuple(FILE_LIMITS)[:2]
     files, count = {}, 0
     for path in output.rglob("*"):
         count += 1
@@ -122,7 +138,7 @@ def inspect_files(output):
         matches = [name for name in expected if path.parts[-len(Path(name).parts):] == Path(name).parts]
         check(path.is_file() and len(matches) == 1 and matches[0] not in files,
               "unexpected_extracted_files")
-        limit = 65536 if matches[0].endswith(".plist") else 8 * 1024**2
+        limit = FILE_LIMITS[matches[0]]
         check(0 < path.stat().st_size <= limit, "extracted_file_size_invalid")
         with path.open("rb") as stream:
             data = stream.read(limit + 1)
@@ -140,7 +156,7 @@ def inspect_files(output):
     check(magic == 0xFEEDFACF and cpu == 0x100000C and subtype & 0xFFFFFF in (0, 2)
           and kind == 2 and 0 < commands <= 4096 and commands * 8 <= command_size <= len(program) - 32,
           "launchd_header_invalid")
-    return {
+    report = {
         "product_version": version["ProductVersion"], "product_build": version["ProductBuildVersion"],
         "system_version_bytes": len(version_data),
         "system_version_sha256": hashlib.sha256(version_data).hexdigest(),
@@ -148,6 +164,21 @@ def inspect_files(output):
         "launchd_cpu_subtype": "ARM64E" if subtype & 0xFFFFFF == 2 else "ARM64_ALL",
         "launchd_execution": "NOT_RUN", "abi_compatibility": "NOT_CHECKED", "flash_clearance": "BLOCKED",
     }
+    if loader_contracts:
+        check(all(report[key] == digest for key, digest in REFERENCE_IDENTITY_HASHES.items()),
+              "ios27_reference_digest_mismatch")
+        report["loader_contracts"] = {}
+        for kind, name in (("launchd", "sbin/launchd"), ("dyld", "usr/lib/dyld")):
+            try:
+                report["loader_contracts"][kind] = contracts.inspect_macho(files[name], kind)
+            except contracts.ContractError as error:
+                raise build.ProbeError(kind + "_" + str(error)) from None
+        try:
+            report["loader_contracts"]["launch_cache"] = contracts.inspect_launch_cache(
+                files["System/Library/xpc/launchd.plist"])
+        except contracts.ContractError as error:
+            raise build.ProbeError(str(error)) from None
+    return report
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -209,7 +240,7 @@ def fetch_public_restore_key(url, output):
     return hashlib.sha256(data).hexdigest()
 
 
-def run_extract(tool, output, env):
+def run_extract(tool, output, env, loader_contracts=False):
     def file_limit():
         # Darwin-only execution after host preflight. Bound every written file,
         # including a misleadingly large APFS file or unexpectedly verbose log.
@@ -219,7 +250,7 @@ def run_extract(tool, output, env):
     try:
         with (output / "ranged-extract.log").open("xb") as log:
             result = subprocess.run(
-                extract_command(tool, output), stdin=subprocess.DEVNULL, stdout=log,
+                extract_command(tool, output, loader_contracts), stdin=subprocess.DEVNULL, stdout=log,
                 stderr=subprocess.STDOUT, env=env, timeout=300, shell=False,
                 preexec_fn=file_limit,
             )
@@ -230,7 +261,7 @@ def run_extract(tool, output, env):
     return result.returncode
 
 
-def collect(output):
+def collect(output, loader_contracts=False):
     if not build.host.collect()["metadata_checks_passed"]:
         return {"status": "FAILED", "error": "host_preflight_failed", "kernel_build": "NOT_RUN"}
     output = Path(output)
@@ -240,7 +271,9 @@ def collect(output):
           "invalid_or_existing_output")
     output.mkdir(parents=True, mode=0o700)
     report = {
-        "status": "FAILED", "scope": "two-fixed-ios27-files-ranged-read-only",
+        "status": "FAILED",
+        "scope": "four-fixed-ios27-loader-files-ranged-read-only" if loader_contracts
+                 else "two-fixed-ios27-files-ranged-read-only",
         "ipsw_tool_version": "3.1.758", "ipsw_tool_source": "b7c78d3da084aaab765a526bbda30dc6785eec20",
         "binary_or_key_exported": False, "owner_age_identity_in_runner": False,
         "full_archive_verified": False, "apfs_seal_verified": False,
@@ -269,11 +302,11 @@ def collect(output):
             "NO_COLOR": "1", "CLICOLOR": "0", "TERM": "dumb",
         }
         report["phase"] = "ranged_extract"
-        report["ranged_extract_exit_status"] = run_extract(tool, output, env)
+        report["ranged_extract_exit_status"] = run_extract(tool, output, env, loader_contracts)
         report["phase"] = "actual_file_checks"
-        report["actual_files"] = inspect_files(output / "raw")
+        report["actual_files"] = inspect_files(output / "raw", loader_contracts)
         check(build.kdk.file_digest(tool) == TOOL_FILES["ipsw"], "ipsw_binary_changed")
-        report["status"] = "READ_ONLY_INPUT_FILES_CHECKED"
+        report["status"] = "READ_ONLY_LOADER_CONTRACTS_CHECKED" if loader_contracts else "READ_ONLY_INPUT_FILES_CHECKED"
     except build.ProbeError as error:
         report["error"] = str(error)
     except (OSError, ValueError, tarfile.TarError, plistlib.InvalidFileException):
@@ -303,14 +336,16 @@ def collect(output):
 def main(argv=None):
     parser = build.Parser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--loader-contracts", action="store_true", help="Inspect only the four fixed loader inputs.")
     try:
-        report = collect(parser.parse_args(argv).output)
+        args = parser.parse_args(argv)
+        report = collect(args.output, args.loader_contracts)
     except build.ProbeError as error:
         report = {"status": "FAILED", "error": str(error)}
     except (OSError, ValueError):
         report = {"status": "FAILED", "error": "input_probe_io_error"}
     print(json.dumps(report, sort_keys=True))
-    return 0 if report["status"] == "READ_ONLY_INPUT_FILES_CHECKED" else 1
+    return 0 if report["status"] in ("READ_ONLY_INPUT_FILES_CHECKED", "READ_ONLY_LOADER_CONTRACTS_CHECKED") else 1
 
 
 if __name__ == "__main__":

@@ -422,3 +422,19 @@ redirects, and require the exact accepted final-response URL. Record only the
 host/hop count, never response material. Keep TLS, all pins and no-export
 boundaries unchanged. One regression-tested native follow-up may exercise this
 diagnosed correction; the failed run remains evidence, not an extraction result.
+
+## Next slice: actual loader and launch-cache contracts
+
+The successful two-file probe permits the next bounded input investigation under
+the continuing iOS 27 objective. Extend only the fixed sparse selection with
+`usr/lib/dyld` (8 MiB maximum) and `System/Library/xpc/launchd.plist` (4 MiB).
+Keep the earlier plist/launchd hashes as exact reference gates, the fixed archive,
+device, tool pins, redirect policy, child limits and zero-artifact workflow.
+
+Inspect thin ARM64 Mach-O load-command bounds, file/VM segment spans, iOS build
+version and fixed dylinker/libSystem identities without executing/disassembling
+Apple code. Inspect the binary launch-cache's bounded structure/counts/hash,
+without changing or publishing its jobs. Report code-signature presence only,
+not authentication, shared-cache mapping, spawn layout or runtime compatibility.
+Missing/unsupported files fail without a full-image fallback. This slice does
+not enable bootstrap, change the baseline helper/model gates or prepare a root.

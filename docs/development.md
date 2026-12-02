@@ -841,6 +841,18 @@ result are in the [native record](evidence/2026-12-02-ios27-input-native-02.json
 These Apple files existed only in the no-export runner work area; only metadata
 was retrieved locally. No ABI or runtime compatibility follows from their headers.
 
+The next [loader-contract inspection](evidence/2026-12-02-ios27-loader-contracts.md)
+adds only the physical dyld and launch-cache files through the same bounded
+sparse path. The default two-file mode is retained; the manual workflow now uses:
+
+```sh
+python3 scripts/ios27-input-probe.py --output out/ios27-input-01 --loader-contracts
+```
+
+The new pure inspectors and wiring pass 188 tests with no new dependency. Native
+dyld/cache inspection is pending; do not treat load-command metadata or a plist
+dictionary as a validated shared-cache/spawn ABI or a prepared userspace root.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

@@ -1,0 +1,51 @@
+# Bounded iOS 27 loading contracts - 2026-12-02
+
+The [actual two-file native probe](2026-12-02-ios27-input-native-02.json) verified
+27.2/24B119 and an ARM64e launchd header. It did not inspect dyld, launch-cache
+contents, shared-cache bounds, spawn attributes or a root filesystem.
+
+## Next implemented inspection, not kernel adaptation
+
+`ios27-input-probe.py --loader-contracts` keeps the same fixed archive/device,
+verified tool, exact FCS policy, ranged-only extraction and child limits. It
+adds only `usr/lib/dyld` and `System/Library/xpc/launchd.plist` to the anchored
+physical-path selection. Their post-read ceilings are 8 MiB and 4 MiB; existing
+plist/launchd limits remain 64 KiB / 8 MiB. The two previously observed file
+hashes are now exact reference gates in this mode. Unsupported or missing inputs
+fail; there is no whole-image or shared-cache extraction fallback.
+
+The original pure `ios27-loader-contracts.py` inspector checks thin ARM64 Mach-O
+headers and exact load-command framing, segment file/VM bounds and overlap, the
+iOS build platform, known dylinker identity and the executable entry's file-backed
+text extent. It reports bounded counts, version numbers, hashes, libSystem/fixup
+presence and code-signature length. Unknown command payloads, thread state,
+section contents, actual fixups and signatures are **not validated**. Apple code
+is neither executed nor disassembled.
+
+The launch-cache inspector checks a bounded binary-plist trailer/object table,
+parsing complexity, daemon/agent dictionary shapes and absence of the port's
+owned bootstrap job. Only counts/hash/size are reported, not job paths or
+contents. It neither mutates/pads the cache nor establishes a compatible handoff.
+No helper, boot argument, model identity, kernel source or root image changes.
+
+## Source and verification boundaries
+
+The format reference is the existing XNU pin's `EXTERNAL_HEADERS/mach-o/loader.h`
+(segment/dylinker/build-version/entry/linkedit structures), not imported parser
+code. The unchanged port's `scripts/b2l_launch_cache.py` and bootstrap generator
+explain the existing four-MiB original-cache/handoff requirement. These references,
+`spawn_internal.h`, `shared_region.h` and `b2l-runtime-mode.h` were byte-compared
+with their immutable source blobs. The baseline still has the six-GiB shared
+region, pre-27 spawn layout and iPhone17,2/23G90 helper gate. None was loosened.
+
+Fifteen initial contract tests and the extended command/workflow tests passed
+after RED on missing implementations. The expanded suite has **188 passing
+tests**, zero skipped; workflow lint passed. Review found that an initially
+generic negative test also accepted an unrelated entry rejection, hiding removal
+of a segment bound. Requiring the specific segment/linkedit error fixed that
+test gap. Both segment-bound and exact-reference-hash mutations are now caught.
+Original fixtures are metadata only, not runnable Apple programs. Private
+source/mutation records remain in `out/experiments/ios27-loader-contracts-01/`.
+
+The workflow now selects this exact four-file mode. One native acquisition is
+next; dyld/cache acceptance and 27.x loading/ABI/runtime remain **NOT RUN**.

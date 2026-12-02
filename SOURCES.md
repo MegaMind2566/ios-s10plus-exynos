@@ -374,6 +374,14 @@ retain the original failure. Python's official
 and `ProxyHandler({})` documentation informed the original restricted handler;
 the real local request followed one permitted hop without reading key material.
 
+The next [loader-contract slice](docs/evidence/2026-12-02-ios27-loader-contracts.md)
+uses the existing XNU pin's `EXTERNAL_HEADERS/mach-o/loader.h` definitions of
+`MH_DYLINKER`, segment/dylinker/build-version/entry/linkedit commands. Its original
+bounded inspector does not import Apple implementation code. Binary-plist parsing
+uses Python's documented `plistlib.loads(..., fmt=FMT_BINARY)` behind explicit
+size/object/table/depth bounds. The unchanged port's cache/seed generator remains
+an inspection reference, not a reused 27.x payload or authorization to change it.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party
