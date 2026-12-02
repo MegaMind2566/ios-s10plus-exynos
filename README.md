@@ -32,21 +32,22 @@ an older pre-bootstrap source control and the required kernel-only profile seam.
 The [kernel-only preparer][kernel-only] is now implemented and exercised on real
 pinned sources: **all 59 patches applied, no private iOS payload needed, 42 local
 project tests passed**. This prepares source only, not a kernel or phone image.
-A kernel build still needs a real generic-arm64 `cc_kext`, staged dependencies
-and cleared input use. No money spent or phone writes performed.
+A kernel build still needs runtime/dependency staging and cleared input use.
+No money spent or phone writes performed.
 
 The continuation has built real AARCH64 EFI applications and a 4 MiB firmware FD
 in isolated local workspaces; [actual FD inspection][efi-firmware] matched the
-selected loader and excluded Windows UFP applications. BootShim also built. **75
+selected loader and excluded Windows UFP applications. BootShim also built. **98
 project tests passed**; six upstream firmware checks also passed with completed
 fixtures, preserving their earlier failures. [Native KDK inspection][kdk-inspector]
 passed but found no `libcc_kext.a`. [Actual SDK inventory][sdk-inventory] also
 found no provider in Xcode's selected macOS/iPhoneOS SDKs. The corrected
 [Clang runtime inventory][compiler-runtime] found both real runtime archives with
-**generic arm64 and all four inspected profiling symbols**; all **90 project
-tests passed** on that runner. `cc_kext` is compiler runtime support, not
-cryptography. Archive-member/ABI validation, staging and permitted use remain
-open; the earlier SDK/KDK-only searches did not establish toolchain absence.
+**generic arm64 and all four inspected profiling symbols**. The native follow-up
+checked **291 / 182 arm64 object headers** and all six profiling members; all
+**98 project tests passed** on that runner. `cc_kext` is compiler runtime support,
+not cryptography. Full ABI/link validation, staging and permitted use remain open;
+the earlier SDK/KDK-only searches did not establish toolchain absence.
 Neither a firmware build nor these component files are an
 iOS 27 flash package; do not flash the standalone FD or shim.
 

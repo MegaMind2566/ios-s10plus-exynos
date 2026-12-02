@@ -139,8 +139,37 @@ All four workflow lint checks passed. A deliberate in-memory mutation accepting
 ARM64e object headers was detected. Fixtures contain only original non-linkable
 headers/index bytes and never serve as production inputs.
 
-One actual read-only member inspection is pending; no archive was extracted,
-staged, linked or exported by these local tests.
+### Actual member-level result
+
+[Run 46844418554](https://github.com/MegaMind2566/ios-s10plus-exynos/actions/runs/46844418554),
+source `1c990cc3f1ccb571abfb11448507ee093aba7395`, passed, 08:46:31–08:46:51 UTC.
+All **98 project tests passed** on the actual macOS runner. Artifact count was
+**zero**. The [sanitized report](2026-12-02-runtime-members.json) records:
+
+- macOS runtime arm64 slice: **291 objects**, all `ARM64_ALL` / `MH_OBJECT`.
+- iPhoneOS runtime arm64 slice: **182 objects**, all `ARM64_ALL` / `MH_OBJECT`.
+- Both retain an archive symbol index, all six named profiling objects and all
+  four inspected defined symbols. Container hashes match the preceding run.
+- Each selected slice has its own recorded SHA256. No archive bytes/arbitrary member names,
+  extracted objects or archives were exported or staged.
+
+The iPhoneOS candidate is now a concrete inspected runtime input, not a missing
+or invented library. This remains a **member-header/symbol inventory**, not
+proof of full profiling ABI behavior, relocation/link closure or permitted use.
+
+### Local checkout-health observation
+
+A later `git -C` source recheck unexpectedly discovered the parent project,
+not either nested source repository. Inspection found that both owned source
+checkouts still had their exact detached HEAD/config/objects, but lacked Git's
+required empty `.git/refs` directory. The cause of those missing empty directories
+is not established. Only that directory was recreated in each checkout; no tracked
+file, existing ref, object, HEAD or configuration was edited.
+
+Afterward explicit top-level checks identified each correct source root, HEADs
+matched the retained port/XNU pins, and both tracked/untracked statuses were
+clean. A parent repository's clean status was **not** accepted as source identity.
+Future preparation must retain its exact-root/pin checks and reject this state.
 
 The positive observation still leaves
 archive staging, all remaining providers, licensed input use, production

@@ -246,6 +246,10 @@ and
 [`Archive.cpp`](https://github.com/llvm/llvm-project/blob/3623fe661ae35c6c80ac221f14d85be76aa870f1/llvm/lib/Object/Archive.cpp#L317-L349)
 document the 60-byte ar header, bounded BSD inline names and even member alignment.
 These are format references, not copied parser code or redistributed libraries.
+The [actual native member report](docs/evidence/2026-12-02-runtime-members.json)
+checked 291 macOS / 182 iPhoneOS generic-arm64 object headers, the six profiling
+objects and four defined symbols. All 98 project tests passed on that runner;
+no archive was staged, executed or exported.
 
 ## Decisions not yet made
 

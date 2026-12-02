@@ -167,8 +167,9 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
     First native toolchain inventory passed 88 tests but rejected its architecture
     list. Source-backed Darwin-slice correction: native follow-up passed all 90
     tests and found both real archives with generic arm64 and four defined
-    profiling symbols; zero artifacts. Member/ABI checks and permitted use remain
-    open. No link input staged yet.
+    profiling symbols. A further native run passed all 98 tests and verified
+    291 / 182 `ARM64_ALL` object headers; six profiling objects/indexes were present;
+    zero artifacts. Full ABI/link and permitted use remain open. No input staged.
 - [ ] **18. Firmware, package and target readiness**
   - Acceptance: actual 4 MiB firmware with the selected loader, coherent profile,
     checked container/target capacity and a concrete recovery route.

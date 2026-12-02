@@ -600,8 +600,20 @@ LLVM archive reader. It checks every selected object header for `ARM64_ALL`,
 `MH_OBJECT` and bounded/aligned load commands, rather than trusting only a
 container architecture label. It reports a slice hash/count and six allowlisted
 profiling-member booleans, with no extraction or binary export. This does not
-validate every relocation, profile ABI or link. **98 local project tests passed**;
-the real member-level observation is pending.
+validate every relocation, profile ABI or link. The real member-level inspection
+also passed all **98 project tests** and checked 291 macOS / 182 iPhoneOS arm64
+objects; every checked object header was `ARM64_ALL` / `MH_OBJECT`, and all six
+profiling objects/four defined symbols were present. Slice/container hashes are
+recorded in the evidence; zero binary artifacts, staging or phone access.
+
+The next executable dependency stage is still gated on permitted SDK/KDK and
+per-file corecrypto use, rather than a supposedly absent compiler runtime.
+The pinned XNU search rule already puts
+`B2L_DEPSROOT/usr/local/lib/kernel` first, so an approved real archive can be
+staged there under `libcc_kext.a` without deleting `-lcc_kext` or modifying the
+shared SDK. This is the identified staging route, **not an operation already
+performed**. Availability generation, exact libpthread/HFS SDK headers, firehose
+and complete production compilation/link remain unverified.
 
 [input-prepare]: https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/scripts/prepare-xnu.sh#L70-L96
 [input-bootstrap]: https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/scripts/build-userspace-bootstrap.py#L9-L42
