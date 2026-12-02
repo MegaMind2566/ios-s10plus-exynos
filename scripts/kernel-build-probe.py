@@ -58,14 +58,20 @@ def diagnostics(raw):
         "missing_make_target": "No rule to make target",
         "licence_requested": "license agreements",
         "sanitizer_error": "runtime error:",
+        "address_sanitizer": "ERROR: AddressSanitizer:",
+        "leak_detection_unsupported": "detect_leaks is not supported on this platform",
         "git_transport": "RPC failed",
         "git_shallow_unsupported": "does not support shallow capabilities",
         "git_revision_unavailable": "not our ref",
     }
-    return {
+    result = {
         "missing_headers": sorted(headers)[:16],
         "categories": sorted(name for name, pattern in patterns.items() if pattern in text),
     }
+    codes = re.findall(r"^Rejected kernel: parser result (-[0-9]{1,2})$", text, re.MULTILINE)
+    if len(codes) == 1 and -14 <= int(codes[0]) <= -1:
+        result["loader_parser_result"] = int(codes[0])
+    return result
 
 
 def make_command(work, deps, merged, memory, target):

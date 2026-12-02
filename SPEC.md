@@ -333,3 +333,11 @@ Apple-CDN ZIP/BuildManifest metadata without fetching a complete IPSW or extract
 userspace. Keep this evidence separate from trusted full-input verification,
 ABI changes and runtime. Preserve the baseline; do not relax old build/device
 guards or adopt Qualcomm patches solely because external notes describe them.
+
+The corrected native locator found real kernel bytes and a valid generic-ARM64
+execute header, but the sanitized inspector aborted with signal 6. Before any
+further full kernel retry, one separate manual free native sanitizer smoke may
+diagnose clean startup and intentional ASan/UBSan failures with fixed metadata.
+No SDK/KDK/third-party source downloads, kernel build, binary upload or phone
+access in that diagnostic. Do not remove the production leak option or relax parser acceptance
+based only on the suspected cause; record actual native observations first.

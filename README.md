@@ -5,7 +5,7 @@ Independent research toward **iOS 27 on Samsung Galaxy S10+ SM-G975F/DS**
 
 ## Status - 2026-12-02
 
-**XNU build command succeeded; artifact verification and flashing are NOT READY.**
+**XNU kernel built and header checked; loader validation and flashing are NOT READY.**
 EFI loader and 4 MiB firmware compiled. No iOS boot reproduced; no firmware provided.
 
 The owner reports stock firmware, an unlocked bootloader and **Download/Odin
@@ -58,8 +58,11 @@ keeps every binary/input/raw log private and uploads no artifacts. The first run
 completed real provider/runtime staging, KDK merge and **native XNU header export**,
 then firehose failed on a missing SDK header. The follow-up built real ARM64
 firehose and XNU `make build` returned 0, but the checker searched the wrong
-output name/root. The corrected locator/loader-parser validation passed **115
-local project tests**; actual kernel-artifact inspection remains pending.
+output name/root. The third run found and hashed the real **18,978,872-byte
+ARM64 kernel**, but the sanitized loader inspector aborted with `SIGABRT`.
+Loader acceptance is unverified; a small native sanitizer diagnostic is next.
+The separate BOOT-container checks passed **123 local project tests**; only its
+real Android prefix exists locally, without a kernel trailer or flash archive.
 
 A standard GitHub macOS ARM64 runner with Xcode 27.1 is a possible build host,
 not a validated build route. The approved [metadata-only workflow][preflight]

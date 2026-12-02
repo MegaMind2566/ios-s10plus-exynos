@@ -181,6 +181,10 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
     XNU `make build` with exit 0. The final artifact locator used the wrong name/
     root; no kernel bytes were inspected. The canonical embedded-target locator
     and real-loader parser path passed 115 local tests; native validation pending.
+  - Third native result: all 115 tests passed and the real 18,978,872-byte generic
+    ARM64 executable was located/hashed. The sanitized inspector compiled then
+    aborted with SIGABRT; no loader acceptance or local kernel delivery. A small
+    separate native sanitizer diagnostic is next; no blind full-build retry.
 - [ ] **18. Firmware, package and target readiness**
   - Acceptance: actual 4 MiB firmware with the selected loader, coherent profile,
     checked container/target capacity and a concrete recovery route.

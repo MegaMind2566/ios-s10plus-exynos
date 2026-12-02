@@ -163,3 +163,44 @@ A deliberate in-memory inversion of the artifact-header guard was detected by
 the wrong-CPU/subtype/file-kind regression test. The second-run summary was
 compared with its preserved actual report, run commit and native test count.
 A single native validation of the corrected locator/parser is pending.
+
+## Third native result: real kernel bytes located; inspector aborts
+
+[Run 46867204836](https://github.com/MegaMind2566/ios-s10plus-exynos/actions/runs/46867204836),
+source `7f02ec1584dde35518d8e937f395e0be5385f08e`, completed **FAILED**,
+11:02:28–11:23:57 UTC. All **115 tests** passed on that runner. The
+[reviewed result](2026-12-02-native-build-03.json) distinguishes the operations:
+
+- Native header/firehose/XNU compilation commands returned 0 again.
+- The corrected canonical locator found a real **18,978,872-byte** thin generic
+  ARM64 `MH_EXECUTE`. The report records its actual SHA256:
+  `bd1c9b0839e9fb8dca03d3d4b18dec8a4704d6bc5ad2df65b7e80c92d16dc55d`.
+  This is actual build/artifact-header evidence, not just make's exit status.
+- The standalone inspector compiled with fatal ASan/UBSan, then terminated with
+  **SIGABRT** (`-6`). Its fixed diagnostic-category list was empty.
+- No segment/entry acceptance was obtained. No baseline-input final recheck was
+  reached, and no kernel bytes were exported. The original report remains local
+  and unchanged in `out/experiments/native-kernel-probe-03/`.
+
+The inspector's ordinary explicit parser rejection returns 1, not -6. Sanitizer
+startup/runtime or a detected problem therefore needs diagnosis before another
+costly kernel experiment. The exact native stderr was private to the ephemeral
+runner and was not retained publicly; its contents must **not** be invented.
+In particular, unsupported Apple-toolchain `detect_leaks=1` is a hypothesis,
+not an established cause of this third run.
+
+A separate small manual sanitizer diagnostic now compiles an original clean
+program plus intentional heap-overflow/signed-overflow controls. It exercises
+the exact candidate options and separately measures ASan/UBSan startup without
+claiming a kernel or leak-check PASS. Recognized fixed error categories and
+bounded real-loader rejection codes are retained; raw diagnostics stay private.
+The original kernel workflow/options/pins are unchanged.
+
+The same real control program was compiled/run locally with Linux Clang 18:
+clean cases exited 0, actual heap overflow failed with ASan, and signed overflow
+failed with fatal UBSan. This proves the control program under Linux, **not the
+Apple runtime**. The first six focused tests passed after RED on the absent
+diagnostic script; the native diagnostic is pending.
+GREEN: **129 full project tests**, zero skipped; both workflows passed lint.
+An in-memory inversion of the negative-control exit guard was caught. The third
+run's public summary was compared with the actual retained report and test count.

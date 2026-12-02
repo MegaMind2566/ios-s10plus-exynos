@@ -654,6 +654,15 @@ failure. The real pinned EFI Mach-O parser will additionally validate the actual
 artifact under fatal sanitizers. **115 local tests passed**; native artifact
 inspection is pending and no kernel bytes have been exported/delivered.
 
+The third run has now located/hashed an actual **18,978,872-byte** generic ARM64
+`MH_EXECUTE` after another successful XNU build command. Its standalone real
+loader inspector compiled, then aborted with signal 6 and no recognized category.
+The [third-run record](evidence/2026-12-02-native-build-03.json) is not parser
+acceptance. The original runtime options remain unchanged while
+`sanitizer-preflight.yml` diagnoses native sanitizer startup/negative controls
+without another KDK download or kernel rebuild. Linux controls passed separately;
+native cause/support remains pending.
+
 ## Independent BOOT-container slice
 
 The [offline container evidence](evidence/2026-12-02-boot-container.md) records
@@ -683,7 +692,8 @@ are deliberately unsupported, not silently normalized.
 
 The current native artifact-validation run is
 [`46867204836`](https://github.com/MegaMind2566/ios-s10plus-exynos/actions/runs/46867204836)
-on source `7f02ec1584dde35518d8e937f395e0be5385f08e`. Its result is pending.
+on source `7f02ec1584dde35518d8e937f395e0be5385f08e`. It located/header-checked the
+kernel but aborted in the sanitized inspector, as recorded above.
 No local kernel or authorized private binary-delivery route exists yet; no
 complete package is claimed. The 11:03 UTC USB query again found zero matching
 Download-mode interfaces; target/recovery verification remains open.
