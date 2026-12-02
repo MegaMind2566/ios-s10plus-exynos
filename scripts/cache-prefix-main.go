@@ -152,7 +152,11 @@ func acquire(args []string, report map[string]any) (err error) {
 	report["prefix"], report["path_variant"] = receipt, variant
 	if len(args) == 3 {
 		report["phase"] = "cache_family_metadata"
-		family, err := probeCacheFamily(filesystem, file, variant)
+		observed := map[string]any{}
+		family, err := probeCacheFamily(filesystem, file, variant, observed)
+		if len(observed) > 0 {
+			report["family_observation"] = observed
+		}
 		if err != nil {
 			return err
 		}

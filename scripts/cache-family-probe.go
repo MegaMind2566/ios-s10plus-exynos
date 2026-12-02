@@ -13,7 +13,7 @@ import (
 	"github.com/blacktop/go-apfs/types"
 )
 
-func probeCacheFamily(filesystem *apfs.Reader, main *apfs.File, variant int) (map[string]any, error) {
+func probeCacheFamily(filesystem *apfs.Reader, main *apfs.File, variant int, observed map[string]any) (map[string]any, error) {
 	prefix := make([]byte, 65536)
 	if _, err := io.ReadFull(io.NewSectionReader(main, 0, int64(len(prefix))), prefix); err != nil {
 		return nil, err
@@ -22,8 +22,16 @@ func probeCacheFamily(filesystem *apfs.Reader, main *apfs.File, variant int) (ma
 	if hex.EncodeToString(first[:]) != "0d7bfe66bae3e81a1dbb6d33d731de1d0d40c8adac0798a88e73f38e0a9cd66d" {
 		return nil, errors.New("family_main_prefix_mismatch")
 	}
+	offset, count := binary.LittleEndian.Uint32(prefix[392:]), binary.LittleEndian.Uint32(prefix[396:])
+	tableEnd := uint64(offset) + uint64(count)*56
+	observed["table_offset"], observed["entry_count"], observed["entry_bytes"] = offset, count, 56
+	observed["prefix_bytes"], observed["file_bytes"] = len(prefix), main.Size
+	observed["table_fits_prefix"], observed["table_fits_file"] = tableEnd <= uint64(len(prefix)), tableEnd <= uint64(main.Size)
 	entries, err := familyEntries(prefix)
-	if err != nil || len(entries) != 79 {
+	if err != nil {
+		return nil, err
+	}
+	if len(entries) != 79 {
 		return nil, errors.New("family_table_refused")
 	}
 	start, span, slide := binary.LittleEndian.Uint64(prefix[224:]), binary.LittleEndian.Uint64(prefix[232:]), binary.LittleEndian.Uint64(prefix[240:])

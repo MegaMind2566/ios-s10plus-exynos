@@ -31,3 +31,22 @@ Qualcomm result is not our runtime evidence. No external spawn patch, new-field
 discard policy, syscall stand-in or filesystem workaround was copied/applied.
 
 Private local verification is in `out/experiments/ios27-cache-family-01/`.
+
+## First native family attempt and bounded diagnostic
+
+[Run 46964272533](https://github.com/MegaMind2566/ios-s10plus-exynos/actions/runs/46964272533)
+used **327a0b832ce8e9195d2e80646631bd6e92aa0c2e** and completed at **20:34:36 UTC**.
+All **223 Python / 15 Go native tests** passed, the actual reader built and its
+modules verified. The same known main prefix was read successfully; family
+inspection then refused `family_table_refused`. No member-family acceptance or
+changed kernel conclusion follows from this failure. Zero artifacts existed.
+The [reviewed record](2026-12-02-ios27-cache-family-native-01.json) matches the
+actual retained report/log/metadata in `out/experiments/ios27-cache-family-native-01/`.
+
+This revision collapsed more specific entry-decoder errors into the table error
+and did not retain the referenced table offset. The diagnostic correction now
+preserves fixed decoder codes and only numeric table offset/count/width/scope
+booleans. It does not extend the prefix, read another range, raise a budget or
+accept partial results. The new observation schema first failed, then **224
+Python tests** passed; workflow lint/gofmt remain clean. One diagnosed native
+follow-up is next to identify the actual condition.

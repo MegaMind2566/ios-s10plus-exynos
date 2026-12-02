@@ -154,6 +154,7 @@ def validate_helper_report(report, family=False):
                "fetched_bytes", "image_format", "path_variant", "prefix", "error"}
     if family:
         allowed.add("family")
+        allowed.add("family_observation")
     check(isinstance(report, dict) and set(report) <= allowed
           and isinstance(report.get("phase"), str) and report["phase"] in PHASES
           and report.get("binary_or_key_exported") is False and report.get("full_cache_read") is False,
@@ -169,6 +170,17 @@ def validate_helper_report(report, family=False):
         check(isinstance(report["error"], str) and report["error"] in HELPER_ERRORS, "helper_report_invalid")
     if "family" in report:
         validate_family_report(report["family"])
+    if "family_observation" in report:
+        observed = report["family_observation"]
+        keys = {"table_offset", "entry_count", "entry_bytes", "prefix_bytes", "file_bytes",
+                "table_fits_prefix", "table_fits_file"}
+        check(isinstance(observed, dict) and set(observed) == keys, "family_observation_invalid")
+        for key, low, high in (("table_offset", 0, 2**32-1), ("entry_count", 79, 79),
+                               ("entry_bytes", 56, 56), ("prefix_bytes", 65536, 65536),
+                               ("file_bytes", 802816, 802816)):
+            check(type(observed[key]) is int and low <= observed[key] <= high, "family_observation_invalid")
+        check(type(observed["table_fits_prefix"]) is bool and type(observed["table_fits_file"]) is bool,
+              "family_observation_invalid")
     if "prefix" in report:
         prefix = report["prefix"]
         check(isinstance(prefix, dict) and set(prefix) == {"file_bytes", "prefix_bytes", "prefix_sha256"}

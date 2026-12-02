@@ -48,3 +48,17 @@ recovery package are still unverified. The USB VID/PID is not a model identifier
 Only present-device/service metadata was read. No modem command, Odin handshake,
 PIT read, driver replacement, USB rebinding, mode change or handset write ran.
 No instance IDs, serials, IMEI, DID or raw device listing were published.
+
+## Flash-goal continuation: 20:34:06 UTC
+
+After the owner explicitly requested continuing through the handset flash,
+a bounded host present-device query found **two Samsung 04E8:685D interfaces**:
+USB / `dg_ssudbus` and Modem / `Modem`, both **OK**. No `heimdall`, `adb` or
+`usbipd` executable was found on the inspected PATH; this does not establish
+their absence from all host locations.
+
+This confirms current interface presence, not SM-G975F identity, bootloader
+unlock/SWREV, firmware or live partition geometry. No port was opened, modem/
+Odin command sent, driver changed, mode changed or handset written. Unique
+instance IDs and personal/device identifiers were not printed or published.
+Private record: `out/experiments/flash-target-readiness-02/host-usb-observation.json`.

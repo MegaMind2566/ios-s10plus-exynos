@@ -1,0 +1,22 @@
+{
+  "run_id": 46964272533,
+  "source_commit": "327a0b832ce8e9195d2e80646631bd6e92aa0c2e",
+  "conclusion": "failure",
+  "completed_at_utc": "2026-12-02T20:34:36Z",
+  "native_python_tests_passed": 223,
+  "native_go_tests_passed": 15,
+  "helper_build_and_module_verification_passed": true,
+  "phase": "cache_family_metadata",
+  "error": "family_table_refused",
+  "main_prefix_bytes": 65536,
+  "main_prefix_sha256": "0d7bfe66bae3e81a1dbb6d33d731de1d0d40c8adac0798a88e73f38e0a9cd66d",
+  "range_requests": 39,
+  "sparse_reader_fetched_bytes": 4168221,
+  "family_members_accepted": false,
+  "family_table_numeric_diagnostic": "NOT_RETAINED_BY_THIS_REVISION",
+  "artifact_count": 0,
+  "binary_or_key_exported": false,
+  "filesystem_mounted": false,
+  "phone_access": false,
+  "flash_clearance": "BLOCKED"
+}

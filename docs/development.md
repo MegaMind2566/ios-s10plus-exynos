@@ -955,6 +955,13 @@ python3 scripts/ios27-cache-probe.py --output out/ios27-cache-family-01 --family
 Local checks pass 223 Python / 15 Go tests. No family payload, code body or
 spawn-ABI change is claimed; the first native family run is next.
 
+The first native family run, **46964272533**, built the helper and passed 223
+Python / 15 Go tests but refused the family table after reading the known main
+prefix. No family acceptance was established. The bounded diagnostic correction
+passes 224 Python tests and preserves detailed fixed decoder codes and numeric
+table observations without changing any read/acceptance budget. See the
+[retained failure](evidence/2026-12-02-ios27-cache-family-native-01.json).
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

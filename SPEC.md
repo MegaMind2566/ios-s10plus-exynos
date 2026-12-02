@@ -512,3 +512,11 @@ Do not copy cache bodies, export raw headers/code/keys, execute Apple programs
 or modify kernel spawn structures based solely on another project's offsets.
 Report only bounded numeric/count/hash metadata and distinguish all-header
 checks from unread-payload, signature, ABI and runtime validation.
+
+The owner explicitly reaffirmed continuing through a flash on the handset.
+This is conditional write authorization for the requested experimental iOS 27
+outcome, not a request to flash the existing kernel-only prerequisite. Live
+target/model/SWREV/layout, complete matched image validation and a concrete
+working restoration route remain required before any partition write. Do not
+silently replace drivers, infer those facts from USB VID/PID or the offline
+stock set, or present the current geometry-only kernel as the final system.

@@ -136,6 +136,16 @@ class SharedCacheProbeTests(unittest.TestCase):
             with self.subTest(key=key), self.assertRaises(probe.input_probe.build.ProbeError):
                 probe.validate_helper_report({**report, "family": {**family, key: value}}, family=True)
 
+    def test_failed_family_observations_are_numeric_and_never_acceptance(self):
+        observed = {"table_offset": 70000, "entry_count": 79, "entry_bytes": 56, "prefix_bytes": 65536,
+                    "file_bytes": 802816, "table_fits_prefix": False, "table_fits_file": True}
+        report = {"status": "FAILED", "phase": "cache_family_metadata", "error": "family_table_refused",
+                  "binary_or_key_exported": False, "full_cache_read": False, "family_observation": observed}
+        self.assertEqual(probe.validate_helper_report(report, family=True)["status"], "FAILED")
+        for key, value in (("table_offset", "raw private data"), ("entry_count", True), ("PRIVATE", "fixture")):
+            with self.assertRaises(probe.input_probe.build.ProbeError):
+                probe.validate_helper_report({**report, "family_observation": {**observed, key: value}}, family=True)
+
     def test_command_failure_retains_categories_not_raw_compiler_output(self):
         private = b"OWNER_FIXTURE_DO_NOT_EXPORT\nundefined: privateIdentifier\n"
         def failed_run(args, **options):
