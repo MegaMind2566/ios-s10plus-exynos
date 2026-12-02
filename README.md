@@ -60,7 +60,9 @@ then firehose failed on a missing SDK header. The follow-up built real ARM64
 firehose and XNU `make build` returned 0, but the checker searched the wrong
 output name/root. The third run found and hashed the real **18,978,872-byte
 ARM64 kernel**, but the sanitized loader inspector aborted with `SIGABRT`.
-Loader acceptance is unverified; a small native sanitizer diagnostic is next.
+The native diagnostic identified unsupported `detect_leaks=1`: the clean control
+aborted, while supported fatal ASan/UBSan controls worked. Loader acceptance
+remains unverified; the corrected-environment artifact check is next.
 The separate BOOT-container checks passed **123 local project tests**; only its
 real Android prefix exists locally, without a kernel trailer or flash archive.
 

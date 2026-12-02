@@ -1,0 +1,21 @@
+{
+  "run_id": 46872237386,
+  "source_commit": "8252b006eff972399671b6ac5cf44bbd9d1a02e4",
+  "status": "SMOKE_PROFILE_REJECTED",
+  "project_tests_passed": 129,
+  "smoke_compile_exit_status": 0,
+  "candidate_profile_clean_exit_status": -6,
+  "leak_option_reported_unsupported": true,
+  "asan_ubsan_clean_exit_status": 0,
+  "asan_negative_exit_status": -6,
+  "asan_negative_recognized": true,
+  "ubsan_negative_exit_status": -6,
+  "ubsan_negative_recognized": true,
+  "asan_ubsan_controls_passed": true,
+  "leak_detection_effectiveness": "NOT_TESTED",
+  "kernel_build": "NOT_RUN",
+  "artifact_exported": false,
+  "artifact_count": 0,
+  "phone_access": false,
+  "flash_clearance": "BLOCKED"
+}

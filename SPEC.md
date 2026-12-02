@@ -341,3 +341,11 @@ diagnose clean startup and intentional ASan/UBSan failures with fixed metadata.
 No SDK/KDK/third-party source downloads, kernel build, binary upload or phone
 access in that diagnostic. Do not remove the production leak option or relax parser acceptance
 based only on the suspected cause; record actual native observations first.
+
+The native smoke has now measured the exact failure: `detect_leaks=1` aborts even
+its clean path with an unsupported-option diagnostic. The same Apple executable
+passes clean startup without that opt-in and its intentional ASan/UBSan faults
+both abort with recognized diagnostics. One full native artifact-validation
+follow-up may omit only the unavailable leak option, explicitly reporting leak
+detection NOT RUN. Keep both sanitizer instruments, fatal recovery/halts, all
+parser/source/target gates and no-export/no-phone boundaries unchanged.

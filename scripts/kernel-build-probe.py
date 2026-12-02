@@ -143,6 +143,23 @@ def loader_inspection(raw):
     return {"segments": segments, "virtual_base": base, "virtual_end": end, "entry": entry}
 
 
+def loader_inspector_command(port, inspector):
+    return [
+        "/usr/bin/xcrun", "clang", "-arch", "arm64", "-std=c11",
+        "-Wall", "-Wextra", "-Werror", "-fsanitize=address,undefined",
+        "-fno-sanitize-recover=all", "-fno-omit-frame-pointer",
+        str(port / "tests/inspect_kernel.c"), str(port / "uefi/XnuLoader/MachO.c"),
+        "-o", str(inspector),
+    ]
+
+
+def loader_sanitizer_environment():
+    # Native run 46872237386: Apple's leak option aborts even the clean control.
+    # ASan and UBSan remain enabled/fatal; this is not a leak-check PASS.
+    return {"ASAN_OPTIONS": "halt_on_error=1",
+            "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1"}
+
+
 def merge_payloads(roots, destination):
     if destination.exists() or destination.is_symlink():
         raise ProbeError("kdk_merge_output_exists")
@@ -348,15 +365,12 @@ class Experiment:
         self.save()
         kernel, self.report["kernel_candidate"] = kernel_output(self.output)
         inspector = self.output / "inspect-kernel"
-        self.run([
-            "/usr/bin/xcrun", "clang", "-arch", "arm64", "-std=c11",
-            "-Wall", "-Wextra", "-Werror", "-fsanitize=address,undefined",
-            "-fno-sanitize-recover=all", "-fno-omit-frame-pointer",
-            str(sources["port"] / "tests/inspect_kernel.c"),
-            str(sources["port"] / "uefi/XnuLoader/MachO.c"), "-o", str(inspector),
-        ], "loader_inspector_build")
-        self.env.update(UBSAN_OPTIONS="halt_on_error=1:print_stacktrace=1",
-                        ASAN_OPTIONS="halt_on_error=1:detect_leaks=1")
+        self.report["sanitizer_profile"] = {
+            "address": "ENABLED_FATAL", "undefined": "ENABLED_FATAL",
+            "leak_detection": "NOT_RUN_UNSUPPORTED_TOOLCHAIN",
+        }
+        self.run(loader_inspector_command(sources["port"], inspector), "loader_inspector_build")
+        self.env.update(loader_sanitizer_environment())
         self.run([str(inspector), str(kernel)], "loader_inspect_kernel", timeout=60)
         raw = (self.output / "loader_inspect_kernel.log").read_bytes()
         if len(raw) > 4096:

@@ -185,6 +185,10 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
     ARM64 executable was located/hashed. The sanitized inspector compiled then
     aborted with SIGABRT; no loader acceptance or local kernel delivery. A small
     separate native sanitizer diagnostic is next; no blind full-build retry.
+  - Native smoke diagnosis completed: 129 tests passed; the opt-in leak option
+    aborts clean startup as unsupported. Clean ASan/UBSan and both intentional
+    fatal controls work without it. Correct only that unavailable option, report
+    leak detection NOT RUN and retain all real-loader acceptance gates.
 - [ ] **18. Firmware, package and target readiness**
   - Acceptance: actual 4 MiB firmware with the selected loader, coherent profile,
     checked container/target capacity and a concrete recovery route.

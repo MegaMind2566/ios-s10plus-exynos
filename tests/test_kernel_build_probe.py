@@ -143,6 +143,25 @@ class KernelBuildProbeTests(unittest.TestCase):
             with self.assertRaisesRegex(probe.ProbeError, "loader_inspection_output_invalid"):
                 probe.loader_inspection(bad)
 
+    def test_native_inspector_command_retains_both_fatal_sanitizers(self):
+        port, binary = self.root / "port", self.root / "inspect-kernel"
+        command = probe.loader_inspector_command(port, binary)
+        self.assertEqual(command[:3], ["/usr/bin/xcrun", "clang", "-arch"])
+        for flag in ("arm64", "-Wall", "-Wextra", "-Werror",
+                     "-fsanitize=address,undefined", "-fno-sanitize-recover=all",
+                     "-fno-omit-frame-pointer"):
+            self.assertIn(flag, command)
+        self.assertIn(str(port / "tests/inspect_kernel.c"), command)
+        self.assertIn(str(port / "uefi/XnuLoader/MachO.c"), command)
+        self.assertEqual(command[-2:], ["-o", str(binary)])
+        self.assertFalse(any(flag.startswith("-fno-sanitize=") for flag in command))
+
+    def test_supported_native_environment_does_not_disable_either_sanitizer(self):
+        self.assertEqual(probe.loader_sanitizer_environment(), {
+            "ASAN_OPTIONS": "halt_on_error=1",
+            "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1",
+        })
+
     def test_external_package_symlink_is_rejected_without_following_it(self):
         roots = [self.root / "first", self.root / "second"]
         for root in roots:

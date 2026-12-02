@@ -204,3 +204,36 @@ diagnostic script; the native diagnostic is pending.
 GREEN: **129 full project tests**, zero skipped; both workflows passed lint.
 An in-memory inversion of the negative-control exit guard was caught. The third
 run's public summary was compared with the actual retained report and test count.
+
+## Native sanitizer diagnosis: unsupported leak option, working fatal controls
+
+[Run 46872237386](https://github.com/MegaMind2566/ios-s10plus-exynos/actions/runs/46872237386)
+completed with the original candidate profile **REJECTED**, source
+`8252b006eff972399671b6ac5cf44bbd9d1a02e4`, 11:32:40–11:33:12 UTC.
+All **129 project tests** passed on the actual Apple runner. The
+[reviewed metadata](2026-12-02-native-sanitizer-01.json) records:
+
+- The original smoke executable compiled successfully.
+- Even its clean path aborts with **SIGABRT** under `detect_leaks=1`; the native
+  runtime emitted the recognized **unsupported leak-detection option** category.
+- With only `ASAN_OPTIONS=halt_on_error=1`, the same clean program exited 0.
+- The intentional heap overflow and signed overflow each aborted nonzero, with
+  the matching actual ASan and UBSan diagnostic categories. Thus both fatal
+  controls work on this selected Apple runtime, independently of leak detection.
+
+This identifies a concrete startup incompatibility in the third experiment's
+environment; it does not retroactively grant parser acceptance of that kernel.
+No kernel was rebuilt or exported by the 32-second diagnostic. All earlier
+failed reports/workflows remain unchanged; leak effectiveness is NOT_TESTED.
+
+The focused correction omits only the unsupported **opt-in** leak setting from
+the kernel inspector environment. It does **not** add `detect_leaks=0`, disable
+ASan/UBSan, remove `-fno-sanitize-recover=all`, suppress a diagnostic or change
+the parser, kernel source, target or flags. The artifact report explicitly labels
+leak detection **NOT_RUN_UNSUPPORTED_TOOLCHAIN**, never PASS. Fatal ASan/UBSan
+and real EFI-parser acceptance remain mandatory. Native artifact validation
+must still run again; the earlier ephemeral kernel is not available locally.
+Two focused RED tests failed before the explicit command/environment helpers
+existed. GREEN: **19 focused / 131 full project tests**, zero skipped. All
+workflows passed lint; removing the sanitizer instruments was caught by a
+deliberate mutation. The smoke summary matches the actual saved native report.

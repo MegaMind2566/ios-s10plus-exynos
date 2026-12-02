@@ -663,6 +663,15 @@ acceptance. The original runtime options remain unchanged while
 without another KDK download or kernel rebuild. Linux controls passed separately;
 native cause/support remains pending.
 
+That small native diagnostic has now completed: all 129 project tests passed,
+but the original leak option aborts a clean executable with an unsupported-option
+diagnostic. Without that opt-in, clean startup and both actual fatal ASan/UBSan
+negative controls work. The inspector correction omits only that unavailable
+option, keeps both sanitizer instruments and all fatal flags, and records leak
+detection NOT RUN rather than claiming it passed. See the
+[native smoke record](evidence/2026-12-02-native-sanitizer-01.json).
+A new full native artifact validation is still required; no kernel is local.
+
 ## Independent BOOT-container slice
 
 The [offline container evidence](evidence/2026-12-02-boot-container.md) records

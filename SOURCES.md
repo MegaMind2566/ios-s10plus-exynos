@@ -300,6 +300,12 @@ or Exynos ABI/runtime was verified. The baseline pins and build target remain
 unchanged. External HakiOS compatibility observations are attributed to that
 project, not treated as this project's successful port.
 
+The [actual Apple sanitizer diagnostic](docs/evidence/2026-12-02-native-sanitizer-01.json)
+is more specific than generic LLVM platform documentation: this selected Apple
+runtime rejects `detect_leaks=1` even for a clean program, while actual fatal
+ASan/UBSan controls work without that opt-in. Leak detection is explicitly
+unavailable, not a passed check or a reason to disable either sanitizer.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party
