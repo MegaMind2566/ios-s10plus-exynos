@@ -62,3 +62,40 @@ unlock/SWREV, firmware or live partition geometry. No port was opened, modem/
 Odin command sent, driver changed, mode changed or handset written. Unique
 instance IDs and personal/device identifiers were not printed or published.
 Private record: `out/experiments/flash-target-readiness-02/host-usb-observation.json`.
+
+## Owner-enabled ADB technical reads: 20:45-20:50 UTC
+
+The owner switched to ADB and explicitly authorized technical inspection. The
+existing platform-tools **37.0.1** adb.exe and its two ADB DLLs had valid Google
+Authenticode signatures. The first query found one **unauthorized** transport;
+after the owner pressed Android's consent button, one authorized transport was
+used explicitly. Its unique identifier was never printed or retained.
+
+Actual selected properties report **SM-G975F / beyond2 / Exynos 9820**, Android
+**12**, bootloader/build **G975FXXUHHXJ1**, matching the preserved stock set.
+`ro.boot.flash.locked=0`, `ro.boot.vbmeta.device_state=unlocked`,
+`ro.boot.verifiedbootstate=orange`, and `sys.oem_unlock_allowed=1`.
+FRP/KG/reactivation-lock properties were unavailable: their states are not
+inferred from absence. Shell UID is **2000**, not root.
+
+Live physical aliases are lower-case: `boot` resolves to **sda14**, recovery to
+**sda15**, system to **sda25**, vendor to **sda26**, userdata to **sda31**.
+The initial uppercase-only selection found no matches; the corrected unique
+case-insensitive label selection preserved the exact observed alias. Sysfs and
+the read-only BOOT-size ioctl were denied to shell, without root escalation.
+Kernel `/proc/partitions` metadata was readable:
+
+| Selected partition | Kernel-reported capacity, bytes |
+| --- | ---: |
+| BOOT | 57,671,680 |
+| RECOVERY | 67,633,152 |
+| SYSTEM | 5,976,883,200 |
+| VENDOR | 1,153,433,600 |
+| USERDATA | 119,126,622,208 |
+
+BOOT/recovery capacities corroborate the independently decoded stock lengths.
+These are live kernel-reported KiB capacities, not a raw PIT/GPT/start-offset
+readback or a tested restoration transport. No partition contents, personal
+files, IMEI, serial, SIM or network data were read/exported. No driver, mount,
+mode or partition was changed by these reads. The phone remains on stock Android.
+Private records: `out/experiments/flash-target-readiness-03/`.

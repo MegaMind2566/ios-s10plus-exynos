@@ -962,6 +962,18 @@ passes 224 Python tests and preserves detailed fixed decoder codes and numeric
 table observations without changing any read/acceptance budget. See the
 [retained failure](evidence/2026-12-02-ios27-cache-family-native-01.json).
 
+The diagnostic identifies a valid referenced table at byte 369,256, outside the
+main header prefix but inside the file. The corrected sparse table reader is
+covered by an exact-range/out-of-file original fixture; 224 Python / 16 Go checks
+pass locally. The next native run must still verify the real family.
+
+The owner also authorized ADB and approved its Android consent prompt. Live
+allowlisted reads now confirm SM-G975F / Exynos 9820, G975FXXUHHXJ1 and unlocked
+boot state; selected by-name and `/proc/partitions` metadata corroborate stock
+BOOT/recovery capacities. Shell is UID 2000, and sysfs/ioctl reads were denied
+without escalation. See [current-device evidence](evidence/2026-12-02-current-device.md);
+raw layout offsets, FRP/KG and an actual restoration route remain open.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

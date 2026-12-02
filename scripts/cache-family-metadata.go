@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"encoding/binary"
 	"errors"
+	"io"
 	"sort"
 	"strings"
 )
@@ -36,18 +37,31 @@ func boundedTable(length int, offset, count uint32, width uint64) bool {
 		uint64(count) <= (uint64(length)-uint64(offset))/width
 }
 
-func familyEntries(prefix []byte) ([]familyEntry, error) {
-	if len(prefix) < 456 || len(prefix) > 65536 {
+func familyEntries(source io.ReaderAt, prefix []byte, fileBytes int64) ([]familyEntry, error) {
+	if source == nil || len(prefix) < 456 || len(prefix) > 65536 || fileBytes < int64(len(prefix)) {
 		return nil, errors.New("family_header_refused")
 	}
 	offset, count := binary.LittleEndian.Uint32(prefix[392:]), binary.LittleEndian.Uint32(prefix[396:])
-	if !boundedTable(len(prefix), offset, count, 56) {
+	length := uint64(count) * 56
+	if count == 0 {
+		return []familyEntry{}, nil
+	}
+	if offset < 456 || uint64(offset) > uint64(fileBytes) || length > uint64(fileBytes)-uint64(offset) || length > 65536 {
 		return nil, errors.New("family_table_refused")
+	}
+	var table []byte
+	if uint64(offset)+length <= uint64(len(prefix)) {
+		table = prefix[uint64(offset) : uint64(offset)+length]
+	} else {
+		table = make([]byte, length)
+		if _, err := io.ReadFull(io.NewSectionReader(source, int64(offset), int64(length)), table); err != nil {
+			return nil, err
+		}
 	}
 	result := make([]familyEntry, 0, count)
 	names, identities := map[string]bool{}, map[[16]byte]bool{}
 	for index := uint32(0); index < count; index++ {
-		raw := prefix[uint64(offset)+uint64(index)*56 : uint64(offset)+uint64(index+1)*56]
+		raw := table[uint64(index)*56 : uint64(index+1)*56]
 		var entry familyEntry
 		copy(entry.UUID[:], raw[:16])
 		entry.VMOffset = binary.LittleEndian.Uint64(raw[16:])

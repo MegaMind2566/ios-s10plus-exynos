@@ -1,0 +1,23 @@
+{
+  "run_id": 46966205482,
+  "source_commit": "b08efd1bf5f959d99b088f0156644357cc3e7b24",
+  "conclusion": "failure",
+  "completed_at_utc": "2026-12-02T20:45:09Z",
+  "native_python_tests_passed": 224,
+  "native_go_tests_passed": 15,
+  "phase": "cache_family_metadata",
+  "error": "family_table_refused",
+  "family_observation": {
+    "table_offset": 369256,
+    "entry_count": 79,
+    "entry_bytes": 56,
+    "prefix_bytes": 65536,
+    "file_bytes": 802816,
+    "table_fits_prefix": false,
+    "table_fits_file": true
+  },
+  "artifact_count": 0,
+  "binary_or_key_exported": false,
+  "phone_access": false,
+  "flash_clearance": "BLOCKED"
+}

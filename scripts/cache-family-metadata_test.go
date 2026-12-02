@@ -2,7 +2,9 @@
 package main
 
 import (
+	"bytes"
 	"encoding/binary"
+	"io"
 	"testing"
 )
 
@@ -38,17 +40,48 @@ func TestFamilyEntriesBoundedSuffixAndIdentity(t *testing.T) {
 	p[1024] = 2
 	binary.LittleEndian.PutUint64(p[1040:], 4096)
 	copy(p[1048:], []byte(".01.data"))
-	entries, err := familyEntries(p)
+	entries, err := familyEntries(bytes.NewReader(p), p, int64(len(p)))
 	if err != nil || len(entries) != 1 || entries[0].Suffix != ".01.data" || entries[0].VMOffset != 4096 {
 		t.Fatal("valid family entry refused")
 	}
 	copy(p[1048:], []byte("../escape"))
-	if _, err := familyEntries(p); err == nil {
+	if _, err := familyEntries(bytes.NewReader(p), p, int64(len(p))); err == nil {
 		t.Fatal("traversal suffix accepted")
 	}
 	binary.LittleEndian.PutUint32(p[396:], 0xffffffff)
-	if _, err := familyEntries(p); err == nil {
+	if _, err := familyEntries(bytes.NewReader(p), p, int64(len(p))); err == nil {
 		t.Fatal("unbounded family table accepted")
+	}
+}
+
+type familyTableReader struct {
+	reader io.ReaderAt
+	bytes  int
+	offset int64
+}
+
+func (r *familyTableReader) ReadAt(p []byte, off int64) (int, error) {
+	r.bytes += len(p)
+	r.offset = off
+	return r.reader.ReadAt(p, off)
+}
+
+func TestFamilyTableMayLiveOutsideHeaderPrefixWithoutFullFileRead(t *testing.T) {
+	p, _ := familyFixture()
+	binary.LittleEndian.PutUint32(p[392:], 6000)
+	binary.LittleEndian.PutUint32(p[396:], 1)
+	file := make([]byte, 8192)
+	copy(file, p)
+	file[6000] = 2
+	binary.LittleEndian.PutUint64(file[6016:], 4096)
+	copy(file[6024:], []byte(".01.data"))
+	reader := &familyTableReader{reader: bytes.NewReader(file)}
+	entries, err := familyEntries(reader, p, int64(len(file)))
+	if err != nil || len(entries) != 1 || reader.bytes != 56 || reader.offset != 6000 {
+		t.Fatal("referenced table was not read as its exact bounded range")
+	}
+	if _, err := familyEntries(reader, p, 6001); err == nil {
+		t.Fatal("table outside logical file accepted")
 	}
 }
 

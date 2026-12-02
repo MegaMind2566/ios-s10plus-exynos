@@ -282,6 +282,9 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
     declared subcaches, without copying payloads or changing the spawn ABI.
     Implementation/local checks pass 223 Python / 15 Go tests; member-identity
     bypass mutation caught. Separate native no-export acquisition is pending.
+    First run refused the table; native numeric diagnosis found its valid
+    referenced 4,424-byte range outside the header prefix. Exact-range correction
+    passes 224 Python / 16 Go checks; real-family follow-up remains pending.
 - [x] **20. Temporary encrypted kernel delivery**
   - Acceptance: one encrypted-only GitHub artifact, local full authentication and
     own-run hash/size/header checks, then removal of only that temporary artifact.

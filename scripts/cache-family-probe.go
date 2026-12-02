@@ -27,7 +27,7 @@ func probeCacheFamily(filesystem *apfs.Reader, main *apfs.File, variant int, obs
 	observed["table_offset"], observed["entry_count"], observed["entry_bytes"] = offset, count, 56
 	observed["prefix_bytes"], observed["file_bytes"] = len(prefix), main.Size
 	observed["table_fits_prefix"], observed["table_fits_file"] = tableEnd <= uint64(len(prefix)), tableEnd <= uint64(main.Size)
-	entries, err := familyEntries(prefix)
+	entries, err := familyEntries(main, prefix, main.Size)
 	if err != nil {
 		return nil, err
 	}

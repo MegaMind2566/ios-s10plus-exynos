@@ -14,7 +14,10 @@ found Samsung USB interfaces and ADB found no transport. A later
 [read-only query][current-device] found no matching Download-mode interface.
 After reconnection, the **12:45 UTC** query again found two matching interfaces
 with status OK. Model, firmware and live partition layout remain unverified.
-No phone writes, mode changes or driver changes were made.
+The owner later enabled ADB. Bounded live reads now identify **SM-G975F /
+Exynos 9820**, stock **G975FXXUHHXJ1**, unlocked boot state and a kernel-reported
+**57,671,680-byte BOOT**. Raw PIT/GPT offsets and a working restoration transport
+are still unverified. No phone writes, mounts or driver changes were made.
 The owner's local **G975FXXUHHXJ1** stock set has now passed complete archive
 checksum checks; its BOOT/recovery/PIT are inspected [offline][stock-reference].
 This is a concrete recovery input, not a tested restoration or a live identity read.

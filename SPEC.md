@@ -506,7 +506,8 @@ spending, driver change or unverified handset write is authorized.
 The measured main header declares 79 subcaches. Extend the sparse investigation
 in a separate mode to verify their physical regular-file identities, UUID
 membership, bounded mapping/slide-info metadata and seven-GiB virtual fit.
-Read at most 64 KiB of each cache header plus fixed-size slide-info prefixes;
+Read at most 64 KiB of each cache header, a bounded referenced family table
+(at most 64 KiB, currently 4,424 bytes) and fixed-size slide-info prefixes;
 retain the 256-MiB / 1024-request / 4-MiB range acquisition budgets.
 Do not copy cache bodies, export raw headers/code/keys, execute Apple programs
 or modify kernel spawn structures based solely on another project's offsets.

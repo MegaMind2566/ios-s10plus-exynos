@@ -298,9 +298,9 @@ def collect(output, family=False):
         _, log = run_command(output, env, [str(go), "test", "-mod=readonly", "-count=1", "-v", *tests],
                              "go_boundary_tests", report, cwd=helper_source, timeout=300)
         text = log.read_text()
-        check(len(re.findall(r"^--- PASS: ", text, re.MULTILINE)) == 15 and "--- SKIP:" not in text,
+        check(len(re.findall(r"^--- PASS: ", text, re.MULTILINE)) == 16 and "--- SKIP:" not in text,
               "go_test_count_mismatch")
-        report["go_boundary_tests_passed"] = 15
+        report["go_boundary_tests_passed"] = 16
         binary = output / "cache-prefix-reader"
         run_command(output, env, [str(go), "build", "-mod=readonly", "-buildvcs=false", "-trimpath",
                                  "-o", str(binary), "."], "go_helper_build", report, cwd=helper_source, timeout=600)

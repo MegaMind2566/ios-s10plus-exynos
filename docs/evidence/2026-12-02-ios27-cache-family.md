@@ -50,3 +50,21 @@ booleans. It does not extend the prefix, read another range, raise a budget or
 accept partial results. The new observation schema first failed, then **224
 Python tests** passed; workflow lint/gofmt remain clean. One diagnosed native
 follow-up is next to identify the actual condition.
+
+## Referenced-table diagnosis and sparse-range correction
+
+[Run 46966205482](https://github.com/MegaMind2566/ios-s10plus-exynos/actions/runs/46966205482),
+source **b08efd1bf5f959d99b088f0156644357cc3e7b24**, completed at **20:45:09 UTC**.
+It passed 224 Python / 15 Go native tests and retained the actual table fields:
+offset **369,256**, **79 × 56-byte** entries, inside the **802,816-byte** main
+file but outside the first **65,536 bytes**. The
+[diagnostic record](2026-12-02-ios27-cache-family-native-02.json) preserves the
+failure; this is our prefix-only table assumption, not an invalid cache.
+
+The corrected reader follows that declared table offset for exactly **4,424
+bytes**, with logical-file bounds and a 64-KiB table ceiling, rather than copying
+the file or enlarging every header prefix. All existing aggregate HTTP budgets
+remain unchanged. A new original test places a valid table outside its header
+prefix, proves only its exact range is read, and rejects an out-of-file extent.
+**224 Python / 16 Go tests** pass locally. Actual member-family validation is
+still pending the next diagnosed native run; no acceptance was fabricated.
