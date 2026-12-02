@@ -428,6 +428,15 @@ segment, export and `LC_FUNCTION_STARTS` layouts. The ipsw pin's
 independently distinguishes VM member selection from linkedit-relative offsets.
 No new third-party dependency or reader-registration patch is used.
 
+Numeric operand observations use LLVM **3623fe661ae35c6c80ac221f14d85be76aa870f1**
+[`AArch64InstrFormats.td`](https://github.com/llvm/llvm-project/blob/3623fe661ae35c6c80ac221f14d85be76aa870f1/llvm/lib/Target/AArch64/AArch64InstrFormats.td):
+`BaseLoadStoreUI`, `BaseLoadStorePairOffset` and `BaseMoveImmediate`.
+Only those scalar offset/move-zero encodings are recognized; all other words
+remain explicitly unclassified. The original nine-instruction assembly control
+must produce the expected encodings using native Clang before actual acquisition.
+No LLVM implementation, external disassembler or Apple instruction bytes are
+published.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party

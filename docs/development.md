@@ -1000,6 +1000,15 @@ ceiling. Interior exports, missing starts, reexports and resolvers fail rather
 than trigger a code scan. RED/GREEN logs are retained; actual acquisition and
 kernel adaptation are still NOT RUN.
 
+The fixed seven-symbol spawn probe and strict numeric-output schema now pass
+four Python and ten Go focused tests, including malformed report/refused export
+cases. Operand observations cover only scalar unsigned-offset loads/stores,
+offset pairs and MOVZ; other words are counted, not inferred. An original native
+assembler control is implemented but has not yet run (Clang is not available at
+the inspected local host paths). The forthcoming separate native job must check
+that control before acquiring any selected function. No actual ABI result is
+claimed from synthetic fixtures or source comparison.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the
