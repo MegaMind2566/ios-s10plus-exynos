@@ -117,6 +117,31 @@ source-level ABI control, not proof that Apple's installed archive is byte-for-
 byte that source or that all profiling layouts/behaviors agree. No older runtime
 was silently built/staged merely because its exported names would satisfy `nm`.
 
+## Member-header validation: local checks
+
+The original `scripts/runtime-archive.py` now reads the selected FAT32/BSD-ar
+slice entirely in memory. Pinned XNU Mach-O definitions and official LLVM ar
+parsing source are linked from `SOURCES.md`. It rejects overlapping/out-of-bounds
+FAT ranges, duplicate identities, bad member bounds/names/padding, thin external
+archives, non-object/bitcode payloads, wrong CPUs, arm64e/capability subtypes and
+malformed Mach-O load-command bounds/alignment. Symbol indexes are recognized,
+not treated as object code. Arbitrary member names/bytes are never exported.
+
+This is deliberately **header validation**, not a complete Mach-O section,
+symbol-index, relocation or ABI validator. The separate native `nm` defined-
+symbol check is retained. The six profiling object names are reported as
+allowlisted presence booleans, not fabricated when absent.
+
+RED: parser absent; separately, integration tests showed that the previous
+collector could accept an arm64e object behind a mocked arm64 container label.
+GREEN: **7 parser tests + 16 collector tests; 98 project tests**, zero skipped.
+All four workflow lint checks passed. A deliberate in-memory mutation accepting
+ARM64e object headers was detected. Fixtures contain only original non-linkable
+headers/index bytes and never serve as production inputs.
+
+One actual read-only member inspection is pending; no archive was extracted,
+staged, linked or exported by these local tests.
+
 The positive observation still leaves
 archive staging, all remaining providers, licensed input use, production
 compilation/link, iOS 27 integration and handset/layout/recovery verification

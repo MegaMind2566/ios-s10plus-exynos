@@ -16,6 +16,7 @@ def load(name, filename):
 
 host = load("runtime_host_preflight", "macos-preflight.py")
 kdk = load("runtime_command_boundary", "inspect-kdk.py")
+archive = load("runtime_archive_headers", "runtime-archive.py")
 # C names referenced by the pinned XNU's bsd/pgo/profile_runtime.c and OSKext.cpp.
 REQUIRED_SYMBOLS = (
     "__llvm_profile_get_size_for_buffer", "__llvm_profile_write_buffer",
@@ -74,6 +75,12 @@ def inventory(root):
             "sha256": kdk.file_digest(path), "architectures": arches,
         }
         if "arm64" in arches:
+            with path.open("rb") as stream:
+                data = stream.read(67108865)
+            try:
+                entry["member_headers"] = archive.inspect(data)
+            except archive.ArchiveError as error:
+                raise kdk.InspectionError(str(error), {"archive": name}) from None
             # -U excludes undefined symbols; -arch arm64 must not select arm64e.
             raw = kdk.run(
                 ["/usr/bin/nm", "-arch", "arm64", "-g", "-U", "-j", str(path)], "runtime_nm",
@@ -85,6 +92,10 @@ def inventory(root):
         "libraries": libraries,
         "generic_arm64_profile_symbols_found": any(
             "arm64" in item["architectures"] and all(item["required_symbols"].values())
+            for item in libraries
+        ),
+        "generic_arm64_member_headers_verified": any(
+            "arm64" in item["architectures"] and item["member_headers"]["all_objects_arm64_all"]
             for item in libraries
         ),
     }

@@ -259,3 +259,12 @@ Recognize only the documented named slices, preserve the exact-arm64/symbol
 gate, and retain bounded allowlisted failure observations. One native follow-up
 may validate that regression-tested correction; unknown/duplicate lists still
 reject and none of the build/staging/licence boundaries changes.
+
+The corrected native inventory located both real archives and the four inspected
+generic-arm64 symbols. Continue with one manual read-only member-header validation
+using an original bounded FAT32/BSD-ar reader: inspect the selected slice entirely
+in memory, check every object is Mach-O 64-bit `MH_OBJECT` / `ARM64_ALL`, bound
+load commands and report only counts, a slice hash and six allowlisted profiling
+object-presence booleans. Reject arm64e members even when container/native labels
+say arm64. No files are extracted/staged, no archive data/member names exported,
+and no full relocation, ABI, link or licence clearance is inferred.

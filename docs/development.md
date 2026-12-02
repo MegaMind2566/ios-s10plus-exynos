@@ -594,6 +594,15 @@ permitted use and a real kernel link are not. Source comparison additionally
 rejects assuming LLVM 18's identically named profiling API matches this XNU:
 its size-helper declaration has 8 parameters, versus 12 in XNU/LLVM 21.
 
+The next read-only validation adds `scripts/runtime-archive.py`, a bounded
+FAT32/BSD-ar reader grounded in the pinned XNU Mach-O definitions and official
+LLVM archive reader. It checks every selected object header for `ARM64_ALL`,
+`MH_OBJECT` and bounded/aligned load commands, rather than trusting only a
+container architecture label. It reports a slice hash/count and six allowlisted
+profiling-member booleans, with no extraction or binary export. This does not
+validate every relocation, profile ABI or link. **98 local project tests passed**;
+the real member-level observation is pending.
+
 [input-prepare]: https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/scripts/prepare-xnu.sh#L70-L96
 [input-bootstrap]: https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/scripts/build-userspace-bootstrap.py#L9-L42
 [input-persona]: https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/xnu-overlay/bsd/kern/b2l_persona_seed.c#L97-L106

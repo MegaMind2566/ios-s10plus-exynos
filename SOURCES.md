@@ -235,6 +235,18 @@ helper has only eight parameters under the same exported name; symbol presence
 alone is insufficient. Neither source revision is asserted to be Apple's exact
 installed runtime provenance.
 
+The original in-memory runtime-member reader uses pinned XNU's
+[`fat.h`](https://github.com/apple-oss-distributions/xnu/blob/ac9718fb1af618d5ce8678d0dc6e8a58f252216f/EXTERNAL_HEADERS/mach-o/fat.h),
+[`loader.h`](https://github.com/apple-oss-distributions/xnu/blob/ac9718fb1af618d5ce8678d0dc6e8a58f252216f/EXTERNAL_HEADERS/mach-o/loader.h)
+and
+[`machine.h`](https://github.com/apple-oss-distributions/xnu/blob/ac9718fb1af618d5ce8678d0dc6e8a58f252216f/osfmk/mach/machine.h)
+for FAT32/Mach-O/ARM64 subtype layouts. Official LLVM's
+[`Archive.h`](https://github.com/llvm/llvm-project/blob/3623fe661ae35c6c80ac221f14d85be76aa870f1/llvm/include/llvm/Object/Archive.h)
+and
+[`Archive.cpp`](https://github.com/llvm/llvm-project/blob/3623fe661ae35c6c80ac221f14d85be76aa870f1/llvm/lib/Object/Archive.cpp#L317-L349)
+document the 60-byte ar header, bounded BSD inline names and even member alignment.
+These are format references, not copied parser code or redistributed libraries.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party

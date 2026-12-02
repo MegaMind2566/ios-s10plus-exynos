@@ -11,6 +11,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from test_runtime_archive import thin_archive
+
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location("runtime_inventory", ROOT / "scripts/runtime-inventory.py")
@@ -27,7 +29,7 @@ class RuntimeInventoryTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.archive = self.root / "lib/darwin/libclang_rt.cc_kext_ios.a"
         self.archive.parent.mkdir(parents=True)
-        self.archive.write_bytes(b"!<arch>\noriginal non-linkable fixture")
+        self.archive.write_bytes(thin_archive())
         self.symbols = (
             b"___llvm_profile_get_size_for_buffer\n"
             b"___llvm_profile_write_buffer\n"
@@ -53,6 +55,15 @@ class RuntimeInventoryTests(unittest.TestCase):
         self.assertEqual(report["libraries"][1]["path"], "lib/darwin/libclang_rt.cc_kext_ios.a")
         self.assertTrue(all(report["libraries"][1]["required_symbols"].values()))
         self.assertEqual(len(report["libraries"][1]["sha256"]), 64)
+        self.assertEqual(report["libraries"][1]["member_headers"]["object_count"], 7)
+        self.assertTrue(report["generic_arm64_member_headers_verified"])
+
+    def test_native_architecture_label_cannot_override_actual_arm64e_member_bytes(self):
+        self.archive.write_bytes(thin_archive(subtype=2))
+        with patch.object(runtime.kdk, "run", side_effect=self.native) as native:
+            with self.assertRaisesRegex(runtime.kdk.InspectionError, "not_generic_arm64_object"):
+                runtime.inventory(self.root)
+        self.assertEqual(native.call_count, 1)
 
     def test_arm64e_is_not_generic_arm64_and_does_not_run_nm(self):
         with patch.object(runtime.kdk, "run", return_value=b"arm64e\n") as native:
