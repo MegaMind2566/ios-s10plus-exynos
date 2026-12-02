@@ -149,6 +149,9 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
   - Verify: actual production compilation/link and artifact inspection.
   - Files: isolated build tooling/tests, dated evidence.
   - Dependencies: 14 and complete authorized Apple/tool inputs.
+  - First input check: manual free macOS job to authenticate and inspect the pinned
+    KDK mirror candidate without installing it. A passing inventory is not a link
+    or licence clearance.
 - [ ] **18. Firmware, package and target readiness**
   - Acceptance: actual 4 MiB firmware with the selected loader, coherent profile,
     checked container/target capacity and a concrete recovery route.

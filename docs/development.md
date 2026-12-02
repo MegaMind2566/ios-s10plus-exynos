@@ -467,6 +467,51 @@ the preparer already uses explicit UTF-8. Prepared source bytes were unchanged.
 Full SDK/KDK production compilation and link closure remain BLOCKED. No new
 Actions job or paid service was used.
 
+## Continuation: EFI/firmware builds and KDK inspection - 2026-12-02
+
+The owner requested continued work through a flash candidate, with zero spending.
+The [historical kernel preparation](evidence/2026-12-02-kernel-only.md) remains
+unchanged. Real AARCH64 EFI applications and a 4 MiB firmware FD have now compiled;
+embedded-image verification and packaging remain separate gates. There is still
+no linked XNU kernel, installable iOS 27 image or verified live target/recovery.
+
+The original `scripts/prepare-efi.py` stages the pinned EFI/shared sources in a new
+`B2LXnuPkg`, verifies Git/blob identity and shares the kernel's generated profile.
+It sets `b2l_userspace_bootstrap=0` and rejects bootstrap-on at compile time. This
+is feature agreement, not a read-only runtime guarantee.
+
+```sh
+python scripts/prepare-efi.py --profile kernel-only \
+  --port-source out/sources/b2l-9c6bae4d \
+  --output out/workspaces/new-efi/B2LXnuPkg
+```
+
+Compiler tools were extracted into ignored local output from hash-verified
+Ubuntu packages, without system installation or maintainer-script execution.
+The Mu candidate matches the exact required Basecore pin, rather than latest
+Mu. The firmware launcher was not executed. `scripts/firmware-policy.py` is a
+pure, tested source transformation excluding the separately licensed Windows
+Factory OS UFP binary and its launcher from both build and FV inputs.
+
+### New manual input-inspection job
+
+`.github/workflows/kdk-inspection.yml` is distinct from the unchanged historical
+metadata workflow. [Inspector evidence](evidence/2026-12-02-kdk-inspector.md)
+records the fixed mirror candidate and local RED/GREEN/boundary checks. The job
+checks size/hash, native Apple installer trust, version/payload layout and actual
+archive architectures without installation or script execution. It never grants
+build or licence clearance and publishes no binary artifacts. Use only a free
+standard runner while this repository is public; no credentials or licence
+acceptance on the owner's behalf.
+
+```sh
+python -m unittest discover -s tests -v
+actionlint .github/workflows/macos-preflight.yml .github/workflows/kdk-inspection.yml
+```
+
+At this checkpoint **62 project tests passed**, zero skipped. This is not a
+replacement for the six recorded upstream fixture failures or a kernel link.
+
 [input-prepare]: https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/scripts/prepare-xnu.sh#L70-L96
 [input-bootstrap]: https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/scripts/build-userspace-bootstrap.py#L9-L42
 [input-persona]: https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/xnu-overlay/bsd/kern/b2l_persona_seed.c#L97-L106

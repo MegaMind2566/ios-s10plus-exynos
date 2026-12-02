@@ -5,7 +5,7 @@ Independent research toward **iOS 27 on Samsung Galaxy S10+ SM-G975F/DS**
 
 ## Status - 2026-12-02
 
-**Kernel-only source preparation verified: build and flashing are NOT READY.**
+**EFI loader and 4 MiB firmware compiled; XNU and flashing are NOT READY.**
 No kernel compiled or iOS boot reproduced by this project. No firmware provided.
 
 The owner reports stock firmware, an unlocked bootloader and **Download/Odin
@@ -19,7 +19,7 @@ proof that iOS 27 works on this handset. See the [pinned sources](SOURCES.md).
 
 ## Next step
 
-Resolve the remaining [audit blockers](docs/development.md): Apple build inputs,
+Verify firmware contents and resolve the remaining [audit blockers](docs/development.md): Apple build inputs,
 incomplete dependency pins and licensing, and six failing upstream fixture tests.
 The original upstream preparation route still requires private image data.
 Twelve packaging tests and one launch-cache model passed; none establishes a
@@ -32,6 +32,11 @@ pinned sources: **all 59 patches applied, no private iOS payload needed, 42 loca
 project tests passed**. This prepares source only, not a kernel or phone image.
 The first build still needs verified SDK/KDK, `cc_kext` and staged dependencies;
 firmware-only failures remain separate. No money spent or phone writes performed.
+
+The continuation has built real AARCH64 EFI applications and a 4 MiB firmware FD
+in isolated local workspaces; embedded-image validation is still pending. **62
+project tests passed**. A separate [manual KDK inspection][kdk-inspector] is prepared,
+not yet run; neither this nor a firmware build is an iOS 27 flash package.
 
 A standard GitHub macOS ARM64 runner with Xcode 27.1 is a possible build host,
 not a validated build route. The approved [metadata-only workflow][preflight]
@@ -50,3 +55,4 @@ project licence has been selected yet; public visibility is not a licence.
 [preflight-evidence]: docs/evidence/2026-12-02-macos-preflight.md
 [input-closure]: docs/evidence/2026-12-02-input-closure.md
 [kernel-only]: docs/evidence/2026-12-02-kernel-only.md
+[kdk-inspector]: docs/evidence/2026-12-02-kdk-inspector.md

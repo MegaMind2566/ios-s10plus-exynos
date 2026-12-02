@@ -186,3 +186,12 @@ The zero-spending limit and all privacy/recovery constraints remain in force.
 - If an input genuinely requires owner action, record the exact missing item and
   continue independent work before reporting that blocker; never fabricate a
   completed build or package to satisfy the requested endpoint.
+
+The KDK input check may use one manual `xcode-27` standard runner job in this
+public repository. A fixed-size/SHA256-pinned mirror candidate may be downloaded
+for inspection only: require a trusted Apple installer signature and the expected
+26.5/25F71 layout before recognizing it as that input. A mirror digest alone is
+not Apple authentication or licence clearance. Mount read-only, expand packages
+without installing/running scripts, and unmount afterward. Publish only bounded
+metadata/hashes, never package contents or binaries. No secrets, paid runner,
+account sign-in, artifact upload, source build or phone access in this job.
