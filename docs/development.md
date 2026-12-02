@@ -860,6 +860,14 @@ adds only bounded failure observations, passes **191 tests**, and preserves
 all predicates including the object ceiling. No threshold change is justified
 until actual numeric metadata identifies the failing condition.
 
+Diagnostic run **46901190426** now identifies it: the 2,534,094-byte launch-cache
+declares **86,930 objects**, above the inspector's 50,000 ceiling; all other
+trailer predicates pass. Its object graph remains unparsed. Partial actual
+launchd/dyld command metadata is retained in the
+[diagnostic record](evidence/2026-12-02-ios27-loader-native-02.json). The ceiling
+has not been raised. Any new budget requires an explicit reviewed decision,
+with negative tests and the existing file/time/export limits retained.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

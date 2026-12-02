@@ -243,6 +243,10 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
   - Four-file native run 46900017367 passed 188 tests and extraction, then refused
     the cache table without numeric observations. Failure retained; a diagnostic
     correction passes 191 tests with all acceptance ceilings unchanged.
+  - Native diagnosis 46901190426 passed 191 tests: the 2,534,094-byte cache has
+    86,930 declared objects, above our 50,000 ceiling; all other trailer predicates
+    pass. Partial launchd/dyld command metadata retained, cache graph not parsed.
+    No threshold changed; parser-budget decision remains open.
 - [x] **20. Temporary encrypted kernel delivery**
   - Acceptance: one encrypted-only GitHub artifact, local full authentication and
     own-run hash/size/header checks, then removal of only that temporary artifact.

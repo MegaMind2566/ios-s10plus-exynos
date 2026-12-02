@@ -90,8 +90,10 @@ Loading/cache/spawn contracts and the root filesystem remain open; no phone
 write or iOS 27 runtime is claimed.
 The next [bounded loader/cache inspection][ios27-contracts] adds only dyld and the
 launch-cache metadata. The native run passed **188 tests** and extracted the
-files, then refused the cache table. The bounded diagnostic correction passes
-**191 tests**; complete four-file acceptance remains pending.
+files, then refused the cache table. The **191-test native diagnostic** found
+**86,930 declared cache objects**, exceeding the inspector's 50,000 ceiling.
+Actual dyld/launchd command metadata is checked, but cache acceptance, root
+integration and iOS 27 runtime remain unverified. No threshold was relaxed.
 
 The initial [metadata-only workflow][preflight] established host availability,
 not a kernel build route at that time. It [passed once][preflight-evidence]:

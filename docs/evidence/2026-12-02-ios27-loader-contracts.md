@@ -76,3 +76,28 @@ D94 / scale 3** presentation and its helper's **23G90** gate. The selected input
 is **iPhone12,1 / n104ap / 24B119**. Their agreement requires an actual coherent
 profile review, not merely replacing a build string; Samsung driver identity
 and all baseline properties remain unchanged.
+
+## Native diagnosis: the project's object ceiling, not a bad table extent
+
+[Run 46901190426](https://github.com/MegaMind2566/ios-s10plus-exynos/actions/runs/46901190426)
+used **4fd1e701a0eba376ca4d0924e1a5427ed17db5a4** and completed at **14:19:43 UTC**.
+All **191 native tests** passed, extraction again returned 0, and the diagnostic
+correctly remained FAILED with zero artifacts. The
+[reviewed result](2026-12-02-ios27-loader-native-02.json) records the exact cause:
+
+- The **2,534,094-byte** cache declares **86,930 objects**, exceeding our
+  deliberately conservative **50,000-object** parser ceiling.
+- Four-byte offset/reference widths, root index 0 and table extent all pass the
+  existing trailer checks. The table begins at byte **2,186,342**.
+- The cache object graph was **not parsed or accepted**. Neither its contents nor
+  a cache handoff is validated merely because the other trailer checks pass.
+- Partial real launchd/dyld command checks are now retained: launchd has five
+  segments / 27 commands and the expected dyld/libSystem identities; dyld is an
+  ARM64e `MH_DYLINKER`, **1,446,480 bytes**, seven segments / 20 commands.
+  Both declare iOS **27.2.0**, SDK **27.2.0**, and chained fixups. These are
+  metadata checks, not signature, fixup, spawn or execution validation.
+
+No ceiling or test was changed after this diagnosis. A parser-budget change
+must be explicit and reviewed rather than quietly raising a threshold to turn
+the job green. Native input files remain unexported; actual reports/logs stay in
+`out/experiments/ios27-loader-native-02/`. No job remains running.
