@@ -315,6 +315,15 @@ local tools. The [transfer evidence](docs/evidence/2026-12-02-encrypted-transfer
 records archive hashes, actual hybrid-encryption/tamper checks and the observed
 partial-output failure. No third-party implementation was imported into Git.
 
+`actions/upload-artifact` v7.0.2 is pinned to
+`cf430e030ddbb5b0abf93d22962f4752f3646cd9`. Reviewed its action metadata, upload
+orchestration and MIT notice: Node 24, exact path selection, explicit missing-file
+failure, one-day minimum retention and immutable artifact behavior when overwrite
+is false. It is an external pinned action, not imported code. Artifact access and
+deletion are not confidentiality/erasure guarantees; only pre-upload encryption
+protects stored kernel content. The new job is restricted to public repositories
+and a standard runner under the official GitHub Actions billing rules.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party

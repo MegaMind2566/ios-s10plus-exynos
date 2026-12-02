@@ -5,7 +5,7 @@ Independent research toward **iOS 27 on Samsung Galaxy S10+ SM-G975F/DS**
 
 ## Status - 2026-12-02
 
-**XNU kernel built and header checked; loader validation and flashing are NOT READY.**
+**XNU baseline built and accepted by the real loader parser; iOS 27/flashing NOT READY.**
 EFI loader and 4 MiB firmware compiled. No iOS boot reproduced; no firmware provided.
 
 The owner reports stock firmware, an unlocked bootloader and **Download/Odin
@@ -21,18 +21,18 @@ proof that iOS 27 works on this handset. See the [pinned sources](SOURCES.md).
 
 ## Next step
 
-Resolve the remaining [audit blockers](docs/development.md): Apple build inputs,
-remaining kernel dependencies, licensing and live target/recovery verification.
-The original upstream preparation route still requires private image data.
-Twelve packaging tests and one launch-cache model passed; none establishes a
-working handset image.
+Receive the validated baseline kernel through the approved encrypted-only route,
+then inspect the complete BOOT container. iOS 27 userspace/ABI integration,
+input-use clearance and live target/capacity/recovery verification remain open.
+A kernel-only package is a prerequisite experiment, not the requested iOS 27
+installer or a working handset image.
 
 The [source-only follow-up][input-closure] locates the private-payload dependency,
 an older pre-bootstrap source control and the required kernel-only profile seam.
 The [kernel-only preparer][kernel-only] is now implemented and exercised on real
 pinned sources: **all 59 patches applied, no private iOS payload needed, 42 local
 project tests passed**. This prepares source only, not a kernel or phone image.
-A kernel build still needs runtime/dependency staging and cleared input use.
+That preparation alone did not establish dependency staging or cleared input use.
 No money spent or phone writes performed.
 
 The continuation has built real AARCH64 EFI applications and a 4 MiB firmware FD
@@ -46,7 +46,8 @@ found no provider in Xcode's selected macOS/iPhoneOS SDKs. The corrected
 **generic arm64 and all four inspected profiling symbols**. The native follow-up
 checked **291 / 182 arm64 object headers** and all six profiling members; all
 **98 project tests passed** on that runner. `cc_kext` is compiler runtime support,
-not cryptography. Full ABI/link validation, staging and permitted use remain open;
+not cryptography. Those inventories alone did not establish full ABI/link,
+staging or permitted use;
 the earlier SDK/KDK-only searches did not establish toolchain absence.
 Neither a firmware build nor these component files are an
 iOS 27 flash package; do not flash the standalone FD or shim.
@@ -62,13 +63,20 @@ output name/root. The third run found and hashed the real **18,978,872-byte
 ARM64 kernel**, but the sanitized loader inspector aborted with `SIGABRT`.
 The native diagnostic identified unsupported `detect_leaks=1`: the clean control
 aborted, while supported fatal ASan/UBSan controls worked. Loader acceptance
-remains unverified; the corrected-environment artifact check is next.
+was subsequently verified in the fourth native run: **10 real kernel segments
+accepted**, all **131 native project tests passed**, original inputs unchanged.
+No kernel runtime or iOS boot follows from parser acceptance.
 The separate BOOT-container checks passed **123 local project tests**; only its
 real Android prefix exists locally, without a kernel trailer or flash archive.
+The owner approved a temporary **encrypted-only GitHub artifact** handoff.
+Its [transfer controls](docs/evidence/2026-12-02-encrypted-transfer.md) keep the
+private key only on this PC and reject partial authentication; deletion is not
+a guarantee of complete erasure. No ciphertext delivery has run yet.
+The new delivery/archive/workflow gates passed **147 local project tests**.
 
-A standard GitHub macOS ARM64 runner with Xcode 27.1 is a possible build host,
-not a validated build route. The approved [metadata-only workflow][preflight]
-[passed once][preflight-evidence]: actual ARM64/Xcode 27.1, SDK iOS 27.1,
+The initial [metadata-only workflow][preflight] established host availability,
+not a kernel build route at that time. It [passed once][preflight-evidence]:
+actual ARM64/Xcode 27.1, SDK iOS 27.1,
 7 GiB RAM and about 45 GiB free; **22 project tests passed**.
 No build, firmware/KDK downloads, binary artifacts or phone access.
 

@@ -672,6 +672,31 @@ detection NOT RUN rather than claiming it passed. See the
 [native smoke record](evidence/2026-12-02-native-sanitizer-01.json).
 A new full native artifact validation is still required; no kernel is local.
 
+That fourth native run has now completed successfully: **131 project tests**,
+all command phases, actual generic-ARM64 kernel bytes/hash and **10-segment
+acceptance by the real EFI parser under fatal ASan/UBSan**. Both baseline input
+repositories were rechecked unchanged. The
+[actual result](evidence/2026-12-02-native-build-04.json) closes the baseline build/
+artifact-parser experiment only. No kernel runtime or image delivery occurred;
+licence clearance and the requested iOS 27 integration remain separate gates.
+Hashes differ across the two observed builds; do not claim bit reproducibility
+or compare a future delivered kernel against another run's hash.
+
+### Temporary encrypted delivery
+
+The owner selected GitHub for delivery. The
+[bounded encrypted-only implementation](evidence/2026-12-02-encrypted-transfer.md)
+uses a separate manual workflow and verified age 1.4.0 hybrid encryption.
+`private-kernel-delivery.py` requires accepted current build metadata and hashes,
+then prepares exactly one ciphertext; no raw output, source input or private key
+is uploaded. Only the public recipient is supplied to the job.
+
+The local `kernel-transfer.py` receiver authenticates into a fresh private partial
+file and checks the delivered run's hash/size/header before creating an accepted
+local filename. age can leave partial output on failure, so exit status alone
+must never be ignored. Deleting the temporary artifact after verified receipt is
+not a promise to erase logs, caches or external copies.
+
 ## Independent BOOT-container slice
 
 The [offline container evidence](evidence/2026-12-02-boot-container.md) records

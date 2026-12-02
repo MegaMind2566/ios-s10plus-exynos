@@ -189,6 +189,10 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
     aborts clean startup as unsupported. Clean ASan/UBSan and both intentional
     fatal controls work without it. Correct only that unavailable option, report
     leak detection NOT RUN and retain all real-loader acceptance gates.
+  - **Technical build/parser milestone complete:** fourth native run passed 131
+    tests, built/hashed the actual generic ARM64 kernel, accepted 10 segments
+    with the real EFI parser under fatal ASan/UBSan and rechecked unchanged input
+    repositories. No local kernel, runtime or licence clearance is inferred.
 - [ ] **18. Firmware, package and target readiness**
   - Acceptance: actual 4 MiB firmware with the selected loader, coherent profile,
     checked container/target capacity and a concrete recovery route.
@@ -212,3 +216,10 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
     seven bounded ranges; no full IPSW, payload extraction or ABI changes.
     Baseline shared-region/spawn/helper gates require further verification.
   - Kernel-only builds and offline BOOT checks cannot complete this task.
+- [ ] **20. Temporary encrypted kernel delivery**
+  - Acceptance: one encrypted-only GitHub artifact, local full authentication and
+    own-run hash/size/header checks, then removal of only that temporary artifact.
+    No promise of erasing all traces and no plaintext/private-key publication.
+  - Partial result: verified age hybrid round-trip/tamper controls; partial-output
+    failures retained privately. Original crypto/receipt guards and the separate
+    bounded workflow are implemented; actual native upload/receipt pending.

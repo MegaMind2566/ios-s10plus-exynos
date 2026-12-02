@@ -237,3 +237,28 @@ Two focused RED tests failed before the explicit command/environment helpers
 existed. GREEN: **19 focused / 131 full project tests**, zero skipped. All
 workflows passed lint; removing the sanitizer instruments was caught by a
 deliberate mutation. The smoke summary matches the actual saved native report.
+
+## Fourth native result: baseline kernel and real-loader parser accepted
+
+[Run 46873435769](https://github.com/MegaMind2566/ios-s10plus-exynos/actions/runs/46873435769),
+source `a7455d9ad66c5081e985c8e12898fe1782d1fbad`, completed **COMPLETED**,
+11:40:19–11:59:48 UTC. All **131 project tests** and every command phase passed.
+The [reviewed artifact record](2026-12-02-native-build-04.json) is derived from
+the actual retained report, not a reconstruction from make's success:
+
+- The real **18,978,872-byte** generic ARM64 kernel was built and hashed.
+- The pinned standalone inspector/EFI parser accepted **10 segments**, entry
+  `0xfffffff0075216c8`, inside the recorded bounded kernel virtual span.
+- Actual inspector execution returned 0 with fatal ASan/UBSan and strict
+  numeric-output parsing. Leak detection remains explicitly NOT RUN because
+  the selected Apple runtime does not support it.
+- The parser-source digest matches the actual pinned local source bytes.
+  Final checks confirm both baseline input repositories remained unchanged.
+- No kernel execution, image delivery, iOS 27 userspace/runtime or phone access
+  occurred. Artifact count is **zero**; these kernel bytes are not local.
+
+This closes the actual baseline compile/artifact-format/parser experiment, not
+flash readiness or iOS 27 integration. Legal clearance is still unclaimed.
+The new hash differs from attempt 3 despite the same source pins and size;
+the differing bytes were not retained for comparison. No bit-for-bit reproducible
+build claim is made. Private delivery must verify its **own run's** actual hash.

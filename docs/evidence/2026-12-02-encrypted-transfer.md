@@ -31,6 +31,9 @@ One hybrid identity was generated under ignored
 The private identity was not printed, committed or uploaded. The public recipient
 has 1,959 characters; only its fingerprint is eligible for public evidence:
 `f3c7ce95fd5baf66c3ed9e4b030c2a39bd48e993418644f5e5c680b9601339d4`.
+The public recipient itself is intentionally sent as the workflow input and may
+appear in GitHub metadata; it is not a secret. The private identity is never
+sent to GitHub.
 
 ## Actual encryption and failure controls
 
@@ -60,5 +63,31 @@ GREEN: **138 project tests**, zero skipped. A deliberate removal of the age exit
 status gate was detected even when the failed command left a ciphertext-shaped
 file. No private-key material or generated file is staged for publication.
 
-The new GitHub delivery workflow is not yet implemented or dispatched. The old
-native/diagnostic workflows still export zero binary artifacts.
+## Encrypted-only workflow implementation
+
+The separate `private-kernel-delivery.yml` is manual, public-repository-only,
+standard/free `xcode-27`, and has read-only contents permission. It accepts only
+the public recipient through an environment value, never shell interpolation,
+private keys or project secrets. The old workflows still export zero binaries.
+
+The original driver verifies the exact Darwin archive/executable/notice digests,
+extracts only `age` and its notice without plugins/installers, and checks the
+recipient with actual empty-input encryption **before** the expensive build.
+It then requires complete baseline build/parser acceptance, exact source pins,
+unchanged inputs and a fresh current kernel-hash readback. The age executable is
+rehashed after the build. Plaintext never enters the artifact-upload directory.
+
+Only the exact `sealed/kernel.age` file can be uploaded by pinned
+upload-artifact v7.0.2, with one-day retention, no overwrite/hidden files and
+error on absence. Upload is unreachable after a failed build or encryption step.
+The trusted hosted build runner necessarily handles plaintext while building;
+encryption protects the stored artifact, not against a malicious build host.
+
+The real pinned Darwin archive was also exercised locally through the actual
+safe extractor; its executable/notice hashes matched and no plugin was extracted.
+Darwin execution and the GitHub upload/receipt are still pending. No actual
+kernel has been transferred or ciphertext artifact uploaded yet.
+The nine new delivery/archive/workflow tests passed after RED on the absent
+driver. **147 full project tests** passed, zero skipped; all workflows passed
+lint. A deliberate plaintext-upload path mutation was rejected. The actual
+local public recipient also passed the real age checksum/encoding preflight.
