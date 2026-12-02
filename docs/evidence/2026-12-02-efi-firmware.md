@@ -127,7 +127,7 @@ arbitrary supplied loader's execution semantics.
 
 SDK/KDK trust and licensing, generic-arm64 `cc_kext`, providers/firehose and a
 real kernel link are unresolved. The separate KDK inspection later passed native
-installer authentication; payload inventory is still open. See
+installer authentication and payload inventory, but found no `libcc_kext.a`. See
 [KDK evidence](2026-12-02-kdk-inspector.md).
 The historical six fixture failures and the separately completed-fixture result
 are both retained.

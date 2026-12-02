@@ -9,9 +9,11 @@ Independent research toward **iOS 27 on Samsung Galaxy S10+ SM-G975F/DS**
 No kernel compiled or iOS boot reproduced by this project. No firmware provided.
 
 The owner reports stock firmware, an unlocked bootloader and **Download/Odin
-mode**, correcting the earlier recovery description. Windows detects Samsung
-USB interfaces; ADB sees no transport. Model, firmware and partition layout
-remain unverified. No phone writes, mode changes or driver changes were made.
+mode**, correcting the earlier recovery description. The initial Windows query
+found Samsung USB interfaces and ADB found no transport. A later
+[read-only query][current-device] found no matching Download-mode interface.
+Model, firmware and partition layout remain unverified. No phone writes, mode
+changes or driver changes were made.
 
 An external project for this exact model reports partial **iOS 26.6.2** boot,
 UI and touch. A separate Qualcomm project reports iOS 27.2 boot. Neither is
@@ -35,10 +37,10 @@ firmware-only failures remain separate. No money spent or phone writes performed
 
 The continuation has built real AARCH64 EFI applications and a 4 MiB firmware FD
 in isolated local workspaces; [actual FD inspection][efi-firmware] matched the
-selected loader and excluded Windows UFP applications. BootShim also built. **70
+selected loader and excluded Windows UFP applications. BootShim also built. **75
 project tests passed**; six upstream firmware checks also passed with completed
-fixtures, preserving their earlier failures. [Native KDK authentication][kdk-inspector]
-passed; payload-layout inventory is still being corrected. Neither this nor a
+fixtures, preserving their earlier failures. [Native KDK inspection][kdk-inspector]
+passed but found no `libcc_kext.a`; [SDK inventory][sdk-inventory] is next. Neither this nor a
 firmware build is an iOS 27 flash package.
 
 A standard GitHub macOS ARM64 runner with Xcode 27.1 is a possible build host,
@@ -60,3 +62,5 @@ project licence has been selected yet; public visibility is not a licence.
 [kernel-only]: docs/evidence/2026-12-02-kernel-only.md
 [kdk-inspector]: docs/evidence/2026-12-02-kdk-inspector.md
 [efi-firmware]: docs/evidence/2026-12-02-efi-firmware.md
+[current-device]: docs/evidence/2026-12-02-current-device.md
+[sdk-inventory]: docs/evidence/2026-12-02-sdk-inventory.md

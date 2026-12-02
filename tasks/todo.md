@@ -158,6 +158,8 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
   - First input check: manual free macOS job to authenticate and inspect the pinned
     KDK mirror candidate without installing it. A passing inventory is not a link
     or licence clearance.
+  - Result: KDK native inventory passed, with no `libcc_kext.a` in either payload.
+    Next: bounded metadata-only inventory of the already installed Xcode SDKs.
 - [ ] **18. Firmware, package and target readiness**
   - Acceptance: actual 4 MiB firmware with the selected loader, coherent profile,
     checked container/target capacity and a concrete recovery route.

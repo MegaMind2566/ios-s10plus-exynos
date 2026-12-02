@@ -104,6 +104,23 @@ The new install-relative fixture failed the old implementation (RED); **70
 project tests passed** after correction, zero skipped. Native archive-architecture
 inventory remains pending; no generic-arm64 provider is inferred yet.
 
+## Completed native inventory
+
+[Run 46795631566](https://github.com/MegaMind2566/ios-s10plus-exynos/actions/runs/46795631566)
+completed **successfully** on source
+`179768fb30557088948be9da53476441da587055`, 2026-12-02
+02:30:56–02:32:13 UTC. All **70 project tests passed** on the runner.
+Both payloads validated as install-relative with the exact signed package
+metadata. Mirror size/hash and native Apple installer authentication passed;
+detach succeeded. Artifact count was **zero**.
+
+The inventory found **no `libcc_kext.a` archives** in either expanded KDK payload;
+`generic_arm64_cc_kext_found` is false. This does not establish that no provider
+exists in an SDK or another authorized source. SDK inventory is the next bounded
+metadata check. Kernel build stayed NOT_RUN, build clearance BLOCKED, licence
+clearance false and phone access false. The earlier failed runs remain recorded,
+not relabeled successful.
+
 7zip package `23.01+dfsg-11` SHA256:
 `0f79450d81e64326a862a8645ae1613890e486115101e51e41ca07d929388d87`;
 its notices remain local. This is a package-integrity observation, not a complete

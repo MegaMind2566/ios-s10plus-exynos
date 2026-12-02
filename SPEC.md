@@ -221,3 +221,15 @@ Support that explicit layout only when both the component identifier and exact
 bounded and reject entities, unknown versions and escaped paths. One native
 layout-validation run may follow the regression-tested correction, with the
 same download pin, trust checks, free runner and no build/install capability.
+
+## SDK provider metadata follow-up
+
+The completed KDK inventory found no `libcc_kext.a`. Under the continuing
+zero-spending request, inspect the already installed Xcode 27.1 macOS/iPhoneOS
+SDKs in one separate, manual, free standard-runner job. Do not download/install
+an SDK, accept licences, compile/link, upload binary artifacts or access a phone.
+Reuse the verified host preflight and bounded native-command boundary. Publish
+only selected SDK versions, relative provider paths, sizes/hashes, native archive
+architectures and public-header presence. Text stubs and arm64e are not generic
+ARM64 archive providers; architecture presence alone never grants ABI/link or
+licence clearance. The historical metadata and KDK workflows remain unchanged.

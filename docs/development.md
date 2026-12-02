@@ -511,7 +511,7 @@ python -m unittest discover -s tests -v
 actionlint .github/workflows/macos-preflight.yml .github/workflows/kdk-inspection.yml
 ```
 
-At this checkpoint **70 project tests passed**, zero skipped. Separately, all six
+At this checkpoint **75 project tests passed**, zero skipped. Separately, all six
 upstream firmware checks passed with a fixture-only adapter adding the real pinned
 RamManager source and exact DDR anchor, without changing assertions. The unchanged
 fixture's six failures were reproduced and retained. Neither result is runtime
@@ -525,6 +525,13 @@ host recipe failed to link `cc_abort`, and MD5 was not reached. This is a separa
 failed host-test result, not a passing kernel compile or evidence that the full
 crypto dependency was removed. The real abort source exists, but its per-file
 corecrypto notices require licensing review before reuse/redistribution.
+
+The [native KDK inventory](evidence/2026-12-02-kdk-inspector.md) has now passed
+authentication, signed install-location checks and cleanup; no `libcc_kext.a`
+was found in either payload. A separate [SDK metadata collector](evidence/2026-12-02-sdk-inventory.md)
+and manual workflow inspect the installed Xcode SDKs without downloading,
+installing or building anything. All successful metadata reports retain build/
+licence clearance BLOCKED; the original two workflows are unchanged.
 
 [input-prepare]: https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/scripts/prepare-xnu.sh#L70-L96
 [input-bootstrap]: https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/scripts/build-userspace-bootstrap.py#L9-L42
