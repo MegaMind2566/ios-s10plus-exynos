@@ -812,6 +812,18 @@ kernel baseline. Shared-region bounds, spawn attributes, helper identity guards
 and display/filesystem contracts still need actual 27.x input/runtime evidence.
 Do not turn those gaps into permissive guards or relabel the kernel-only package.
 
+The [next ranged-input slice](evidence/2026-12-02-ios27-ranged-input.md) checked
+actual OS/SystemOS AEA prefix metadata and selected a pinned, reviewed sparse
+extractor. It will request only the real SystemVersion.plist and launchd from the
+fixed comparison input in a separate manual, no-export native job. No whole-image
+fallback, mounts, extracted-program execution, owner identity or runtime-helper
+guard changes are allowed. Public Apple restore-key material, if fetched, stays
+inside private job files and is not the owner's age identity.
+
+`scripts/ios27-input-probe.py` and its workflow gates passed **163 local tests**,
+with real tool-archive/prefix adapters and a Linux output-ceiling negative control.
+Native extraction and actual 27.x version/program headers remain pending.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

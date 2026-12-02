@@ -81,6 +81,10 @@ tests**; the same kernel then passed local fatal-ASan/UBSan EFI parsing.
 Only its temporary encrypted artifact was removed after verified receipt
 (DELETE 204, GET 404). No plaintext image or private identity was published.
 The extended receiver gates passed **151 local project tests**.
+The next [read-only iOS 27 input slice][ios27-input] uses a pinned sparse reader,
+not a full-image swap. Its envelope/tool/command gates passed **163 local tests**;
+native SystemVersion/launchd acquisition is pending. No new phone write or
+iOS 27 runtime is claimed.
 
 The initial [metadata-only workflow][preflight] established host availability,
 not a kernel build route at that time. It [passed once][preflight-evidence]:
@@ -107,3 +111,4 @@ project licence has been selected yet; public visibility is not a licence.
 [private-compilation]: docs/evidence/2026-12-02-private-compilation.md
 [complete-boot]: docs/evidence/2026-12-02-complete-boot.md
 [stock-reference]: docs/evidence/2026-12-02-stock-recovery-reference.md
+[ios27-input]: docs/evidence/2026-12-02-ios27-ranged-input.md

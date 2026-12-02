@@ -1,0 +1,48 @@
+{
+  "name": "Read-only ranged iOS 27 input inspection",
+  "on": {
+    "workflow_dispatch": {}
+  },
+  "permissions": {
+    "contents": "read"
+  },
+  "jobs": {
+    "inspect": {
+      "if": "github.event.repository.visibility == 'public'",
+      "runs-on": "xcode-27",
+      "timeout-minutes": 10,
+      "env": {
+        "DEVELOPER_DIR": "/Applications/Xcode_27.1.app/Contents/Developer",
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "steps": [
+        {
+          "name": "Checkout this run's source (checkout v7.0.1)",
+          "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "timeout-minutes": 2,
+          "with": {
+            "ref": "${{ github.sha }}",
+            "persist-credentials": false,
+            "fetch-depth": 1,
+            "fetch-tags": false,
+            "submodules": false,
+            "lfs": false,
+            "show-progress": false,
+            "clean": false,
+            "set-safe-directory": false
+          }
+        },
+        {
+          "name": "Run collector and workflow regression tests",
+          "run": "python3 -m unittest discover -s tests -v",
+          "timeout-minutes": 1
+        },
+        {
+          "name": "Read only selected actual iOS 27 input files",
+          "run": "python3 scripts/ios27-input-probe.py --output out/ios27-input-01",
+          "timeout-minutes": 8
+        }
+      ]
+    }
+  }
+}

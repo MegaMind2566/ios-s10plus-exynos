@@ -390,3 +390,26 @@ capacity calculation remains an **offline reference**, not live layout evidence.
 Retain an explicit NOT-FLASH-CLEARED filename/status for transfer candidates.
 Neither stock inputs nor a complete baseline package establish the requested
 iOS 27 userspace/ABI/runtime, or authorize driver replacement/repartition.
+
+## Next iOS 27 slice: actual files through bounded ranged reads
+
+The continuing iOS 27 objective requires actual userspace input evidence beyond
+BuildManifest. Use the already identified 27.2/24B119/iPhone12,1 Apple archive,
+not an automatic latest-version selection. A separate manual standard free
+public-repository job may inspect only its real SystemVersion.plist and launchd:
+
+- Pin the reviewed ipsw 3.1.758 archive/executable/notice. Extract only its CLI
+  and notice; never install completions/configuration or run setup scripts.
+- Require its explicit remote **ranged** filesystem mode, exact anchored paths
+  and fixed device. Unsupported ZIP/AEA/APFS layouts fail, never fall back to
+  downloading/mounting a full image.
+- First verify the fixed OS AEA-prefix hash and bounded metadata, then permit
+  only the exact HTTPS public Apple FCS endpoint and canonical key identifier.
+  Public restore-key material stays in owned private job files, never output or
+  artifacts. This is not the owner's age identity, which remains only on the PC.
+- Isolate tool configuration/home, retain strict TLS, bound command time and
+  file outputs, and execute no extracted Apple program. Publish only allowlisted
+  product/build/header/count/hash evidence. No artifacts, secrets, paid services,
+  licence acceptance, disk-image mounts, device operations or kernel changes.
+- Actual version/header checks do not prove complete archive integrity, an APFS
+  seal, spawn/cache ABI compatibility, first-process execution or iOS 27 runtime.

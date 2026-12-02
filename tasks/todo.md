@@ -225,6 +225,10 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
     seven bounded ranges; no full IPSW, payload extraction or ABI changes.
     Baseline shared-region/spawn/helper gates require further verification.
   - Kernel-only builds and offline BOOT checks cannot complete this task.
+  - Next slice: actual OS/SystemOS AEA prefix metadata checked; a pinned sparse
+    reader and separate no-export native probe are implemented for the actual
+    SystemVersion.plist and launchd. Twelve focused / 163 full tests passed.
+    No actual userspace file, ABI change or native extraction result yet.
 - [x] **20. Temporary encrypted kernel delivery**
   - Acceptance: one encrypted-only GitHub artifact, local full authentication and
     own-run hash/size/header checks, then removal of only that temporary artifact.

@@ -352,6 +352,20 @@ The [actual complete package](docs/evidence/2026-12-02-complete-boot.md) used th
 previously reviewed unchanged port packager and Mu mkbootimg pins. No proprietary
 component, image or third-party source was committed or added to a public release.
 
+For actual iOS 27 input acquisition, ipsw v3.1.758's annotated tag
+`c74e29769367f72a540f70344ff4db80c62eb2ef` resolves to
+`b7c78d3da084aaab765a526bbda30dc6785eec20`. Reviewed the versioned
+`cmd/ipsw/cmd/root.go`, `extract.go`, `fw/aea.go`,
+`internal/commands/extract/remote_files.go`, `remote_prefix.go`, relevant Search
+driver, `internal/download/range_reader.go`, and `pkg/aea/{aea,reader,decrypt}.go`.
+The explicit ranged path is a source-backed candidate, not native execution or
+whole-image authentication. Source/release notices identify MIT; the release
+archive's notice matched the pin. Hashes, real envelope observations, rejected
+assumptions and actual adapter controls are in the
+[ranged-input evidence](docs/evidence/2026-12-02-ios27-ranged-input.md).
+Context7 supplied current documentation, not a separately indexed 3.1.758 manual;
+the exact pin was inspected directly. No code tree or key material was imported.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party
