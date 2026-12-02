@@ -1,0 +1,78 @@
+# Private-output compilation continuation - 2026-12-02
+
+The owner reaffirmed private experimental use and no distribution of a working
+image. No agreement was accepted, binary published or handset written. This
+changes the execution scope from metadata inspection to controlled compilation;
+it does not assert licence clearance or weaken the live-target/recovery gates.
+
+## Actual local dependency generation
+
+The exact pinned AvailabilityVersions source was fetched into
+`out/sources/availability-149b177`, its generator/DSL/CMake rules reviewed and
+actually built/installed with CMake/Ninja under WSL into the owned
+`out/workspaces/availability-01/deps`. No Xcode, SDK/KDK or compiler was needed.
+
+The installed `availability.pl` contains the real embedded DSL, rather than the
+root wrapper. SHA256:
+`e2f136c9d013adbf532d4c72d04ea62101160c9ea07e7eb5b5e3d24ae3f647be`.
+Twelve real regular files and kernel-framework header symlinks were generated.
+Its `--ios` output contains 76 versions and ends at **17.3**: this old pinned
+version is not silently described as defining iOS 26.5 or 27. The intended kernel
+target remains the audited baseline; actual build compatibility remains to test.
+Per-file generated-header notices were preserved; no generated file is published.
+
+## Real host cryptography checks
+
+The prior extracted LLVM directory was no longer present. Thirteen retained
+Ubuntu package archives were size/hash-verified again and extracted, without
+installation/maintainer scripts, into a new owned `out/tooling/llvm18-local-02`.
+Their notices remain local. No new package or system installation was needed.
+
+The unchanged upstream AES host recipe omitted real `cc_abort.c`. An in-memory
+recipe-only adapter added that exact real XNU file; no abort stub or modified
+assertion was used. The first executable then returned **0 despite UBSan
+misalignment diagnostics** in BearSSL's x86 unaligned-access path. That run
+(`bearssl-provider-02`) is **not a sanitizer PASS**; MD5 additionally failed on
+the missing Darwin `machine/types.h` host include.
+
+Follow-up used fatal ASan/UBSan settings and BearSSL's documented portable byte
+access (`BR_LE_UNALIGNED=0`, `BR_BE_UNALIGNED=0`), with no sanitizer suppression:
+
+- The original x86 fast-path negative control now failed nonzero with UBSan.
+- Actual AES128/192/256 CBC/ECB NIST, key-format/context-copy, overlap/IV/overflow
+  and unavailable-GCM assertions passed with no sanitizer diagnostics in
+  `bearssl-provider-03`.
+- MD5's unchanged test passed RFC1321, block/padding/incremental/context-copy,
+  HFS update-shape and counter-wrap checks in the separate `bearssl-provider-04`.
+  The Linux host command selected the real header's kernel-type branch and
+  added the real XNU BSD limits include path; no fake header was supplied.
+- A compile-only ARM64/iPhoneOS macro probe confirmed the portable byte path is
+  already this pinned BearSSL's ARM64 autodetection result. No production source
+  or target macro was changed just to obtain a host PASS.
+- A separately compiled real `cc_try_abort.c` + `cc_abort.c` control took the
+  false conditional normally, then the true conditional terminated with expected
+  **SIGABRT**. Core dumps were disabled for that controlled test.
+
+All source inputs/assertions remain unchanged. These are separate completed
+host checks, **not an aggregate production kernel build or runtime proof**.
+Earlier failures/raw logs remain only in the owned ignored work directories.
+
+## Native build experiment
+
+`scripts/kernel-build-probe.py` and its separate manual workflow now implement
+the private-output sequence in `SPEC.md`: exact source fetches, real preparation/
+providers, generated availability, verified Clang runtime staging, authenticated
+KDK expansion/contained merge, header/firehose/kernel attempts. Raw command logs,
+SDK/KDK files and all products remain in the ephemeral job filesystem, never
+Actions artifacts or releases. No binary from that runner is a delivered local
+flash candidate.
+
+The selected pinned firehose Xcode target was also inspected: its only phases
+are sources/frameworks/headers, with no shell build phase, custom build rule or
+target dependency. The wrapper's ignored environment launcher is not executed.
+The installed SDK/root and isolated paths are passed explicitly.
+
+Focused RED initially failed because the experiment driver was absent. GREEN:
+**11 new tests / 109 project tests**, zero skipped. Five workflows passed
+actionlint. A deliberate in-memory mutation allowing a forbidden make target was
+detected. Native execution is pending at this source checkpoint.

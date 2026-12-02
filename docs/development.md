@@ -615,6 +615,26 @@ shared SDK. This is the identified staging route, **not an operation already
 performed**. Availability generation, exact libpthread/HFS SDK headers, firehose
 and complete production compilation/link remain unverified.
 
+## Private-output compilation continuation
+
+The owner reaffirmed private experimental use and no distribution of the image.
+The [new evidence](evidence/2026-12-02-private-compilation.md) records real local
+AvailabilityVersions generation and completed strict AES/MD5/abort host controls,
+including the newly exposed sanitizer-recovery and host-header failures. No
+original source/assertion was changed, sanitizer disabled or warning added to
+silence the failure. The generated pinned availability data ends at iOS 17.3;
+this is not passed off as iOS 26.5/27 definitions.
+
+A separate manual `kernel-build-probe.yml` now attempts real native dependency
+staging/header/firehose/kernel compilation, with one job and isolated roots.
+SDK/KDK files, runtime archives, generated products and raw logs stay only in the
+ephemeral runner filesystem. Public output is bounded metadata, never binary
+artifacts, source dumps or raw compiler logs. The original four metadata workflows
+are unchanged. Preinstalled tools are used without licence-acceptance commands;
+legal clearance and flash readiness are not inferred from private use or a build.
+The driver and workflow passed **109 project tests** and workflow lint locally;
+the first native experiment is pending.
+
 [input-prepare]: https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/scripts/prepare-xnu.sh#L70-L96
 [input-bootstrap]: https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/scripts/build-userspace-bootstrap.py#L9-L42
 [input-persona]: https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/xnu-overlay/bsd/kern/b2l_persona_seed.c#L97-L106

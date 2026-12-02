@@ -251,6 +251,27 @@ checked 291 macOS / 182 iPhoneOS generic-arm64 object headers, the six profiling
 objects and four defined symbols. All 98 project tests passed on that runner;
 no archive was staged, executed or exported.
 
+## 11. Private-output compilation references
+
+The [private compilation continuation](docs/evidence/2026-12-02-private-compilation.md)
+actually generated/installed AvailabilityVersions at its existing pin, preserving
+the template headers' APSL notices and without publishing generated files.
+The installed DSL stops at iOS 17.3; its successful generation is not a newer
+target-version or SDK claim. CMake's documented out-of-source
+[`--build --target install`](https://cmake.org/cmake/help/latest/manual/cmake.1.html#build-a-project)
+workflow and the pinned component's own CMake rules were followed.
+
+BearSSL's pinned `src/config.h` / `src/inner.h` document portable byte access
+versus the autodetected x86 unaligned path. Strict host checks selected the
+portable path that the same source already selects for ARM64, rather than
+suppressing UBSan or modifying provider data/assertions.
+
+The selected
+[`libfirehose_kernel` Xcode target](https://github.com/apple-oss-distributions/libdispatch/blob/701f4d1a24ae9c6863901bbbb22624b7d1b87321/libdispatch.xcodeproj/project.pbxproj#L2095-L2110)
+has only sources/frameworks/headers phases, no shell phase/custom build rule or
+target dependency. The already reviewed xcconfig supplies inherited kernel flags;
+the new experiment does not execute the ignored upstream environment launcher.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party

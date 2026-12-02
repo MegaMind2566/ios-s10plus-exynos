@@ -268,3 +268,33 @@ load commands and report only counts, a slice hash and six allowlisted profiling
 object-presence booleans. Reject arm64e members even when container/native labels
 say arm64. No files are extracted/staged, no archive data/member names exported,
 and no full relocation, ABI, link or licence clearance is inferred.
+
+## Private-output compilation continuation
+
+Owner request, 2026-12-02: continue the experimental build for private use and do
+not distribute the working image. Binary/input/raw-log non-publication is now
+explicitly reaffirmed. Original tools and reviewed metadata remain public under
+the earlier repository decision; no firmware, SDK/KDK, object, kernel or payload
+is added to Git, Actions artifacts or releases.
+
+- Continue with actual host cryptography checks and dependency generation, then
+  one separate manual native compilation experiment on the same free standard
+  public-repository runner. Historical metadata workflows remain unchanged.
+- Keep all pinned source revisions, 59 patches, the kernel-only profile and the
+  retained runtime link input. Stage only real inspected inputs, preserving notices.
+- Download/authenticate/expand the already pinned KDK without installation or
+  package-script execution. Merge only bounded, non-conflicting payload paths and
+  contained relative symlinks; never overwrite a shared SDK.
+- Stage libpthread/HFS/BearSSL with their explicit pinned sources and the selected
+  installed SDK header; generate the DSL-embedded AvailabilityVersions tool;
+  validate/stage the real Clang runtime; attempt XNU headers, generic-arm64
+  iPhoneOS firehose and the standalone XNU `build` target with one job.
+- Do not add blanket `-w`, remove assertions, suppress sanitizers, accept licence
+  agreements, buy services, sign in, access secrets, upload binaries or access a
+  phone. If the provisioned tools request an agreement, fail rather than accept.
+- Capture command output only in the job's owned private working files. Publish
+  fixed phase/exit categories, safe relative missing-header names and reviewed
+  source/artifact hashes/counts, never raw build output.
+- A free runner's files are ephemeral and are not a delivered flash package.
+  Keep legal clearance unclaimed, iOS 27 userspace/runtime NOT_RUN and flash
+  clearance BLOCKED even if a real baseline kernel eventually builds.

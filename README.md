@@ -51,6 +51,12 @@ the earlier SDK/KDK-only searches did not establish toolchain absence.
 Neither a firmware build nor these component files are an
 iOS 27 flash package; do not flash the standalone FD or shim.
 
+The owner reaffirmed private experimental use. The [compilation follow-up][private-compilation]
+has generated the real pinned availability tool and completed strict AES/MD5 host
+checks, preserving diagnosed failures. A new manual native compilation experiment
+keeps every binary/input/raw log private and uploads no artifacts. **109 local
+project tests passed**; native header/kernel compilation is not yet established.
+
 A standard GitHub macOS ARM64 runner with Xcode 27.1 is a possible build host,
 not a validated build route. The approved [metadata-only workflow][preflight]
 [passed once][preflight-evidence]: actual ARM64/Xcode 27.1, SDK iOS 27.1,
@@ -73,3 +79,4 @@ project licence has been selected yet; public visibility is not a licence.
 [current-device]: docs/evidence/2026-12-02-current-device.md
 [sdk-inventory]: docs/evidence/2026-12-02-sdk-inventory.md
 [compiler-runtime]: docs/evidence/2026-12-02-compiler-runtime.md
+[private-compilation]: docs/evidence/2026-12-02-private-compilation.md

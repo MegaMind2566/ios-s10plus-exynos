@@ -170,6 +170,11 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
     profiling symbols. A further native run passed all 98 tests and verified
     291 / 182 `ARM64_ALL` object headers; six profiling objects/indexes were present;
     zero artifacts. Full ABI/link and permitted use remain open. No input staged.
+  - Private-use continuation: real local availability generation completed
+    (pinned data ends at iOS 17.3); separate strict AES/MD5/abort host controls
+    passed after retained recipe/header/sanitizer failures. The new private-output
+    native build experiment passed 109 local tests and five workflow lint checks;
+    its first actual staging/header/firehose/kernel attempt is pending.
 - [ ] **18. Firmware, package and target readiness**
   - Acceptance: actual 4 MiB firmware with the selected loader, coherent profile,
     checked container/target capacity and a concrete recovery route.
