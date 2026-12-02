@@ -123,3 +123,35 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
   - Publication verified: public commit
     `512ffd01dfbc1e1ee326376d15484f6595a31e43`; all 26 project files read back
     byte-for-byte, clean local working tree and no additional Actions run.
+
+## Toward a flash candidate
+
+- [ ] **14. Exact firmware and Apple-input candidates**
+  - Acceptance: immutable workspace pins, retained notices and actual Apple
+    download/access findings; no mirror treated as an authorized/signed input.
+  - Verify: Git trees/history, selected real source and official documentation.
+  - Files: `docs/development.md`, dated evidence, `SOURCES.md`.
+- [ ] **15. Standalone AARCH64 EFI build**
+  - Acceptance: real loader and tool hashes, inspected machine/subsystem identity,
+    no SDK/KDK requirement or write to the phone.
+  - Verify: reviewed BaseTools/compiler setup, actual build, parser/host checks.
+  - Files: original build orchestration/tests as needed, dated evidence.
+  - Dependencies: compatible Mu Basecore pin from 14.
+- [ ] **16. Real-source firmware preparation**
+  - Acceptance: compatible memory/GIC/boot-manager edits, failures reproduced and
+    repaired without erasing the six historical fixture failures.
+  - Verify: real pinned-source integration and focused RED/GREEN regressions.
+  - Files: original orchestration/tests as needed, dated evidence.
+  - Dependencies: 14; actual loader required for the final preparation.
+- [ ] **17. Verified standalone XNU build**
+  - Acceptance: verified SDK/KDK and real providers, generic ARM64 symbol closure,
+    inspected kernel artifact; no dummy library or unconditional success.
+  - Verify: actual production compilation/link and artifact inspection.
+  - Files: isolated build tooling/tests, dated evidence.
+  - Dependencies: 14 and complete authorized Apple/tool inputs.
+- [ ] **18. Firmware, package and target readiness**
+  - Acceptance: actual 4 MiB firmware with the selected loader, coherent profile,
+    checked container/target capacity and a concrete recovery route.
+  - Verify: build, independent package inspection and live target facts.
+  - Files: isolated packaging tooling/tests, dated evidence.
+  - Dependencies: 15-17; not equivalent to iOS 27 runtime acceptance.

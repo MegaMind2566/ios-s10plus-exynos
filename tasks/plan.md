@@ -72,3 +72,24 @@ Immediate scope is the final section of `SPEC.md`, not a handset experiment.
    checks where host tools permit. Keep full SDK/KDK compilation/link BLOCKED.
 4. Review, publish and read back code/evidence. Do not alter the metadata workflow,
    spend money or write a phone with an unvalidated artifact.
+
+## Continuation toward a flash candidate
+
+Owner approved continuing the existing build-input sequence through packaging,
+with zero spending, on 2026-12-02. Do not stop at each completed preparatory slice.
+
+1. Establish exact candidate firmware-workspace pins compatible with the recorded
+   Mu Basecore pin, and verify Apple input availability without credentials.
+2. Build the standalone AARCH64 EFI loader independently of blocked Apple inputs.
+   Review tool/bootstrap sources and use isolated outputs, not the upstream launcher.
+3. Exercise firmware preparation against pinned real sources; repair demonstrated
+   fixture/preparation defects with RED/GREEN evidence in an isolated derivative.
+4. Close SDK/KDK/provider/tool identities, then compile and inspect a real kernel.
+   No missing-library stubs, changed test gates or blanket warning suppression.
+5. Build the 4 MiB firmware and validate its embedded loader. Package only matching
+   kernel/profile/boot arguments and verified board geometry.
+6. Verify live target/layout and a concrete recovery route before flash readiness.
+   Preserve the distinction between first-boot experiments and the iOS 27 goal.
+
+Kernel and EFI/firmware work can progress independently until packaging. Source
+pins are candidate compatibility inputs until actual builds/runtime verify them.

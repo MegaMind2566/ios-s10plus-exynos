@@ -153,3 +153,36 @@ of this source-preparation implementation.
   use paid runners/services, acquire Apple binary inputs or dispatch new Actions
   jobs for this implementation. Keep third-party source/licences only in ignored
   local work areas; publish original code and reviewed evidence, not their trees.
+
+## Approved continuation: work toward a flash candidate
+
+Owner request, 2026-12-02: continue working until a package is ready to flash.
+This approves continuing the dependency/build/package sequence already described
+in `docs/development.md`, rather than stopping at each preparatory milestone.
+The zero-spending limit and all privacy/recovery constraints remain in force.
+
+- Resolve inputs, compile and inspect real artifacts in isolated work areas.
+  Necessary free source/tool downloads and standard free public-repository
+  runners are in scope; paid services, account purchases and paid runners are not.
+- Retain exact revisions, upstream notices and actual failures. Do not execute
+  unreviewed download/install/build scripts or import uncleared third-party code.
+  Do not accept licence agreements or obtain credentials on the owner's behalf.
+- Build independent components while other inputs are blocked. The standalone
+  EFI loader needs no Apple SDK/KDK; the XNU link still requires verified inputs.
+  `scripts/prepare-efi.py --profile kernel-only --port-source <pinned-port>
+  --output <new-B2LXnuPkg>` stages only tracked, byte-verified EFI/shared sources,
+  shares the kernel feature header and sets `b2l_userspace_bootstrap=0`.
+  This does not disable all other storage-write paths or make a read-only boot.
+- A kernel-only first-boot bundle is a prerequisite experiment, not an iOS 27
+  installer. Do not silently substitute iOS 26 userspace or a kernel-only result
+  for the requested iOS 27 outcome.
+- Before calling a package flash-ready, verify its real kernel/EFI/firmware bytes,
+  embedded-loader identity, profile/boot-argument agreement, container bounds,
+  target layout/capacity and a usable recovery route. An untested archive is not
+  ready merely because it has an Odin-looking filename.
+- Firmware, proprietary inputs, generated images, identifiers and raw logs stay
+  local and ignored, never in Git or public releases. Necessary hardware writes
+  retain the previously stated live-identity/layout and rollback prerequisites.
+- If an input genuinely requires owner action, record the exact missing item and
+  continue independent work before reporting that blocker; never fabricate a
+  completed build or package to satisfy the requested endpoint.
