@@ -974,6 +974,15 @@ BOOT/recovery capacities. Shell is UID 2000, and sysfs/ioctl reads were denied
 without escalation. See [current-device evidence](evidence/2026-12-02-current-device.md);
 raw layout offsets, FRP/KG and an actual restoration route remain open.
 
+Family run **46968922402** now passed 224 Python / 16 Go native tests and verified
+all 79 member identities, 105 non-overlapping mapping intervals, 18 slide-v5
+regions with 16-KiB logical pages, and seven-GiB maximum-slide fit. No payload or
+instruction body was exported/validated. See the
+[actual family result](evidence/2026-12-02-ios27-cache-family-native-03.json).
+The pinned kernel copies spawn attributes only through `offsetof(psa_ports)`;
+other action/credential pointers come from the separate arguments descriptor.
+Actual newer setter/layout evidence is still required before adapting that path.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

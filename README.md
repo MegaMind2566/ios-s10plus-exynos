@@ -111,6 +111,9 @@ passed board/non-board macro checks. Its native run passed **221 tests**, built
 the **18,978,872-byte** derivative kernel and accepted it with the real EFI
 parser under fatal sanitizers. No local derivative-kernel receipt, phone
 operation or iOS 27 runtime is claimed.
+The [family-metadata probe][ios27-family] then verified all **79 members / 105
+mapping intervals**, slide v5 / 16-KiB pages and seven-GiB fit, with **224 Python /
+16 Go native tests**. Process ABI, populated root and actual boot remain open.
 
 The initial [metadata-only workflow][preflight] established host availability,
 not a kernel build route at that time. It [passed once][preflight-evidence]:
@@ -141,3 +144,4 @@ project licence has been selected yet; public visibility is not a licence.
 [ios27-contracts]: docs/evidence/2026-12-02-ios27-loader-contracts.md
 [ios27-shared-cache]: docs/evidence/2026-12-02-ios27-shared-cache.md
 [ios27-geometry]: docs/evidence/2026-12-02-ios27-geometry-profile.md
+[ios27-family]: docs/evidence/2026-12-02-ios27-cache-family.md

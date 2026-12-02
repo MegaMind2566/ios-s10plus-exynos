@@ -278,13 +278,18 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
     stages. Actual kernel 18,978,872 bytes; ten segments accepted under fatal
     sanitizers. Zero artifacts, no local receipt or runtime. Watcher connection
     failure recovered without another build; all pins/flags preserved.
-  - [ ] Cache-family metadata: bounded identity/mapping/slide checks for the 79
+  - [x] Cache-family metadata: bounded identity/mapping/slide checks for the 79
     declared subcaches, without copying payloads or changing the spawn ABI.
     Implementation/local checks pass 223 Python / 15 Go tests; member-identity
     bypass mutation caught. Separate native no-export acquisition is pending.
     First run refused the table; native numeric diagnosis found its valid
     referenced 4,424-byte range outside the header prefix. Exact-range correction
     passes 224 Python / 16 Go checks; real-family follow-up remains pending.
+    Native run 46968922402 succeeded: all 79 identities, 105 non-overlapping
+    mapping intervals, 18 v5/16-KiB slide regions, seven-GiB fit; 224 Python /
+    16 Go tests, zero artifacts. Payload/signature/runtime acceptance not inferred.
+  - [ ] Actual spawn-attribute setter/layout evidence and bounded B2L adaptation,
+    without discarding unknown fields or copying external patches speculatively.
 - [x] **20. Temporary encrypted kernel delivery**
   - Acceptance: one encrypted-only GitHub artifact, local full authentication and
     own-run hash/size/header checks, then removal of only that temporary artifact.

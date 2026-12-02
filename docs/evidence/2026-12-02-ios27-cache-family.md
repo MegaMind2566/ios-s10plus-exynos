@@ -68,3 +68,27 @@ remain unchanged. A new original test places a valid table outside its header
 prefix, proves only its exact range is read, and rejects an out-of-file extent.
 **224 Python / 16 Go tests** pass locally. Actual member-family validation is
 still pending the next diagnosed native run; no acceptance was fabricated.
+
+## Completed actual family metadata verification
+
+[Run 46968922402](https://github.com/MegaMind2566/ios-s10plus-exynos/actions/runs/46968922402),
+source **8fc5ac32fc0fdec67e3e7b92d475c0d472bbe05b**, completed successfully at
+**20:59:47 UTC**. It passed **224 Python / 16 Go native tests** and read the
+referenced table plus headers for all **79** declared subcaches. All member
+UUID/physical-file bindings and **105 global mappings** passed bounds and
+non-overlap checks. All advertised maximum-slide mappings fit seven GiB.
+
+The family has **18 slide regions**, version **5**, logical page size **16,384
+bytes**, a format for which source support exists in the pinned baseline.
+This is not execution or comprehensive pager/instruction/security acceptance.
+The family routine read **5,177,344 header bytes** in aggregate; smaller members
+are read only to their file length. Header-set SHA256:
+`aa807ab092b2830e1c827f778424481d5b80a5495ee70ed6a394b2c476954164`.
+
+The sparse reader fetched **40,704,587 bytes in 113 ranges**, inside the unchanged
+aggregate budgets. There were zero artifacts, no payload/code/key export and no
+phone operation. The [reviewed result](2026-12-02-ios27-cache-family-native-03.json)
+matches actual metadata/log/report under `out/experiments/ios27-cache-family-native-03/`.
+Its separate main-prefix geometry subsection retains its own conservative
+`all_subcache_mappings_verified=false`; the family subsection supplies the new
+all-member *metadata* checks, not unread-payload or signature validation.
