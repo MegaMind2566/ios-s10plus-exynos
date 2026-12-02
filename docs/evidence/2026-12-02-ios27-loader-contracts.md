@@ -101,3 +101,16 @@ No ceiling or test was changed after this diagnosis. A parser-budget change
 must be explicit and reviewed rather than quietly raising a threshold to turn
 the job green. Native input files remain unexported; actual reports/logs stay in
 `out/experiments/ios27-loader-native-02/`. No job remains running.
+
+## Owner decision: retain the existing budgets
+
+After reviewing the actual object count, the owner selected **maintain the
+current limits**, declining the proposed 100,000-object / 500,000-visit expansion.
+The original **50,000 objects / 100,000 visits / depth 32 / 4 MiB** remain.
+No code, test, threshold or acceptance status was changed to accommodate the
+larger cache, and no further job was dispatched.
+
+This leaves a concrete blocked validation, not a damaged-cache diagnosis or a
+completed root integration. The independent real launchd/dyld command metadata
+remains evidence within its stated limits. Shared-cache/spawn ABI, coherent
+device presentation, userspace root and live target/recovery still remain open.

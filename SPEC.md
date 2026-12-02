@@ -445,3 +445,10 @@ trailer/predicate observations and explicit partial checked metadata on failure.
 Keep the 50,000-object ceiling and all other acceptance guards unchanged. One
 native diagnostic may establish the actual cause; partial results remain FAILED
 and never grant four-file, cache, ABI or flash acceptance.
+
+After diagnosis measured 86,930 declared objects, the owner explicitly declined
+the proposed 100,000-object / 500,000-visit expansion and selected **maintain the
+current limits**. Retain the original 50,000-object / 100,000-visit / depth-32 /
+4-MiB launch-cache budgets. No exception, bypass or unchanged-input native retry
+is authorized by that decision. The actual launch-cache remains unaccepted;
+independent source/ABI research is not complete root/cache or flash acceptance.

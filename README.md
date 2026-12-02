@@ -94,6 +94,8 @@ files, then refused the cache table. The **191-test native diagnostic** found
 **86,930 declared cache objects**, exceeding the inspector's 50,000 ceiling.
 Actual dyld/launchd command metadata is checked, but cache acceptance, root
 integration and iOS 27 runtime remain unverified. No threshold was relaxed.
+The owner chose to retain the current parser limits; this cache validation
+therefore remains **BLOCKED**, not awaiting an automatic threshold increase.
 
 The initial [metadata-only workflow][preflight] established host availability,
 not a kernel build route at that time. It [passed once][preflight-evidence]:

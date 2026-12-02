@@ -23,3 +23,13 @@ decision to use a public, separate research repository.
 - Ignore rules are a convenience, not a security scanner. No CI, coverage,
   complete build or device test is claimed enforced until actually verified.
 - Resolve upstream licensing and redistribution boundaries before importing code.
+
+## Confirmed iOS 27 launch-cache analysis budget
+
+The owner explicitly chose **maintain the current limits** after the actual
+86,930-object cache diagnosis on 2026-12-02. Keep at most **50,000 declared
+objects**, **100,000 traversal visits**, depth **32** and **4 MiB** input.
+Do not raise these budgets, introduce a per-file exception, skip the cache check
+or substitute a permissive parser to turn the failed acquisition into acceptance.
+The known larger cache remains unaccepted; independent investigations must not
+be presented as completing that blocked validation or a flash-ready iOS image.

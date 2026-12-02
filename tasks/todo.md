@@ -247,6 +247,9 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
     86,930 declared objects, above our 50,000 ceiling; all other trailer predicates
     pass. Partial launchd/dyld command metadata retained, cache graph not parsed.
     No threshold changed; parser-budget decision remains open.
+  - Owner decision: maintain current limits; proposed budget expansion declined.
+    Original 50,000 objects / 100,000 visits / depth 32 / 4 MiB remain enforced.
+    Actual larger launch-cache validation is BLOCKED; no bypass or new retry.
 - [x] **20. Temporary encrypted kernel delivery**
   - Acceptance: one encrypted-only GitHub artifact, local full authentication and
     own-run hash/size/header checks, then removal of only that temporary artifact.

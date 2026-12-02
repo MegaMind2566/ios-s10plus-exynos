@@ -868,6 +868,12 @@ launchd/dyld command metadata is retained in the
 has not been raised. Any new budget requires an explicit reviewed decision,
 with negative tests and the existing file/time/export limits retained.
 
+The owner has now selected **maintain the current limits**. The original
+50,000-object / 100,000-visit / depth-32 / four-MiB cache budgets remain binding
+in `CONSTRAINTS.md`; the larger actual cache stays unaccepted. No bypass or
+further identical-input retry was made. Independent loader metadata does not
+complete the blocked cache/root step or establish flash readiness.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the
