@@ -110,7 +110,7 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
   - Dependencies: 11.
   - Result: 15 local preparation/command tests passed (42 total). Real pinned
     sources prepared separately with all 59 patches; no generator/image access.
-- [ ] **13. Actual-source preparation and publication**
+- [x] **13. Actual-source preparation and publication**
   - Acceptance: real source/patch result and honest preprocessing/SDK limitations;
     no money spent, new Actions run, Apple binary input or phone write.
   - Verify: pinned source hashes, actual preparer invocation, regression suite,
@@ -120,4 +120,6 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
   - Result: all 59 real patches applied; 127 files copied; 42 project tests passed.
     Actual-source feature-edge probes and their negative controls passed.
     Full SDK/KDK translation units/link remain BLOCKED; no phone operation or cost.
-    Publication/readback pending.
+  - Publication verified: public commit
+    `512ffd01dfbc1e1ee326376d15484f6595a31e43`; all 26 project files read back
+    byte-for-byte, clean local working tree and no additional Actions run.
