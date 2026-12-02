@@ -311,6 +311,11 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
     segments. Guarded kernel SHA256 ec384cfa2c67a4096d44ec1bd1334852eea5dc353d6e588a37bc4abe0b33b5e5.
     Zero artifacts/local receipt/new BOOT. This does not complete task 19 or
     full modern-policy/sanitizer/root/runtime integration.
+  - [x] Local AppOS byte-input closure: complete 16-MiB fixed DEFLATE member,
+    exact size/CRC/manifest SHA384 plus independent local readback; 19 ranges /
+    8,973,867 bytes. Private APFS-shaped image, not mounted or a populated root.
+  - [ ] Resolve a sufficiently sized authorized root/scratch/delivery workspace,
+    without spending, exposing firmware or deleting unrelated/local private work.
 - [x] **20. Temporary encrypted kernel delivery**
   - Acceptance: one encrypted-only GitHub artifact, local full authentication and
     own-run hash/size/header checks, then removal of only that temporary artifact.

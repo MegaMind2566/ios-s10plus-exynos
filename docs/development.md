@@ -1126,6 +1126,19 @@ is caught and output publication does not overwrite intervening files.
 This is a new explicit component slice, not a larger SystemOS read budget,
 image mount, full root or binary publication.
 
+The actual local AppOS acquisition now passed exact length/ZIP CRC/SHA384 and
+an independent full-file readback: 16,777,216 accepted private bytes, 19 ranges /
+8,973,867 fetched bytes, APFS container magic, no UDIF footer. See
+[local component evidence](evidence/2026-12-03-ios27-appos-local-01.json).
+It has not been mounted, copied into a root or publicly exported.
+
+Full-root workspace/delivery remains unresolved: only the current workspace
+filesystem was queried, with approximately 9 GiB free versus 10.41 GB of
+compressed source components alone. No unrelated volume/personal files were
+read or cleaned and no large Actions storage assumption is made. Choose a
+larger authorized workspace or a verified zero-spending staging/delivery plan
+before large root-image work.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

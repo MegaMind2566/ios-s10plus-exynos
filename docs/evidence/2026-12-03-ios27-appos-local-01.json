@@ -1,0 +1,21 @@
+{
+  "scope": "independent-local-AppOS-readback-and-source-receipt",
+  "observed_at_utc": "2026-12-02T23:53:35.283835+00:00",
+  "source_commit": "75ffb5ffb2c4daaac5c569bc9eb78ec351e36f7e",
+  "source_script_sha256": "b4e582379e71020dd8a55493649d0f58ffbc6a3e5529d6b6a8f05f1c9b03bacb",
+  "local_bytes": 16777216,
+  "sha384": "2ba33eb6964dba7ac3a139ba8946e1ead45e1e4ae373bfcc2f27c72b3dc29bfe5a1ad5898cb2dc1ba90be40e063dc5e7",
+  "zip_crc_checked": true,
+  "manifest_digest_matched": true,
+  "apfs_container_magic_present": true,
+  "udif_footer_present": false,
+  "range_requests": 19,
+  "fetched_bytes": 8973867,
+  "image_signature_verified": false,
+  "filesystem_mounted": false,
+  "image_executed": false,
+  "binary_exported": false,
+  "populated_root_exists": false,
+  "phone_access": false,
+  "flash_clearance": "BLOCKED"
+}

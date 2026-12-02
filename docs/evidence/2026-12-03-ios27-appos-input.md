@@ -33,3 +33,38 @@ Actual component acquisition is **NOT RUN** until a hash-verified local receipt
 exists. Image signature/APFS seal validation, complete root assembly, host
 scratch/storage/delivery capacity, ownership/link fidelity, runtime and flashing
 remain separate requirements. No large Actions artifact or release is enabled.
+
+## Completed local component acquisition
+
+Source **75ffb5ffb2c4daaac5c569bc9eb78ec351e36f7e** acquired the fixed component
+locally at **2026-12-02 23:46 UTC** (recorded December 3).
+It fetched **8,973,867 bytes in 19 ranges**, inside the unchanged budgets.
+The complete **16,777,216-byte** output passed ZIP CRC, exact size and retained
+manifest SHA384. An independent local full-file readback reproduced that digest.
+
+The [reviewed receipt](2026-12-03-ios27-appos-local-01.json) reports APFS container
+magic and no UDIF footer: these exact bytes are a raw APFS-shaped component,
+not an already mounted/copied root. Its signature/seal and filesystem content/
+metadata fidelity have not been validated. No image was executed, mounted,
+uploaded or added to Git, and no phone accessed.
+
+Private bytes: `out/experiments/ios27-appos-input-01/AppOS.dmg`.
+Private acquisition/source/readback records:
+`out/experiments/ios27-appos-acquisition-01/`.
+The partial filename is absent after successful acceptance.
+
+## Full-root storage boundary
+
+A separate read-only query of only the current workspace filesystem found
+**9,694,375,936 free bytes**; the three compressed root inputs alone total
+**10,410,836,335 bytes**, before decrypted images and populated-root staging.
+This does not prove that every possible streaming strategy is impossible, but
+a complete local root/scratch/delivery plan is not established by this input.
+No other host volume or personal directory was enumerated and no file deleted.
+Private capacity record: `out/experiments/root-workspace-capacity-01/`.
+
+Standard public runner compute is free under the inspected
+[GitHub billing documentation](https://docs.github.com/en/billing/concepts/product-billing/github-actions);
+this must not be generalized into an unverified claim that large artifact
+storage/delivery is free. No new large artifact, paid runner/storage, repository
+deletion or broad local cleanup is enabled.
