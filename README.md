@@ -35,7 +35,7 @@ firmware-only failures remain separate. No money spent or phone writes performed
 
 The continuation has built real AARCH64 EFI applications and a 4 MiB firmware FD
 in isolated local workspaces; [actual FD inspection][efi-firmware] matched the
-selected loader and excluded Windows UFP applications. BootShim also built. **68
+selected loader and excluded Windows UFP applications. BootShim also built. **69
 project tests passed**; six upstream firmware checks also passed with completed
 fixtures, preserving their earlier failures. The [manual KDK inspection][kdk-inspector] failed its strict
 signature check; neither this nor a firmware build is an iOS 27 flash package.

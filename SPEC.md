@@ -204,3 +204,11 @@ native diagnostic must not be interpreted as either Apple authentication or
 forgery. A local, hash-matched DMG/package may be inspected for certificate
 metadata without executing/installing its contents. No trust relaxation, build,
 licence acceptance, credentials or hardware operation is part of this follow-up.
+
+The diagnostic run returned a successful native signature command and the exact
+expected Apple chain, but a different Apple-specific status class. Correct the
+parser's false-negative candidate by adding only the established exact
+`Status: signed Apple Software` class, with unchanged chain/command-success gates
+and explicit expired/unknown/duplicate-status negative tests. One post-fix native
+validation may exercise that exact case; any other output still fails closed.
+This corrects classification, not the trust or licensing requirement.

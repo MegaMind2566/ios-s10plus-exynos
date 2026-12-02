@@ -81,8 +81,9 @@ def require_apple_signature(text):
         "Software Update", "Apple Software Update Certification Authority", "Apple Root CA",
     ]
     if (len(statuses) != 1
-            or re.fullmatch(r"Status: signed by a certificate trusted by (macOS|Mac OS X)",
-                            statuses[0]) is None
+            or re.fullmatch(
+                r"Status: (signed Apple Software|signed by a certificate trusted by (macOS|Mac OS X))",
+                statuses[0]) is None
             or [name.strip() for name in chain] != expected_chain):
         raise InspectionError("signature_not_apple_trusted")
 
@@ -95,7 +96,7 @@ def signature_observation(text):
     allowed_words = set((
         "Status signed by a certificate trusted macOS Mac OS X developer issued Apple for "
         "distribution package installation current user has since expired is not signature "
-        "no the purpose of software valid"
+        "no the purpose of software Software valid"
     ).split())
     return {
         "status_count": len(statuses),

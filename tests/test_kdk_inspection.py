@@ -65,6 +65,21 @@ class KdkInspectionTests(unittest.TestCase):
                             kdk.download(path)
                             self.assertEqual(path.read_bytes(), data)
 
+    def test_native_apple_software_class_still_requires_the_exact_trusted_chain(self):
+        native = SIGNATURE.replace(
+            "signed by a certificate trusted by macOS", "signed Apple Software"
+        )
+        kdk.require_apple_signature(native)
+        for invalid in (
+            native.replace("signed Apple Software", "signed Apple Software EXTRA"),
+            native.replace("signed Apple Software", "signed by a certificate that has since expired"),
+            native.replace("1. Software Update", "1. Unknown Vendor"),
+            native.replace("Apple Root CA", "Untrusted Root"),
+            native + "Status: signed Apple Software\n",
+        ):
+            with self.assertRaisesRegex(kdk.InspectionError, "signature_not_apple_trusted"):
+                kdk.require_apple_signature(invalid)
+
     def fixture(self, expanded):
         for name in ("KDK.pkg", "KDK_SDK.pkg"):
             (expanded / name).mkdir(parents=True)

@@ -45,6 +45,35 @@ It still rejects the deliberately nonmatching trust output. **68 project tests
 passed**, zero skipped; both workflows passed actionlint. No acceptance predicate
 or workflow capability was broadened.
 
+## Actual diagnostic run and classification correction
+
+[Run 46793601447](https://github.com/MegaMind2566/ios-s10plus-exynos/actions/runs/46793601447),
+source `6cc4fdd9c2ac356d77d8a81013a0f9833c44b1d7`, passed all **68 tests**.
+The mirror size/hash verified, the native signature command returned 0 and the
+three chain names matched exactly; detach succeeded. Our parser still rejected
+the status. Its allowlisted status words were `Status`, `signed`, `Apple`, `OTHER`;
+no trusted timestamp was mentioned. No package expansion or kernel build ran.
+
+The initial test fixture modeled the generic `signed by a certificate trusted
+by macOS` result, but omitted `signed Apple Software`, an Apple-specific class
+shown in independent published `pkgutil` examples:
+[TidBITS](https://tidbits.com/2019/10/28/redownload-archived-macos-installers-to-address-expired-certificates/)
+and [Ask Different](https://apple.stackexchange.com/questions/283781/validate-signature-on-apple-updates).
+These corroborate the literal class, not this DMG's authenticity. Apple's CLI
+manual remains the source for the native command's validity/trust operation.
+
+The correction adds **only that exact status class**, while retaining successful
+native signature verification and the exact Apple Software Update chain.
+Expired, unknown, suffixed and duplicate status messages still fail. The new
+positive-class regression first failed against the old parser (RED). Native
+post-fix inspection is still required; none of these host fixtures authenticates
+the candidate or authorizes use of its contents.
+
+Local verification after the correction: **69 project tests passed**, zero
+skipped, including both native-success classes and all earlier rejection cases.
+Both workflows passed actionlint; workflow capabilities and the exact Apple chain
+were unchanged.
+
 7zip package `23.01+dfsg-11` SHA256:
 `0f79450d81e64326a862a8645ae1613890e486115101e51e41ca07d929388d87`;
 its notices remain local. This is a package-integrity observation, not a complete
