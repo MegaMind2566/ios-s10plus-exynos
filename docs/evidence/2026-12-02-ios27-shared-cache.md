@@ -42,3 +42,24 @@ AEA payload authentication and actual cache-prefix acquisition remain NOT RUN.
 The existing ipsw `dyld info` command requires a local cache; its ranged file
 extractor copies complete files. Neither is used to silently download a cache
 for this header-only task. A separate bounded sparse helper is the next slice.
+
+## Sparse transport and physical-file boundaries tested locally
+
+The original Go transport restricts requests to the fixed Apple archive, exact
+HEAD/range responses, 4-MiB individual ranges and aggregate 256-MiB / 1024-request
+budgets. The path selector ignores symlink aliases and requires exactly one
+physical regular cache among the two documented directory layouts. Output is a
+single 64-KiB prefix in a fresh owned directory, never a full cache copy.
+Explicit restoration-key selection refuses missing/ambiguous key identities;
+it does not enable an embedded-key or online lookup fallback.
+
+**Eleven original Go boundary tests passed** after RED on the missing functions,
+using the standard library only and no external network. Gofmt reported no diff.
+These are Windows host tests, not native AEA/APFS acquisition.
+
+The official Go **1.27.4** Windows archive was size/SHA256-verified and expanded
+only under ignored tooling output. Its BSD licence/PATENTS were retained, no
+global installation occurred, and telemetry was disabled in an owned isolated
+configuration. The pinned Darwin archive was also verified and exercised through
+the new extraction adapter locally, but its binaries were not executed here.
+Native reader-library compilation and actual prefix acquisition remain pending.

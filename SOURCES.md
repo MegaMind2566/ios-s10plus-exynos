@@ -389,6 +389,29 @@ defines the declared cache-set span, maximum slide and mapping fields. Its APSL
 notice was retained privately; only original inspector code and metadata are
 published. Prefix inspection is not validation of unread cache/subcache data.
 
+The sparse helper uses Go **1.27.4**, since the pinned ipsw module requires Go
+1.27 rather than the runner inventory's default 1.26. Official archive pins:
+
+- `go1.27.4.darwin-arm64.tar.gz`, 68,231,011 bytes, SHA256
+  `91a44a2b8a716600ad94a4f143e156116620db8828086a6e3602291be9bd0bb4`.
+- Local standard-library tests: `go1.27.4.windows-amd64.zip`, 79,077,744 bytes,
+  SHA256 `178ab98950ac69ab25069307dc6ade79f3816e414cce95b4da166a115cde1e7e`.
+
+Pins came from the [official release index](https://go.dev/dl/?mode=json).
+Go's BSD notice and PATENTS are retained with the isolated tools. The
+[official telemetry documentation](https://go.dev/doc/telemetry#configuration)
+backs `go telemetry off`; only the owned tool configuration is changed.
+No global tool installation or telemetry upload is enabled.
+
+The ipsw pin requires go-apfs **v1.0.33**, annotated tag
+`6973be2ceac525f81d5b38c14067b9738b15bc79`, resolving to
+**7276edc9498844cb9bc19708372f50b6af5983b8**. Its
+[`reader.go`](https://github.com/blacktop/go-apfs/blob/7276edc9498844cb9bc19708372f50b6af5983b8/reader.go)
+provides bounded `OpenReader`, physical directory/inode reads and `ReaderAt`
+access; SHA256 `531b73b203a582e235875b335bc076ff83d211847275445bcc6ca1e60ad7b3a9`.
+Its licence is **Apache-2.0**, not assumed to be the ipsw CLI's MIT licence.
+These sources/notices remain private external dependencies, not imported code.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party
