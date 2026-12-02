@@ -1009,6 +1009,14 @@ the inspected local host paths). The forthcoming separate native job must check
 that control before acquiring any selected function. No actual ABI result is
 claimed from synthetic fixtures or source comparison.
 
+The [separate opt-in native observation mode](evidence/2026-12-02-ios27-spawn-observations.md)
+is now wired through the existing sparse AEA/APFS acquisition after all family
+checks. Existing prefix/family modes do not acquire any function bodies.
+**232 Python / 27 Go tests** pass locally, including an original complete
+in-memory selected-function fixture. Workflow lint and gofmt pass. Next is one
+manual no-export native run; assembler output and actual 24B119 function
+observations must be checked before inferring an ABI mapping.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

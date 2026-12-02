@@ -26,6 +26,7 @@ def load(name, filename):
 
 input_probe = load("cache_input_probe", "ios27-input-probe.py")
 geometry = load("cache_geometry", "inspect-dyld-cache.py")
+spawn_contract = load("cache_spawn_contract", "ios27-spawn-observations.py")
 check = input_probe.check
 GO_URL = "https://go.dev/dl/go1.27.4.darwin-arm64.tar.gz"
 GO_SIZE = 68231011
@@ -38,9 +39,14 @@ HELPER_FILES = (
     "cache-prefix-transport.go", "cache-prefix-transport_test.go",
     "cache-prefix-files.go", "cache-prefix-files_test.go", "cache-prefix-main.go",
     "cache-family-metadata.go", "cache-family-metadata_test.go", "cache-family-probe.go",
+    "cache-spawn-reader.go", "cache-spawn-reader_test.go",
+    "cache-spawn-macho.go", "cache-spawn-macho_test.go",
+    "cache-spawn-symbols.go", "cache-spawn-symbols_test.go",
+    "cache-spawn-operands.go", "cache-spawn-operands_test.go", "cache-spawn-probe.go", "cache-spawn-probe_test.go",
 )
 PHASES = {"arguments", "archive_ranges", "systemos_envelope", "aea_authentication",
-          "systemos_apfs", "physical_cache_lookup", "cache_prefix", "cache_family_metadata"}
+          "systemos_apfs", "physical_cache_lookup", "cache_prefix", "cache_family_metadata",
+          "spawn_function_metadata"}
 HELPER_ERRORS = {
     "arguments_refused", "archive_request_refused", "archive_response_refused",
     "archive_read_budget_exceeded", "systemos_layout_refused", "systemos_prefix_mismatch",
@@ -53,6 +59,11 @@ HELPER_ERRORS = {
     "family_suffix_or_identity_refused", "family_member_header_refused", "family_member_table_refused",
     "family_member_mapping_refused", "family_slide_extent_refused", "family_member_mapping_overlap",
     "family_slide_header_refused", "family_member_vm_offset_refused", "family_global_mapping_overlap",
+    "spawn_read_extent_refused", "spawn_vm_mapping_refused", "spawn_image_table_refused",
+    "spawn_image_missing_or_ambiguous", "spawn_macho_commands_refused", "spawn_linkedit_extent_refused",
+    "spawn_install_identity_refused", "spawn_uleb_refused", "spawn_export_trie_refused",
+    "spawn_export_flags_refused", "spawn_export_missing", "spawn_function_starts_refused",
+    "spawn_export_not_function_start", "spawn_function_budget_refused", "spawn_operand_budget_refused",
 }
 
 
@@ -149,12 +160,14 @@ def validate_family_report(report):
     return report
 
 
-def validate_helper_report(report, family=False):
+def validate_helper_report(report, family=False, spawn=False):
     allowed = {"status", "phase", "binary_or_key_exported", "full_cache_read", "range_requests",
                "fetched_bytes", "image_format", "path_variant", "prefix", "error"}
-    if family:
+    if family or spawn:
         allowed.add("family")
         allowed.add("family_observation")
+    if spawn:
+        allowed.update(("spawn", "spawn_observation"))
     check(isinstance(report, dict) and set(report) <= allowed
           and isinstance(report.get("phase"), str) and report["phase"] in PHASES
           and report.get("binary_or_key_exported") is False and report.get("full_cache_read") is False,
@@ -170,6 +183,19 @@ def validate_helper_report(report, family=False):
         check(isinstance(report["error"], str) and report["error"] in HELPER_ERRORS, "helper_report_invalid")
     if "family" in report:
         validate_family_report(report["family"])
+    if "spawn" in report:
+        try:
+            spawn_contract.validate_report(report["spawn"])
+        except spawn_contract.SpawnError as error:
+            raise input_probe.build.ProbeError(str(error)) from None
+    if "spawn_observation" in report:
+        observed = report["spawn_observation"]
+        bounds = {"image_count": (0, 2**32-1), "target_index": (0, len(spawn_contract.TARGETS)-1),
+                  "function_starts_bytes": (1, 1 << 20), "exports_bytes": (1, 1 << 20)}
+        check(isinstance(observed, dict) and 0 < len(observed) <= len(bounds)
+              and set(observed) <= set(bounds), "spawn_observation_invalid")
+        for key, value in observed.items():
+            check(type(value) is int and bounds[key][0] <= value <= bounds[key][1], "spawn_observation_invalid")
     if "family_observation" in report:
         observed = report["family_observation"]
         keys = {"table_offset", "entry_count", "entry_bytes", "prefix_bytes", "file_bytes",
@@ -195,7 +221,8 @@ def validate_helper_report(report, family=False):
               and {"prefix", "path_variant", "image_format", "range_requests", "fetched_bytes"} <= set(report)
               and "error" not in report and report["range_requests"] > 0 and report["fetched_bytes"] >= 2172,
               "helper_report_invalid")
-        check(not family or "family" in report, "family_report_missing")
+        check(not (family or spawn) or "family" in report, "family_report_missing")
+        check(not spawn or "spawn" in report, "spawn_report_missing")
     return report
 
 
@@ -226,7 +253,7 @@ def run_command(output, env, args, phase, report, *, cwd=None, timeout=300, allo
     return result.returncode, log
 
 
-def collect(output, family=False):
+def collect(output, family=False, spawn=False):
     if not input_probe.build.host.collect()["metadata_checks_passed"]:
         return {"status": "FAILED", "error": "host_preflight_failed"}
     output = Path(output)
@@ -238,7 +265,8 @@ def collect(output, family=False):
     output.mkdir(parents=True, mode=0o700)
     report = {
         "status": "FAILED",
-        "scope": "fixed-systemos-cache-family-metadata" if family else "fixed-systemos-main-cache-prefix-only",
+        "scope": ("fixed-systemos-spawn-function-observations" if spawn else
+                  "fixed-systemos-cache-family-metadata" if family else "fixed-systemos-main-cache-prefix-only"),
         "commands": [],
         "ipsw_source": IPSW_SOURCE, "go_version": "1.27.4", "go_apfs_version": "1.0.33",
         "go_apfs_source": "7276edc9498844cb9bc19708372f50b6af5983b8",
@@ -264,6 +292,14 @@ def collect(output, family=False):
         for directory in ("home", "tmp", "go-cache", "go-modules", "go-path", "empty-template"):
             (output / directory).mkdir(mode=0o700)
         env = command_environment(output, go)
+        if spawn:
+            control = output / "operand-control.o"
+            run_command(output, env, ["/usr/bin/xcrun", "clang", "-target", "arm64-apple-macos11",
+                                     "-c", "-x", "assembler", str(ROOT / "tests/fixtures/spawn-operands.s"),
+                                     "-o", str(control)], "operand_assembler_control", report)
+            check(control.is_file() and not control.is_symlink() and control.stat().st_size <= 65536,
+                  "spawn_assembler_control_refused")
+            report["operand_assembler_control"] = spawn_contract.verify_control_object(control.read_bytes())
         run_command(output, env, [str(go), "telemetry", "off"], "go_telemetry_off", report)
         _, log = run_command(output, env, [str(go), "env", "GOTELEMETRY"], "go_telemetry_check", report)
         check(log.read_bytes().strip() == b"off", "go_telemetry_not_disabled")
@@ -295,12 +331,13 @@ def collect(output, family=False):
         tests = ["cache-prefix-transport.go", "cache-prefix-transport_test.go",
                  "cache-prefix-files.go", "cache-prefix-files_test.go",
                  "cache-family-metadata.go", "cache-family-metadata_test.go"]
+        tests += [name for name in HELPER_FILES if name.startswith("cache-spawn-")]
         _, log = run_command(output, env, [str(go), "test", "-mod=readonly", "-count=1", "-v", *tests],
                              "go_boundary_tests", report, cwd=helper_source, timeout=300)
         text = log.read_text()
-        check(len(re.findall(r"^--- PASS: ", text, re.MULTILINE)) == 16 and "--- SKIP:" not in text,
+        check(len(re.findall(r"^--- PASS: ", text, re.MULTILINE)) == 27 and "--- SKIP:" not in text,
               "go_test_count_mismatch")
-        report["go_boundary_tests_passed"] = 16
+        report["go_boundary_tests_passed"] = 27
         binary = output / "cache-prefix-reader"
         run_command(output, env, [str(go), "build", "-mod=readonly", "-buildvcs=false", "-trimpath",
                                  "-o", str(binary), "."], "go_helper_build", report, cwd=helper_source, timeout=600)
@@ -312,16 +349,19 @@ def collect(output, family=False):
               and (library / "LICENSE").is_file(), "apfs_reader_pin_mismatch")
         report["helper_sha256"] = input_probe.build.kdk.file_digest(binary)
         arguments = [str(binary), str(output / "keys.json"), str(output / "prefix")]
-        if family:
+        if spawn:
+            arguments.append("spawn")
+        elif family:
             arguments.append("family")
         code, log = run_command(output, env, arguments,
                                 "sparse_cache_prefix", report, timeout=300, allow_failure=True)
         with log.open("rb") as stream:
-            stream.seek(max(0, stream.seek(0, 2)-65536))
-            lines = stream.read(65536).splitlines()
+            maximum = 256*1024 if spawn else 65536
+            stream.seek(max(0, stream.seek(0, 2)-maximum))
+            lines = stream.read(maximum).splitlines()
         candidates = [json.loads(line) for line in lines if line.startswith(b'{"')]
         check(len(candidates) == 1, "helper_report_missing")
-        report["acquisition"] = validate_helper_report(candidates[0], family)
+        report["acquisition"] = validate_helper_report(candidates[0], family, spawn)
         check(code == 0 and report["acquisition"]["status"] == "READ_ONLY_CACHE_PREFIX_READ", "sparse_reader_failed")
         path = output / "prefix/cache-prefix.bin"
         check(path.is_file() and not path.is_symlink() and path.stat().st_size == 65536, "cache_prefix_file_invalid")
@@ -331,7 +371,9 @@ def collect(output, family=False):
         report["geometry"] = geometry.inspect(data, receipt["file_bytes"])
         check(input_probe.build.kdk.file_digest(go) == go_digest
               and input_probe.build.kdk.file_digest(binary) == report["helper_sha256"], "tool_bytes_changed")
-        report["status"] = "READ_ONLY_CACHE_GEOMETRY_CHECKED"
+        report["status"] = "READ_ONLY_SPAWN_FUNCTIONS_OBSERVED" if spawn else "READ_ONLY_CACHE_GEOMETRY_CHECKED"
+    except spawn_contract.SpawnError as error:
+        report["error"] = str(error)
     except (input_probe.build.ProbeError, geometry.CacheError) as error:
         report["error"] = str(error)
     except (OSError, ValueError):
@@ -343,14 +385,16 @@ def collect(output, family=False):
 def main(argv=None):
     parser = input_probe.build.Parser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path)
-    parser.add_argument("--family", action="store_true", help="Inspect member headers/slide metadata, never cache payloads.")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--family", action="store_true", help="Inspect member headers/slide metadata, never cache payloads.")
+    modes.add_argument("--spawn", action="store_true", help="Observe only fixed bounded spawn functions; no code export.")
     try:
         args = parser.parse_args(argv)
-        report = collect(args.output, args.family)
+        report = collect(args.output, args.family, args.spawn)
     except (OSError, ValueError):
         report = {"status": "FAILED", "error": "cache_probe_io_error"}
     print(json.dumps(report, sort_keys=True))
-    return 0 if report["status"] == "READ_ONLY_CACHE_GEOMETRY_CHECKED" else 1
+    return 0 if report["status"] in ("READ_ONLY_CACHE_GEOMETRY_CHECKED", "READ_ONLY_SPAWN_FUNCTIONS_OBSERVED") else 1
 
 
 if __name__ == "__main__":

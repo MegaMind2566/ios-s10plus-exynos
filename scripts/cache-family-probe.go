@@ -13,7 +13,7 @@ import (
 	"github.com/blacktop/go-apfs/types"
 )
 
-func probeCacheFamily(filesystem *apfs.Reader, main *apfs.File, variant int, observed map[string]any) (map[string]any, error) {
+func probeCacheFamily(filesystem *apfs.Reader, main *apfs.File, variant int, observed map[string]any, view *spawnView) (map[string]any, error) {
 	prefix := make([]byte, 65536)
 	if _, err := io.ReadFull(io.NewSectionReader(main, 0, int64(len(prefix))), prefix); err != nil {
 		return nil, err
@@ -42,6 +42,9 @@ func probeCacheFamily(filesystem *apfs.Reader, main *apfs.File, variant int, obs
 		return nil, err
 	}
 	mappings := append([]familyMapping(nil), initial.Mappings...)
+	if view != nil {
+		view.Members = append(view.Members, spawnMember{main, main.Size, initial.Mappings})
+	}
 	directory := uint64(types.ROOT_DIR_INO_NUM)
 	parts := cachePaths[variant]
 	for _, name := range parts[:len(parts)-1] {
@@ -125,6 +128,9 @@ func probeCacheFamily(filesystem *apfs.Reader, main *apfs.File, variant int, obs
 			return nil, errors.New("family_member_vm_offset_refused")
 		}
 		mappings = append(mappings, info.Mappings...)
+		if view != nil {
+			view.Members = append(view.Members, spawnMember{file, file.Size, info.Mappings})
+		}
 		headerBytes += len(data)
 		digest.Write(data)
 		if err := readSlides(file, info.Slides); err != nil {

@@ -5,12 +5,16 @@ import json
 from pathlib import Path
 import struct
 import unittest
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location("spawn_probe", ROOT / "scripts/ios27-spawn-observations.py")
 spawn = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(spawn)
+CACHE_SPEC = importlib.util.spec_from_file_location("spawn_cache_probe", ROOT / "scripts/ios27-cache-probe.py")
+cache = importlib.util.module_from_spec(CACHE_SPEC)
+CACHE_SPEC.loader.exec_module(cache)
 
 
 class SpawnObservationTests(unittest.TestCase):
@@ -80,6 +84,51 @@ class SpawnObservationTests(unittest.TestCase):
         source = (ROOT / "scripts/cache-spawn-probe.go").read_text()
         for symbol in spawn.TARGETS:
             self.assertEqual(source.count('"' + symbol + '"'), 1)
+
+    def test_spawn_mode_requires_both_verified_family_and_fixed_function_metadata(self):
+        family = json.loads((ROOT / "docs/evidence/2026-12-02-ios27-cache-family-native-03.json").read_text())["family"]
+        report = {
+            "status": "READ_ONLY_CACHE_PREFIX_READ", "phase": "cache_prefix", "binary_or_key_exported": False,
+            "full_cache_read": False, "range_requests": 120, "fetched_bytes": 64 << 20,
+            "image_format": "naked_apfs", "path_variant": 0, "family": family, "spawn": self.report_fixture(),
+            "prefix": {"file_bytes": 802816, "prefix_bytes": 65536, "prefix_sha256": "a"*64},
+        }
+        self.assertEqual(cache.validate_helper_report(report, spawn=True), report)
+        with self.assertRaises(cache.input_probe.build.ProbeError):
+            cache.validate_helper_report(report, family=True)
+        for key in ("spawn", "family"):
+            changed = dict(report)
+            del changed[key]
+            with self.assertRaises(cache.input_probe.build.ProbeError):
+                cache.validate_helper_report(changed, spawn=True)
+
+    def test_failed_spawn_diagnostics_remain_bounded_numeric_observations(self):
+        report = {"status": "FAILED", "phase": "spawn_function_metadata", "error": "spawn_export_missing",
+                  "binary_or_key_exported": False, "full_cache_read": False,
+                  "spawn_observation": {"image_count": 1000, "target_index": 3, "exports_bytes": 2048}}
+        self.assertEqual(cache.validate_helper_report(report, spawn=True)["status"], "FAILED")
+        for key, value in (("target_index", 7), ("image_count", True), ("raw_bytes", "private-fixture")):
+            with self.assertRaises(cache.input_probe.build.ProbeError):
+                cache.validate_helper_report({**report, "spawn_observation": {**report["spawn_observation"], key: value}}, spawn=True)
+
+    def test_spawn_wrong_host_stops_before_control_or_download(self):
+        with patch.object(cache.input_probe.build.host, "collect", return_value={"metadata_checks_passed": False}), \
+                patch.object(cache, "run_command") as command, patch.object(cache, "fetch_systemos_prefix") as prefix:
+            self.assertEqual(cache.collect(ROOT / "out/refused-spawn-fixture", spawn=True)["status"], "FAILED")
+        command.assert_not_called()
+        prefix.assert_not_called()
+
+    def test_spawn_workflow_is_separate_manual_public_and_has_no_binary_upload(self):
+        prefix = json.loads((ROOT / ".github/workflows/ios27-cache-probe.yml").read_text())
+        actual = json.loads((ROOT / ".github/workflows/ios27-spawn-probe.yml").read_text())
+        expected = json.loads(json.dumps(prefix))
+        expected["name"] = "Read-only iOS 27 spawn-function observations"
+        expected["jobs"]["inspect"]["steps"][2] = {
+            "name": "Inspect only fixed spawn functions after assembler and family checks",
+            "run": "python3 scripts/ios27-cache-probe.py --output out/ios27-spawn-01 --spawn",
+            "timeout-minutes": 12,
+        }
+        self.assertEqual(actual, expected)
 
 
 if __name__ == "__main__":

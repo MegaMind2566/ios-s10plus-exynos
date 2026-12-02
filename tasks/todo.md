@@ -290,6 +290,9 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
     16 Go tests, zero artifacts. Payload/signature/runtime acceptance not inferred.
   - [ ] Actual spawn-attribute setter/layout evidence and bounded B2L adaptation,
     without discarding unknown fields or copying external patches speculatively.
+    Original bounded fixed-function probe now implemented; 232 Python / 27 Go
+    local tests, including end-to-end in-memory acquisition. Separate no-export
+    native assembler/actual-function evidence is next. Kernel ABI unchanged.
 - [x] **20. Temporary encrypted kernel delivery**
   - Acceptance: one encrypted-only GitHub artifact, local full authentication and
     own-run hash/size/header checks, then removal of only that temporary artifact.

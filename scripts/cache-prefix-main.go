@@ -62,7 +62,7 @@ func acquire(args []string, report map[string]any) (err error) {
 		}
 	}()
 	report["phase"] = "arguments"
-	if len(args) != 2 && (len(args) != 3 || args[2] != "family") {
+	if len(args) != 2 && (len(args) != 3 || (args[2] != "family" && args[2] != "spawn")) {
 		return errors.New("arguments_refused")
 	}
 	transport := &http.Transport{DisableCompression: true, ResponseHeaderTimeout: 30 * time.Second, MaxConnsPerHost: 2}
@@ -153,7 +153,11 @@ func acquire(args []string, report map[string]any) (err error) {
 	if len(args) == 3 {
 		report["phase"] = "cache_family_metadata"
 		observed := map[string]any{}
-		family, err := probeCacheFamily(filesystem, file, variant, observed)
+		var view *spawnView
+		if args[2] == "spawn" {
+			view = &spawnView{}
+		}
+		family, err := probeCacheFamily(filesystem, file, variant, observed, view)
 		if len(observed) > 0 {
 			report["family_observation"] = observed
 		}
@@ -161,6 +165,18 @@ func acquire(args []string, report map[string]any) (err error) {
 			return err
 		}
 		report["family"] = family
+		if view != nil {
+			report["phase"] = "spawn_function_metadata"
+			observation := map[string]any{}
+			spawn, err := probeSpawn(view, file, file.Size, observation)
+			if len(observation) > 0 {
+				report["spawn_observation"] = observation
+			}
+			if err != nil {
+				return err
+			}
+			report["spawn"] = spawn
+		}
 		report["phase"] = "cache_prefix"
 	}
 	report["status"] = "READ_ONLY_CACHE_PREFIX_READ"
@@ -177,7 +193,12 @@ func errorCategory(err error) string {
 		"family_suffix_refused", "family_suffix_or_identity_refused", "family_member_header_refused",
 		"family_member_table_refused", "family_member_mapping_refused", "family_slide_extent_refused",
 		"family_member_mapping_overlap", "family_slide_header_refused", "family_member_vm_offset_refused",
-		"family_global_mapping_overlap"} {
+		"family_global_mapping_overlap", "spawn_read_extent_refused", "spawn_vm_mapping_refused",
+		"spawn_image_table_refused", "spawn_image_missing_or_ambiguous", "spawn_macho_commands_refused",
+		"spawn_linkedit_extent_refused", "spawn_install_identity_refused", "spawn_uleb_refused",
+		"spawn_export_trie_refused", "spawn_export_flags_refused", "spawn_export_missing",
+		"spawn_function_starts_refused", "spawn_export_not_function_start",
+		"spawn_function_budget_refused", "spawn_operand_budget_refused"} {
 		if strings.Contains(err.Error(), code) {
 			return code
 		}
