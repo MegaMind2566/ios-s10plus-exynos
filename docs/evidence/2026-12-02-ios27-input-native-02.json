@@ -1,0 +1,34 @@
+{
+  "run_id": 46897164744,
+  "source_commit": "fb80434be3454bf6898ea5737635b96cfbdbca7e",
+  "conclusion": "success",
+  "completed_at_utc": "2026-12-02T13:58:28Z",
+  "native_project_tests_passed": 168,
+  "status": "READ_ONLY_INPUT_FILES_CHECKED",
+  "ranged_extract_exit_status": 0,
+  "artifact_count": 0,
+  "public_restore_key_source": {
+    "https_host": "fcs-keys-pub-prod.cdn-apple.com",
+    "redirect_hops": 1
+  },
+  "actual_files": {
+    "product_version": "27.2",
+    "product_build": "24B119",
+    "system_version_bytes": 571,
+    "system_version_sha256": "0d4e7a14fb34a28716c429b85555b14e2456e5ae37ec849d5c34caf42c6dea9d",
+    "launchd_bytes": 639568,
+    "launchd_sha256": "0776cff26027264644dbf7a36049e8bc9c10fa296a787d1c62f174ccccaf40d3",
+    "launchd_cpu_subtype": "ARM64E",
+    "launchd_execution": "NOT_RUN",
+    "abi_compatibility": "NOT_CHECKED",
+    "flash_clearance": "BLOCKED"
+  },
+  "full_archive_verified": false,
+  "apfs_seal_verified": false,
+  "binary_or_key_exported": false,
+  "filesystem_mounted": false,
+  "owner_age_identity_in_runner": false,
+  "ios_runtime": "NOT_RUN",
+  "phone_access": false,
+  "flash_clearance": "BLOCKED"
+}

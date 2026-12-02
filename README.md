@@ -84,8 +84,10 @@ The extended receiver gates passed **151 local project tests**.
 The next [read-only iOS 27 input slice][ios27-input] uses a pinned sparse reader,
 not a full-image swap. The first native probe passed **163 tests**, then refused
 Apple's FCS redirect before extraction. The exact one-hop HTTPS correction passed
-**168 local tests**; native SystemVersion/launchd acquisition remains pending.
-No new phone write or iOS 27 runtime is claimed.
+**168 local tests**. The corrected native run also passed **168 tests**, checked
+the actual **27.2/24B119 plist and ARM64e launchd**, and produced zero artifacts.
+Loading/cache/spawn contracts and the root filesystem remain open; no phone
+write or iOS 27 runtime is claimed.
 
 The initial [metadata-only workflow][preflight] established host availability,
 not a kernel build route at that time. It [passed once][preflight-evidence]:

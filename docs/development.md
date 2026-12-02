@@ -833,6 +833,14 @@ guards. Its real local HTTP-200 control read no response body. See the
 [failed-run/redirect evidence](evidence/2026-12-02-ios27-ranged-input.md).
 Publish that correction before one new native dispatch; do not retry the old SHA.
 
+That corrected follow-up, **46897164744** at
+**fb80434be3454bf6898ea5737635b96cfbdbca7e**, succeeded with 168 native tests.
+The real 571-byte plist reports **27.2/24B119**; the real 639,568-byte launchd has
+an ARM64e execute header. Their hashes, exact one-hop FCS source and zero-artifact
+result are in the [native record](evidence/2026-12-02-ios27-input-native-02.json).
+These Apple files existed only in the no-export runner work area; only metadata
+was retrieved locally. No ABI or runtime compatibility follows from their headers.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

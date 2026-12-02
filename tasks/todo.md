@@ -233,6 +233,10 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
     refused the actual FCS 301 before tool acquisition/extraction; zero artifacts.
     The exact same-key HTTPS one-hop correction passed 17 focused / 168 full
     tests and a local HTTP-200/no-body control. Corrected native result pending.
+  - Corrected native probe 46897164744 succeeded: 168 tests, exact one-hop FCS,
+    actual 27.2/24B119 plist (571 bytes) and ARM64e launchd (639,568 bytes), zero
+    artifacts. No binary/key export or Apple-program execution. Loading/cache/
+    spawn ABI, complete root, first process and UI remain unverified.
 - [x] **20. Temporary encrypted kernel delivery**
   - Acceptance: one encrypted-only GitHub artifact, local full authentication and
     own-run hash/size/header checks, then removal of only that temporary artifact.

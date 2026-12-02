@@ -113,3 +113,28 @@ request using the corrected handler followed exactly one allowed hop to HTTP
 **200**, without reading its body. That proves the observed redirect handling,
 not key acceptance, native extraction or iOS 27 compatibility. One diagnosed
 native follow-up is next; no full-image fallback or runtime guard changes.
+
+## Completed native actual-file acquisition
+
+[Run 46897164744](https://github.com/MegaMind2566/ios-s10plus-exynos/actions/runs/46897164744)
+used **fb80434be3454bf6898ea5737635b96cfbdbca7e** and completed successfully at
+**13:58:28 UTC**. All **168 native tests** passed. The fixed prefix and exact
+one-hop FCS policy passed; the pinned CLI extracted the two requested files with
+exit **0**. Its digest was rechecked after execution. Actual file inspection
+reported:
+
+- SystemVersion.plist: **27.2 / 24B119**, **571 bytes**, SHA256
+  `0d4e7a14fb34a28716c429b85555b14e2456e5ae37ec849d5c34caf42c6dea9d`.
+- launchd: **639,568 bytes**, Mach-O ARM64e executable header, SHA256
+  `0776cff26027264644dbf7a36049e8bc9c10fa296a787d1c62f174ccccaf40d3`.
+
+The [reviewed native record](2026-12-02-ios27-input-native-02.json) matches the
+actual retained report/log/metadata and **zero-artifact** API response under
+`out/experiments/ios27-input-native-02/`. Native raw Apple files and public
+restore-key material were not exported to this PC or GitHub artifacts. No
+extracted Apple program was executed, image mounted or phone accessed.
+
+This is actual sparse file acquisition and bounded version/header inspection,
+not full archive/seal/signature validation, cache/spawn ABI compatibility,
+first-process execution or a prepared root filesystem. The next slice must
+inspect loading/launch-cache contracts before changing any baseline runtime gate.
