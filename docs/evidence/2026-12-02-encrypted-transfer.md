@@ -109,3 +109,40 @@ Four focused tests were observed RED before implementation. GREEN: 11 focused /
 **151 full project tests**, zero skipped. Removing the ciphertext digest gate
 was detected by the receipt test. These are local receiver changes; the dispatched
 job still uses its original 147-test source, not this later receiver revision.
+
+## Completed actual delivery and exact-artifact deletion
+
+Run **46881723402** completed successfully at **12:53:46 UTC**. The preserved
+actual metadata/log/report confirm its dispatch commit, **147 native tests**,
+all build phases, unchanged source inputs and real-loader parser acceptance.
+The [reviewed delivery record](2026-12-02-kernel-delivery-01.json) records this
+run's own hashes; neither earlier kernel hash was substituted.
+
+Exactly one `sealed-kernel` artifact existed: **15606371110**. Its bounded ZIP
+download matched GitHub's archive digest; its single `kernel.age` also matched
+the driver's independent ciphertext size/hash and selected recipient fingerprint.
+The pinned Windows age executable authenticated the complete file into the
+owner-only local output. Plaintext size/hash/header all matched the same run.
+No private identity or plaintext was uploaded.
+
+The actual delivered kernel was then checked locally using the unchanged pinned
+EFI parser compiled with fatal ASan/UBSan on Linux x86_64. It accepted the same
+**10 segments and entry/span** as the native runner. A copy with corrupt magic
+was rejected with exit 1 / parser result -1; the received original remained
+unchanged. This is parser execution, **not execution of the ARM64 kernel**.
+
+Only after these checks, artifact **15606371110** was deleted at **12:57:13 UTC**:
+DELETE returned **204**, subsequent GET returned **404**, and that run's artifact
+list returned **zero**. No historical run, source history or failed evidence was
+deleted. This verifies removal from the artifact API, not erasure of logs,
+caches, backups or external copies. The private identity and local evidence
+remain protected and retained.
+
+A subsequent strict Windows ACL recheck found that the newly created receipt
+child directory had a separate protected DACL rather than inheriting the
+owner-only private parent. The private identity's ACL was already owner-only.
+Only that owned receipt directory and its three known output files were changed
+to inherit the protected parent. Final checks passed for identity, kernel and
+packaged outputs; kernel hashes/content were unchanged. The initial ACL failure,
+bounded diagnostic and repair result are retained privately. No key contents
+were read/exported during the ACL check.

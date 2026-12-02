@@ -202,13 +202,22 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
   - Partial result: real 4 MiB FD, exact embedded-loader match, Windows UFP
     exclusions verified from FFS bytes; 112-byte BootShim built. No kernel,
     BOOT package or verified target/recovery yet.
-  - Current USB observation: no matching Download-mode interface; do not infer
+  - Earlier USB observation: no matching Download-mode interface; do not infer
     the earlier connection is still present or that model/layout is verified.
   - Fresh FD/loader/shim checks passed; DTB matched the pinned board-overlay blob.
     A real 4,573,184-byte Android prefix was built/checked, without XNU/trailer or
     a flash archive. Independent BOOT container checks have eight focused tests;
     no complete real package has been inspected. The 11:03 UTC USB query again
     found zero matching Download-mode interfaces.
+  - Actual continuation: the authenticated received kernel is now in a complete
+    **23,552,376-byte BOOT**; independent component/container/TAR readback passed.
+    A BOOT-only TAR remains explicitly NOT-FLASH-CLEARED. The supplied original
+    stock set passed full checksum checks and provides actual BOOT/recovery/PIT
+    reference bytes. Both stock image lengths support the same 4096-byte unit;
+    the candidate fits the offline reference, not a verified live capacity.
+  - Reconnected at 12:45 UTC: two Samsung Download-mode interfaces, status OK.
+    OEM unlock is reaffirmed by the owner; live model/SWREV/layout and a tested
+    recovery transport remain open. No driver change or phone write.
 - [ ] **19. Actual iOS 27 userspace/ABI integration**
   - Acceptance: verified real 27.x system/root inputs, matching loader/kernel/
     launch-cache/ABI contracts and actual first-process/UI evidence on the target.
@@ -216,10 +225,12 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
     seven bounded ranges; no full IPSW, payload extraction or ABI changes.
     Baseline shared-region/spawn/helper gates require further verification.
   - Kernel-only builds and offline BOOT checks cannot complete this task.
-- [ ] **20. Temporary encrypted kernel delivery**
+- [x] **20. Temporary encrypted kernel delivery**
   - Acceptance: one encrypted-only GitHub artifact, local full authentication and
     own-run hash/size/header checks, then removal of only that temporary artifact.
     No promise of erasing all traces and no plaintext/private-key publication.
-  - Partial result: verified age hybrid round-trip/tamper controls; partial-output
-    failures retained privately. Original crypto/receipt guards and the separate
-    bounded workflow are implemented; actual native upload/receipt pending.
+  - Actual result: run 46881723402 passed 147 native tests, rebuilt/validated the
+    baseline and uploaded exactly one encrypted file. Local full authentication,
+    own-run hash/size/header and actual fatal-sanitizer EFI parsing passed.
+    Artifact 15606371110 was deleted only afterward (204, then 404 / zero remaining).
+    Private identity stayed local; historical runs/evidence were not removed.

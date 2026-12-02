@@ -12,8 +12,12 @@ The owner reports stock firmware, an unlocked bootloader and **Download/Odin
 mode**, correcting the earlier recovery description. The initial Windows query
 found Samsung USB interfaces and ADB found no transport. A later
 [read-only query][current-device] found no matching Download-mode interface.
-Model, firmware and partition layout remain unverified. No phone writes, mode
-changes or driver changes were made.
+After reconnection, the **12:45 UTC** query again found two matching interfaces
+with status OK. Model, firmware and live partition layout remain unverified.
+No phone writes, mode changes or driver changes were made.
+The owner's local **G975FXXUHHXJ1** stock set has now passed complete archive
+checksum checks; its BOOT/recovery/PIT are inspected [offline][stock-reference].
+This is a concrete recovery input, not a tested restoration or a live identity read.
 
 An external project for this exact model reports partial **iOS 26.6.2** boot,
 UI and touch. A separate Qualcomm project reports iOS 27.2 boot. Neither is
@@ -21,9 +25,10 @@ proof that iOS 27 works on this handset. See the [pinned sources](SOURCES.md).
 
 ## Next step
 
-Receive the validated baseline kernel through the approved encrypted-only route,
-then inspect the complete BOOT container. iOS 27 userspace/ABI integration,
-input-use clearance and live target/capacity/recovery verification remain open.
+The baseline kernel has been received/authenticated and a real
+[23,552,376-byte BOOT image plus local TAR candidates][complete-boot] built and
+independently read back. Next: iOS 27 userspace/ABI integration and live
+target/capacity/recovery verification. Input-use clearance remains unclaimed.
 A kernel-only package is a prerequisite experiment, not the requested iOS 27
 installer or a working handset image.
 
@@ -66,13 +71,16 @@ aborted, while supported fatal ASan/UBSan controls worked. Loader acceptance
 was subsequently verified in the fourth native run: **10 real kernel segments
 accepted**, all **131 native project tests passed**, original inputs unchanged.
 No kernel runtime or iOS boot follows from parser acceptance.
-The separate BOOT-container checks passed **123 local project tests**; only its
-real Android prefix exists locally, without a kernel trailer or flash archive.
+The separate BOOT-container checks initially passed **123 local project tests**;
+the later complete image now contains the authenticated real XNU trailer.
 The owner approved a temporary **encrypted-only GitHub artifact** handoff.
 Its [transfer controls](docs/evidence/2026-12-02-encrypted-transfer.md) keep the
 private key only on this PC and reject partial authentication; deletion is not
-a guarantee of complete erasure. No ciphertext delivery has run yet.
-The new delivery/archive/workflow gates passed **147 local project tests**.
+a guarantee of complete erasure. Delivery run **46881723402** passed **147 native
+tests**; the same kernel then passed local fatal-ASan/UBSan EFI parsing.
+Only its temporary encrypted artifact was removed after verified receipt
+(DELETE 204, GET 404). No plaintext image or private identity was published.
+The extended receiver gates passed **151 local project tests**.
 
 The initial [metadata-only workflow][preflight] established host availability,
 not a kernel build route at that time. It [passed once][preflight-evidence]:
@@ -97,3 +105,5 @@ project licence has been selected yet; public visibility is not a licence.
 [sdk-inventory]: docs/evidence/2026-12-02-sdk-inventory.md
 [compiler-runtime]: docs/evidence/2026-12-02-compiler-runtime.md
 [private-compilation]: docs/evidence/2026-12-02-private-compilation.md
+[complete-boot]: docs/evidence/2026-12-02-complete-boot.md
+[stock-reference]: docs/evidence/2026-12-02-stock-recovery-reference.md

@@ -1,6 +1,20 @@
 # Development audit - 2026-12-02
 
-## Verdict
+## Latest continuation checkpoint
+
+The baseline kernel has now been delivered through authenticated hybrid
+encryption and rechecked locally by the real EFI parser under fatal ASan/UBSan.
+A **23,552,376-byte complete BOOT** and private TAR candidates were built and
+independently read back. The temporary ciphertext artifact was then removed.
+See [delivery](evidence/2026-12-02-kernel-delivery-01.json),
+[actual packaging](evidence/2026-12-02-complete-boot.md) and
+[owner-supplied stock recovery inputs](evidence/2026-12-02-stock-recovery-reference.md).
+
+This is still the **kernel-only baseline**, not iOS 27. Live target/layout,
+verified recovery transport, input-use clearance and actual 27.x userspace/ABI/
+runtime remain open. No phone writes or driver changes have occurred.
+
+## Initial audit verdict (before the later builds)
 
 **GO for further controlled research; NO-GO for building/flashing a trusted
 image now.** The exact-device source contains real loader, instruction-compatibility,
@@ -708,6 +722,15 @@ parser against the delivered bytes. Only after verified receipt may that one
 temporary GitHub artifact be removed. The runner's input/source identity is the
 dispatch commit, not a later local receiver commit.
 
+The delivery has now completed. Exactly one encrypted artifact was downloaded
+with bounded reads and both ZIP/ciphertext digest checks, authenticated locally
+and rechecked with that run's own plaintext hash/size/header. The actual pinned
+EFI parser accepted the delivered bytes under fatal sanitizers on Linux, with
+matching native geometry and a real corrupt-magic negative control.
+Artifact **15606371110 only** was removed after receipt: DELETE 204, GET 404,
+zero remaining run artifacts. The private key/raw logs and historical evidence
+remain intact. This is not a trace-erasure guarantee.
+
 ## Independent BOOT-container slice
 
 The [offline container evidence](evidence/2026-12-02-boot-container.md) records
@@ -742,6 +765,42 @@ kernel but aborted in the sanitized inspector, as recorded above.
 No local kernel or authorized private binary-delivery route exists yet; no
 complete package is claimed. The 11:03 UTC USB query again found zero matching
 Download-mode interfaces; target/recovery verification remains open.
+
+After the owner reconnected, the **12:45:53 UTC** query found two matching
+Samsung Download-mode interfaces (USB/Modem, status OK). The
+[current-device record](evidence/2026-12-02-current-device.md) retains the earlier
+zero results separately. The owner reaffirmed OEM unlock but could not supply
+PRODUCT NAME/RP SWREV. Current driver services are Samsung/Modem, not a confirmed
+libusb transport. No PIT was read or driver replaced; live model/BOOT geometry
+and a compatible stock recovery package remain prerequisites, not inferred facts.
+
+## Complete baseline package and stock reference
+
+The [actual package experiment](evidence/2026-12-02-complete-boot.md) now uses the
+authenticated local kernel, not synthetic bytes or a previous run's hash.
+The reviewed unchanged upstream packager rebuilt the expected shim, reproduced
+the retained prefix, appended a fresh full seed and XNU, and completed with exit 0.
+Independent BOOT/FD checks and exact image/TAR readback passed. No source was
+retargeted and no userspace bootstrap was enabled.
+
+Local paths, all ignored and owner-protected:
+
+- `out/private-transfer/recipient-01/kernel-receipt-01/kernel.macho`
+- `out/private-transfer/recipient-01/offline-boot-01/boot.img`
+- `out/private-transfer/recipient-01/offline-boot-01/baseline-BOOT-only.NOT-FLASH-CLEARED.tar`
+
+The upstream research TAR also contains `manifest.json`; do not assume that is
+an Odin-accepted flash member. The separate transfer TAR has only `boot.img`.
+Neither archive's handset/Odin acceptance has run. The independent stock PIT
+comparison fits the image against the original reference, **not a live layout**.
+
+The owner supplied the original installed **G975FXXUHHXJ1** set. Complete
+AP/BL/CP/CSC checksum checks, bounded actual LZ4 component decoding and offline
+PIT field reads are recorded in the
+[stock evidence](evidence/2026-12-02-stock-recovery-reference.md). The same
+4096-byte unit is supported independently by the stock BOOT and recovery lengths.
+No live model/SWREV/PIT match or restoration was tested. Do not send the stock
+PIT, replace drivers, repartition, downgrade or touch EFS/radio as a shortcut.
 
 ## iOS 27 inputs remain a separate milestone
 

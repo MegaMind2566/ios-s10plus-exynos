@@ -26,3 +26,25 @@ interfaces matching the previous Download-mode prefix. Output was restricted
 to UTC time, scope/count and false write/model/layout-verification booleans.
 No device identifier, raw listing, ADB command, driver change, mode change or
 handset write was performed. Live target/layout/recovery remain unverified.
+
+## Reconnection: 12:45:53 UTC
+
+The bounded query at **12:42:54 UTC** still found zero matching interfaces. The
+owner then confirmed reconnecting in Download/Odin. The new query at
+**12:45:53 UTC** found **two** matching Samsung interfaces, classes **USB** and
+**Modem**, both status **OK**. They are two interfaces, not evidence of two phones.
+
+A separate bounded driver-service query at **12:46:53 UTC** returned
+`dg_ssudbus` and `Modem`; these are generic driver names, not device identifiers.
+No WinUSB/libusb binding of this handset was established. A host-tool check
+found neither `heimdall` nor `usbipd` on PATH. The presence of Windows' generic
+WinUSB driver elsewhere does not mean this handset uses it.
+
+The owner reaffirmed bootloader/OEM unlock but could not provide the other
+Download-screen fields. This remains owner-reported: PRODUCT NAME, RP SWREV,
+firmware identity, live PIT/GPT/BOOT capacity and a concrete compatible stock
+recovery package are still unverified. The USB VID/PID is not a model identifier.
+
+Only present-device/service metadata was read. No modem command, Odin handshake,
+PIT read, driver replacement, USB rebinding, mode change or handset write ran.
+No instance IDs, serials, IMEI, DID or raw device listing were published.

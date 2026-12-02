@@ -372,3 +372,21 @@ implementation may upload only a **previously encrypted** kernel artifact:
 - Remove only the new temporary encrypted artifact after verified receipt.
   Do not promise complete erasure or rewrite historical failures. No handset
   write, iOS 27 acceptance or spending follows from this transfer authorization.
+
+## Owner-supplied stock reference and actual offline packaging
+
+The owner identified the original currently installed firmware in the local
+Downloads/Odin folder. Bounded read-only archive/component inspection is within
+the continuing target/recovery work: retain the originals, verify complete
+checksums, inspect only needed BOOT/recovery/vbmeta/S-Boot/PIT bytes, and never
+execute/upload firmware or its bundled Odin/DLLs. Treat the installed-version
+statement as owner-reported until live verification. An archive MD5 or expected
+build string is not Samsung signature authentication.
+
+The authenticated delivered kernel may be packaged offline with the verified
+FD/loader/DTB and a fresh OS-generated seed. Independently check the real
+container, component hashes, exact trailer and archive readback. A stock PIT
+capacity calculation remains an **offline reference**, not live layout evidence.
+Retain an explicit NOT-FLASH-CLEARED filename/status for transfer candidates.
+Neither stock inputs nor a complete baseline package establish the requested
+iOS 27 userspace/ABI/runtime, or authorize driver replacement/repartition.

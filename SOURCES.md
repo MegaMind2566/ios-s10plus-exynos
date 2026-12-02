@@ -324,6 +324,34 @@ deletion are not confidentiality/erasure guarantees; only pre-upload encryption
 protects stored kernel content. The new job is restricted to public repositories
 and a standard runner under the official GitHub Actions billing rules.
 
+For the reconnect/layout investigation only, Heimdall upstream
+`3997d5cc607e6c603c6e7c0d07e42e9868c62af2` was inspected at
+[`DetectAction.cpp`](https://github.com/Benjamin-Dobell/Heimdall/blob/3997d5cc607e6c603c6e7c0d07e42e9868c62af2/heimdall/source/DetectAction.cpp),
+[`PrintPitAction.cpp`](https://github.com/Benjamin-Dobell/Heimdall/blob/3997d5cc607e6c603c6e7c0d07e42e9868c62af2/heimdall/source/PrintPitAction.cpp)
+and `BridgeManager.cpp`. Their MIT notices were read; no code was imported,
+binary acquired or command executed. Enumeration-only detection does not prove
+model/layout. Device PIT reading starts an Odin session and reboots by default
+unless explicitly prevented; verbose USB output can expose serial numbers.
+This preliminary source review does not establish a safe complete acquisition
+recipe or compatible Windows driver binding, and grants no flash clearance.
+
+The owner-supplied G975FXXUHHXJ1 stock set is an offline reference, not a new
+redistribution dependency. Its actual archive/RBS-MD5 and bounded component/PIT
+checks are recorded in the [stock evidence](docs/evidence/2026-12-02-stock-recovery-reference.md).
+The PIT field layout was compared with the same Heimdall pin's
+`libpit/source/libpit.h` and `libpit.cpp`; no implementation was imported and
+no universal UFS sector size or live geometry was assumed.
+
+Existing Linux liblz4 1.9.4 decoded complete standard frames using its documented
+`LZ4F_createDecompressionContext` / `LZ4F_decompress` API with default checksum
+verification. Its installed BSD-2-Clause notice was retained; no new binary was
+downloaded or installed. Current official LZ4 frame documentation and real
+round-trip/error/size controls were used; Context7 lacked a separately indexed
+1.9.4 manual, so no exact-version documentation retrieval is claimed.
+The [actual complete package](docs/evidence/2026-12-02-complete-boot.md) used the
+previously reviewed unchanged port packager and Mu mkbootimg pins. No proprietary
+component, image or third-party source was committed or added to a public release.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party
