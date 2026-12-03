@@ -504,7 +504,11 @@ The same ipsw pin's `cmd/ipsw/cmd/device_tree.go` and
 `pkg/devicetree/{image,devicetree,props}.go` were inspected. The local IM4P path
 parses/decompresses data without executing it; that does not make its generic
 recursive/property allocation path a project-bounded parser. Remote/OTA fallback
-is not selected. Payload/digest-domain/trait inspection has not occurred yet.
+is not selected. Subsequent bounded local inspection matched the complete IM4P
+reference and observed the fixed software traits; see
+[measured N104 presentation](docs/evidence/2026-12-03-n104-profile-observed.json).
+The full tree stays private; no Samsung hardware/P3 capability or image signature
+authentication is inferred from these Apple source traits.
 
 New userspace filesystem-tool candidates remain source-inspection-only:
 `justtestingafewthings/libdmg-hfsplus` at

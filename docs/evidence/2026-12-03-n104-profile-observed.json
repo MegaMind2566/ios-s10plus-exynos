@@ -1,0 +1,36 @@
+{
+  "scope": "bounded-private-local-N104-software-presentation-inspection",
+  "source_input_commit": "6821ded32a97cc55c4323ddcc23fcebefb8ac0b1",
+  "input_bytes": 45289,
+  "input_sha384": "c984c2fc6542932656540ae089c8a3e408549e96fc8d070ef75000a48413510476bd282430ed84a78c9b317bd0197146",
+  "zip_crc_checked": true,
+  "manifest_reference_matched": true,
+  "independent_input_readback_matched": true,
+  "decoder_exit_status": 0,
+  "observed_at_utc": "2026-12-03T10:51:05.603249+00:00",
+  "private_tree_bytes": 173248,
+  "private_tree_sha256": "3fe6a7ba5c4c34d610c99c2a9c95b39551cc2fd638f6a56d9a504f5a8253a136",
+  "validated_dictionary_nodes": 1464,
+  "validated_properties": 6950,
+  "selected_software_properties": {
+    "root": {
+      "model": "iPhone12,1",
+      "target-type": "N104",
+      "compatible": ["N104AP", "iPhone12,1", "AppleARM"]
+    },
+    "product": {
+      "product-name": "iPhone 11",
+      "product-description": "iPhone 11",
+      "artwork-device-idiom": "phone",
+      "artwork-device-subtype": 1792,
+      "artwork-scale-factor": 2,
+      "artwork-display-gamut": "P3"
+    }
+  },
+  "Apple_program_executed": false,
+  "image_signature_verified": false,
+  "profile_changed": false,
+  "Samsung_display_P3_capability_verified": false,
+  "phone_access": false,
+  "flash_clearance": "BLOCKED"
+}

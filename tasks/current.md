@@ -71,7 +71,11 @@
    copying or flash clearance from the memory fix alone.
 - Latest owner steering defers the optional inert copy smoke. It is NOT RUN,
   not accepted. Do not skip/delete existing tests or infer copier/flash clearance.
-  Continue independent N104 loader/bootstrap profile input inspection next.
+  Independent N104 profile input/decoding now completed: 45,289 bytes match the
+  unchanged manifest/CRC/readback; bounded local JSON inspection observes
+  iPhone12,1 / N104 / artwork subtype1792 / scale2 / source gamut P3. Full tree
+  private. No loader/helper or Samsung P3 capability change/claim was made.
+  Details: `docs/evidence/2026-12-03-n104-profile-observed.json`.
 - Detailed historical checkpoints follow.
 
 ## Goal and constraints
@@ -101,7 +105,7 @@ No subagents unless the owner explicitly requests them.
 - Fixed comparison input: **27.2 / 24B119 / iPhone12,1 / n104ap**.
   AppOS 16-MiB raw APFS-shaped component privately acquired; CRC, manifest
   SHA384 and independent local readback passed. No mount/signature/seal claim.
-- Current project code has **298 passing local Python tests** and clean
+- Current project code has **300 passing local Python tests** and clean
   workflow lint. Earlier 31 Go checks are separate, not recounted as native
   full-input tests.
 
@@ -241,7 +245,8 @@ Actual two-stream readback passed; see the latest execution handoff above.
   evidence.
   The selected fixed N104 DeviceTree member is now metadata-pinned (45,289
   logical bytes); its payload has NOT been fetched or inspected. See the N104
-  profile metadata record. No actual artwork/scale/safe-area traits are measured.
+  profile metadata and observed-property records. Artwork/scale were measured
+  from source; safe-area/rendering compatibility and Samsung P3 support were not.
 
 For detailed commands/pins/dated results read `docs/development.md`, `SOURCES.md`
 and `docs/evidence/`; read `README.md`, `SPEC.md`, `CONSTRAINTS.md` and actual

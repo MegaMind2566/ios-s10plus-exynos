@@ -786,3 +786,11 @@ and complete disk readback before accepting its name; a mismatched reference
 domain stays failed, not replaced with the observed hash. This small standalone
 input stage neither raises other acquisition budgets nor changes any Samsung
 hardware node, loader/helper profile or flash gate.
+
+Once the complete IM4P reference matches, one local source-reviewed ipsw `dtree`
+decode may run with isolated config/home/temp, no remote/key/OTA fallback,
+60-second native timeout, disabled cores, 2-GiB address-space and 8-MiB per-file
+limits. Keep its full JSON/tree/logs private. Validate resulting shape/depth/node/
+property budgets before publishing only fixed software-presentation properties
+from the root/product nodes. This is inspection, not executing Apple code,
+verifying an Image4 signature or replacing Samsung hardware/security nodes.

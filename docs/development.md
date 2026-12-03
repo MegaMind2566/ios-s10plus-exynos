@@ -1334,6 +1334,18 @@ without sanitizer diagnostics or changed input hashes; the full Python suite
 passes **298 tests**. The clean source/baseline failures remain preserved.
 Journal need-init still refuses, and write/copy fidelity remains unverified.
 
+The owner deferred the optional inert copying smoke; it is NOT RUN, not PASS.
+Independent N104 profile investigation continued instead. Its exact 45,289-byte
+IM4P now matches the unchanged manifest SHA384/ZIP CRC and disk readback.
+A local pinned decoder with native time/address-space/output limits parsed
+the private tree; only allowlisted root/product properties were retained in
+[reviewed observations](evidence/2026-12-03-n104-profile-observed.json).
+The selected source really uses iPhone12,1 / N104, artwork subtype **1792**,
+scale **2**, gamut **P3**. This is measured source presentation metadata, not
+proof that the Samsung panel/rendering path implements P3 or permission to
+replace its hardware/security nodes. Loader/helper/bootstrap changes remain
+separate coherent integration work; the old D94/23G90 profile is untouched.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the
