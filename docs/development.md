@@ -1242,6 +1242,15 @@ The helper is not a root copier: the legacy go-apfs `Copy` routine also creates
 default-mode directories/files without a complete ownership/xattr/hardlink
 restoration contract, so it must not be used as if it established root fidelity.
 
+The actual inventory completed SystemOS/AppOS but **failed OS at the 250,000-entry
+budget** after 249,980 emitted records. A separate declared-volume diagnostic
+measured 487,998 objects (including 258,298 directories), demonstrating that the
+budget is insufficient without rerunning or relaxing it. The original partial/
+failure and both completed manifests are retained; all input-integrity results
+remain valid. See [measured failure and diagnosis](evidence/2026-12-03-ios27-apfs-inventory.md).
+Increasing the entry budget is awaiting an explicit owner decision; do not
+silently increase it or repeat the failed OS traversal.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

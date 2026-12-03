@@ -80,3 +80,37 @@ accepted input-set receipt. Each component has a native 900-second timeout;
 private JSONL output is independently re-read/count/hash checked after success.
 Wait for its automatic completion rather than polling. No actual traversal
 result is claimed by this launch checkpoint.
+
+## Actual first traversal: two complete components, OS budget refusal
+
+The [source-756560b run](2026-12-03-ios27-apfs-inventory-local-01.json) completed
+SystemOS (**3146 entries**, **7,507,910,002 unique regular logical bytes**) and
+AppOS (**1309 entries**, **18,214,059 unique regular logical bytes**). Both private
+JSONL manifests passed independent count/hash readback.
+
+OS failed closed with `inventory_entry_budget_refused` after **249,980 entries**,
+not a completed 250,000-entry traversal. The guard can refuse a directory whose
+children exceed the remaining allowance before emitting those children.
+Its **52,338,725-byte** partial and failed report are intact. The overall run
+remains **FAILED**; partial OS byte totals are not the complete root footprint.
+
+A separate bounded read-only
+[volume-counter diagnostic](2026-12-03-ios27-apfs-volume-diagnostic.json), not a
+retry or limit override, observed **226,987 declared files / 258,298 directories /
+2713 symlinks**, sum **487,998**, with zero snapshots/other objects. Declared
+superblock counts are not independently traversed directory-entry totals;
+hardlink aliases can matter separately. The directory count alone exceeds our
+250,000-entry budget.
+
+The failed OS manifest was independently re-read: 249,980 valid JSONL records,
+matching file length, SHA256 recorded, maximum observed depth **12** and path
+length **270 bytes**. The unchanged helper's final emitted record is a directory
+at depth four / 56 path bytes; the entry allowance is the diagnosed bottleneck,
+not a download/decryption failure. No budget was raised, source image changed or
+failed traversal retried. The counter helper passed two additional original Go
+scalar/overflow fixtures; those are separate from the six inventory tests.
+
+An increased entry allowance needs an explicit owner decision under the written
+quality floor. All other traversal/output/time/readback/privacy limits remain
+unchanged, and complete copy fidelity is still unverified even for the two
+completed inventories.

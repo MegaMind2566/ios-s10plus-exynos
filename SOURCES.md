@@ -491,6 +491,12 @@ ipsw `go.sum`. Its existing lzfse-cgo **v1.3.0** annotated tag
 the MIT wrapper notice; notices for its bundled codec sources remain separate.
 No external setup/install script or reader-library patch is used.
 
+For the inventory refusal diagnostic, the same go-apfs pin's `types/apfs.go`
+`ApfsSuperblockT.NumFiles/NumDirectories/NumSymlinks/NumOtherFsobjects/NumSnapshots`
+and read-only `apfs.Open` path were inspected. The original counter helper emits
+only those scalar counts and an overflow-checked sum, not volume UUIDs/names,
+paths, a completed traversal or permission to raise the entry allowance.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party

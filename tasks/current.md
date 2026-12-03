@@ -77,10 +77,16 @@ No subagents unless the owner explicitly requests them.
    Go 1.27.4 Linux is privately staged/version-checked; the exact final helper
    passed six original native Go tests and compiled against the pinned reader.
    Binary SHA256: `545f44c1baec02fc2273cac98debebb07ab37e979667c3c2b500c76f294da218`.
-   The first actual three-component inventory is now in background from source
-   `756560b`; native timeout 900 seconds per component. Wait for automatic
-   completion, do not poll. Private request/result:
-   `out/experiments/ios27-apfs-inventory-local-01/`.
+   Source `756560b` completed SystemOS (3146 entries / 7,507,910,002 unique
+   regular logical bytes) and AppOS (1309 / 18,214,059). Both manifests passed
+   independent readback. OS FAILED at the unchanged 250,000-entry budget after
+   249,980 records; its 52,338,725-byte partial remains intact.
+   The separate declared-volume diagnostic observed 487,998 objects including
+   258,298 directories. No failed traversal retry or budget change occurred.
+   Two original counter/overflow Go tests passed separately from the six
+   inventory tests. No background job is active.
+   Increasing the entry allowance awaits an explicit owner decision; preserve
+   every other bound and all input/failure evidence.
 2. Then establish root-copy fidelity, coherent N104/helper/loader/bootstrap
    contracts, a real Journaled case-sensitive HFS+ image, private zero-spend
    delivery and complete matched packaging.
