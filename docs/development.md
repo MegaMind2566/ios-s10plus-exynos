@@ -1849,6 +1849,30 @@ Actual full embedded recovery has NOT RUN at this source checkpoint and supplies
 no HFS or copy-fidelity clearance. The earlier exact raw-fork and small-stream
 results are separate value classes, not substitutes for this full readback.
 
+Actual source-`766e5b8` embedded recovery now **passes**: all **215,324 values /
+70,851,552 bytes** reproduce their original catalogued raw length and SHA256.
+All output values independently reconcile to the original catalog. The selected
+173,578 ordinary-file ranges (**67,200,850 logical bytes**) also match their
+accepted per-file content digests. The unselected full content blob was not
+rehashed; its identity/size/mtime and all catalog/content-index/link-inventory
+hashes remain unchanged. No APFS lookup was performed.
+
+Accepted private pair: `embedded-values-01/complete/{values.bin,values.jsonl}`.
+Blob SHA256:
+`88c81df22f0614ee10d2dbcdb5304a69de65bcc8e925607eb5c17105de0ee681`;
+42,766,375-byte index SHA256:
+`b3bf5547c7bf59defcb6fd107a0ae4ffb3f2018c470cdd3a09d1c5d9ecaa0d1d`.
+See [actual exact-value evidence](evidence/2026-12-03-embedded-values-01.json).
+
+The three disjoint, exhaustive value classes now cover the unchanged catalog:
+**215,324 embedded + 1,771 stream-backed decmpfs + 39,031 raw ResourceFork =
+256,126 values**, totaling **4,742,543,151 raw bytes**. Each class independently
+reconciles all of its catalog/request identities and byte ranges; embedded
+values additionally match the original embedded digests. None has been applied
+or interpreted as HFS metadata. Explicit flag/time/name/link/fork mapping,
+the unresolved new Cryptexes directory, faithful native copier and genuine
+journal initialization/replay remain requirements before a populated root.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

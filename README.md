@@ -25,6 +25,13 @@ cross-checked. Its preserved v1 prefix and independently checked v3 tail remain
 identified separately; attribute values, APFS seals and HFS fidelity are not
 accepted by this result.
 
+All **256,126 attribute values** are now privately preserved across the
+[embedded-value recovery](docs/evidence/2026-12-03-embedded-values-01.json),
+[small decmpfs streams](docs/evidence/2026-12-03-small-compression-values-01.json)
+and [complete raw ResourceFork collection](docs/evidence/2026-12-03-resource-fork-values-02.json).
+Original byte/hash agreement is not HFS metadata conversion, copier/journal
+acceptance or an iOS boot result.
+
 Measured N104 software traits now pass real DeviceTree host controls. The separate
 [read-only diagnostic](docs/evidence/2026-12-03-n104-source-integration.md) compiled,
 was ad-hoc signed and inspected natively; **308 Python tests** pass on the runner.

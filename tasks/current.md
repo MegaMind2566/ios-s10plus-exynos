@@ -5,6 +5,14 @@
 - Latest owner steering: **proceed through the flash**. This does not bypass the
   complete matched-package/live-layout/restoration gates. No partition write or
   phone mode change has occurred.
+- Source-value preservation is now complete for all **256,126 xattrs**:
+  215,324 embedded / 1,771 small decmpfs streams / 39,031 raw ResourceForks,
+  **4,742,543,151 raw bytes** across explicitly separate accepted private stores.
+  Latest embedded run `766e5b8` reproduces every original raw length/SHA with no
+  APFS query. Numeric/source namespace and ordinary-data stores are already
+  accepted separately. **No HFS conversion/copier/journal/boot acceptance.**
+  No background job remains active. Next: explicit HFS mapping/name/link policy,
+  unresolved new-directory metadata and genuine journal/native copier work.
 - Latest explicit budget decision: **separate ResourceFork preservation profile
   approved**, 512 MiB per fork / 8 GiB aggregate. Measured full-fork footprint is
   39,031 values / 4,670,085,748 bytes; 765 exceed the old one-MiB limit.
@@ -414,6 +422,18 @@
   `out/experiments/run-embedded-recovery.py`. Actual batch NOT RUN.
   Full Windows suite passes **327 tests**; source-control receipt:
   `docs/evidence/2026-12-03-embedded-recovery-controls.json`.
+- Source-`766e5b8` embedded batch **completed successfully** for all 215,324
+  values / 70,851,552 bytes, with original raw length/SHA matches and independent
+  complete catalog/output reconciliation. Accepted private pair:
+  `embedded-values-01/complete/{values.bin,values.jsonl}`.
+  Blob SHA256:
+  `88c81df22f0614ee10d2dbcdb5304a69de65bcc8e925607eb5c17105de0ee681`;
+  index **42,766,375 bytes**, SHA256
+  `b3bf5547c7bf59defcb6fd107a0ae4ffb3f2018c470cdd3a09d1c5d9ecaa0d1d`.
+  Selected 173,578 content ranges / 67,200,850 bytes rehash against accepted
+  per-file references. No APFS queries or full 21.49-GB content-blob rehash;
+  original content identity and catalog/index/inventory hashes are unchanged.
+  Evidence: `docs/evidence/2026-12-03-embedded-values-01.json`.
 - Detailed historical checkpoints follow.
 
 ## Goal and constraints
