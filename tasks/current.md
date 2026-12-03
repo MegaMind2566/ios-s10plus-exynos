@@ -91,14 +91,22 @@ No subagents unless the owner explicitly requests them.
    under the old ceiling, then GREEN with the one-constant change. Seven native
    Go tests and the source-bound third helper build passed; new binary SHA256
    `1d0176a7f77963176ce2ffda163f7af1716a418d0860d45fff651aa04261daa8`.
-   The OS-only continuation from source `40e42a2` is now in background, using
-   the exact new helper and fresh output. OS plaintext SHA384, retained failed
-   manifest and completed cryptex manifest hashes were reverified first.
-   Wait for automatic completion, do not poll. Private records:
+   The OS-only source-`40e42a2` continuation completed **513,068 entries**, with
+   independent 106,822,770-byte JSONL readback. OS plaintext SHA384, retained
+   failed manifest and completed cryptex hashes were reverified first.
+   Combined unique regular logical bytes: **21,493,446,736**, excluding HFS
+   metadata/journal/free space. No background job is active. Private records:
    `out/experiments/ios27-apfs-inventory-os-750k-01/`.
 2. Then establish root-copy fidelity, coherent N104/helper/loader/bootstrap
    contracts, a real Journaled case-sensitive HFS+ image, private zero-spend
    delivery and complete matched packaging.
+   Local userspace tool source candidates are pinned in
+   `docs/evidence/2026-12-03-userspace-filesystem-tools-source.md`. None is
+   selected/executed: the HFS fork creates unjournaled images; the APFS fork
+   does not provide an HFS root. Debian hfsprogs documents real `-s`/`-J`.
+   Fresh read-only host query: compiler/build tools and zlib pkg-config 1.3
+   exist; json-c/OpenSSL development metadata is not advertised. Do not infer
+   all runtime libraries absent or install globally. No root image exists yet.
 3. Resolve live raw layout/FRP-KG and restoration transport before any write.
 
 ## Relevant host/tool limits

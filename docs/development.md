@@ -1270,6 +1270,15 @@ broader fallback behavior and is not selected. A future payload inspection must
 separately enforce CRC/reference-domain, decompression/tree/resource bounds and
 allowlisted metadata-only output. No presentation/helper/loader gate was changed.
 
+The approved OS-only inventory now passed **513,068 entries** and independent
+106,822,770-byte JSONL readback. With the retained SystemOS/AppOS inventories,
+the measured unique regular-file payload is **21,493,446,736 bytes** before HFS
+metadata, journal and free working space. See the
+[complete inventory checkpoint](evidence/2026-12-03-ios27-apfs-inventories-complete.json).
+No image body was downloaded again, no completed cryptex traversal repeated and
+no original failure/partial overwritten. Full ownership/xattr/content-copy
+fidelity and actual Journaled HFS+ construction still need separate evidence.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

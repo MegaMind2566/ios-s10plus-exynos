@@ -506,6 +506,15 @@ parses/decompresses data without executing it; that does not make its generic
 recursive/property allocation path a project-bounded parser. Remote/OTA fallback
 is not selected. Payload/digest-domain/trait inspection has not occurred yet.
 
+New userspace filesystem-tool candidates remain source-inspection-only:
+`justtestingafewthings/libdmg-hfsplus` at
+`a220c95d4b5693bf52f2ff018d06e2c65814f635` and `NSSpiral/libdmg-apfs` at
+`66c4edaf50d24a5a94ed3a04bd5b421b8b4da330`; the historical upstream reference is
+`planetbeing/libdmg-hfsplus` at `7ac55ec64c96f7800d9818ce64c79670e7f02b67`.
+Their README/build/test/license boundaries and the Debian hfsprogs `-s`/`-J`
+manual were inspected, not executed or accepted as a faithful root builder.
+See [specific capability gaps](docs/evidence/2026-12-03-userspace-filesystem-tools-source.md).
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party

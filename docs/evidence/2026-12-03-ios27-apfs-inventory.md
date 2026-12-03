@@ -130,3 +130,30 @@ Go tests**, unchanged module sums and formatter checks. Its
 new ELF SHA256 `1d0176a7f77963176ce2ffda163f7af1716a418d0860d45fff651aa04261daa8`.
 All earlier helpers, failed partials and completed inventories remain preserved.
 The approved OS-only traversal is the next actual experiment, not yet complete.
+
+## Completed approved OS-only continuation
+
+The source-**40e42a2f5addd8849b2438a6642e2c748fb520a3** experiment now completed
+OS with **513,068 entries**, **226,987 unique regular files**, **25,069 hardlink
+aliases**, **258,299 directories** (including the traversal root) and **2713
+symlinks**. The **106,822,770-byte** private JSONL passed independent full count/
+hash readback within the unchanged 128-MiB output limit. The earlier failed OS
+partial was rehashed and preserved; SystemOS/AppOS manifests were reverified,
+not traversed again. The OS plaintext reference was also rechecked before work.
+
+The [reviewed combined checkpoint](2026-12-03-ios27-apfs-inventories-complete.json)
+measures **21,493,446,736 unique regular logical bytes** across all components:
+OS 13,967,322,675; SystemOS 7,507,910,002; AppOS 18,214,059. This excludes HFS
+metadata/journal/free space and is not the final image length. It also does not
+deduplicate identical content between components or add any runtime files.
+
+The completed OS traversal also reconciles with the separately observed declared
+volume counters: unique regular files and symlinks match exactly; traversed
+directories equal declared directories plus the traversal root; total entries
+equal the declared object sum plus 25,069 hardlink aliases and that root. This
+cross-check is stronger than accepting the new budget alone, but is not a seal
+or every-content/metadata-copy proof.
+
+Ownership and complete xattr metadata, every copied file's content, HFS
+construction/checking, N104/helper/bootstrap integration and runtime remain
+unverified. Completed physical inventories are not a populated flash package.
