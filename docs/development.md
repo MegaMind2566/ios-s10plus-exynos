@@ -2123,6 +2123,63 @@ root-sized journal, metadata policy or complete-root acceptance is implied.
 Continue with the actual root copier's node/link/fork integration and matched
 bootstrap, rather than unrelated research or unchanged-input rechecks.
 
+### Native namespace, explicit metadata and genuine hardlinks
+
+`scripts/hfs-nodes.{c,h}` now creates the measured classes directly in the HFS
+catalog, with their threads and independently allocated native CNIDs. It uses
+ASCII POSIX leaf presentation, explicit UID/GID/mode/four classic-second dates,
+checked parent/volume counts, exact bounded symlinks and modern native file
+hardlinks. No firmware name becomes a host path. Source metadata is applied to
+real files/backing inodes, never to the native link stubs.
+
+The generated four-NUL `HFS+ Private Data` folder and `iNode<CNID>` names follow
+the pinned kernel format, not a guessed APFS owner. Backing link count and
+first-link ID, plus stub previous/next IDs, are real native fields. In particular,
+stub owner/group words carry the sibling IDs; copying the source UID/GID there
+would break the chain. Stub create dates match the private folder as required by
+the kernel's lookup predicate. Source-visible original dates/ownership stay on
+the backing inode. Directory hardlinks were not measured and are not implemented.
+
+The first native write/reopen appeared successful but independent raw readback
+correctly refused it: the candidate `flipCatalogFile` omits `reserved1` conversion.
+First-link CNID 23 was serialized as BE **385,875,968** / LE **23**. Retain the
+failed `hfs-nodes-control-01`; no fsck/namespace success is attributed to it.
+`prepare-hfs-catalog-links.py` now accepts only that exact source digest and adds
+one symmetric byte conversion in a fresh private library derivative. All other
+archive members, original source/library, old importers and notices are retained.
+The new root importer must select this exact derivative, not silently use the
+old library whose self-reread concealed the error.
+
+Fresh `hfs-nodes-control-02` now passes actual native write/reopen/path resolution,
+independent reconciliation of **8 new nodes and their threads**, source-visible
+metadata, kernel stub dates, sibling chains/link count, physical shared payload/
+symlink target, every parent valence and volume counts. Read-only fsck and repaired
+verification both pass without changing the full image hash. Original fixture,
+JIB and complete journal are unchanged; no Apple input or ordinary content store
+was accessed. See [native namespace evidence](evidence/2026-12-03-hfs-native-namespace.json).
+
+Accepted private control:
+`hfs-nodes-control-02/complete/INERT-native-nodes.img`. The reviewed private recipes
+are `out/experiments/build-hfs-catalog-links.py`, `build-hfs-nodes.py` (build-03)
+and `run-hfs-nodes.py`. Own code retains fatal sanitizers and strict warnings.
+The exact-source transformer has two refusal tests; the actual private source
+and native raw-readback failure/success supply its positive regression.
+Removing the previous-link update is also detected by the unchanged native
+control. All **348 Windows Python regressions** pass; no redundant full WSL
+Python rerun was added to this Linux-native component slice.
+
+Next, feed these primitives from a compact bounded complete-root program,
+not the legacy host-tree importer or an increased 256-MiB manifest cap. The
+unchanged root plan has **5,275** regular hardlink groups, **6,793,191 ASCII leaf
+bytes** and **72,703 symlink-target bytes**. A preliminary 64-byte-per-node plus
+name/target representation is about **39,996,262 bytes** before data/attribute
+descriptors: compact serialization is viable under the existing 128-MiB local
+planning budget. This is sizing, not a generated/accepted native program.
+Full ResourceFork/xattr application, explicit decoded-data compression policy,
+generated Cryptexes directory metadata, root-sized journal and matched boot/
+restoration gates still require completion. The old optional CLI smoke stays
+NOT RUN; these are actual copier components, not its retroactive acceptance.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

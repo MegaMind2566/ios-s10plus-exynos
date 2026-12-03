@@ -2,6 +2,38 @@
 
 ## Latest execution handoff
 
+- Active essential namespace step: original `hfs-nodes.{c,h}` now constructs
+  directories/files/symlinks and modern native file-hardlink chains directly
+  from explicit metadata/CNIDs. RED missing API reproduced; build-02 compiled.
+  The first native control passed its own write/reopen/read, but the independent
+  raw readback FAILED: first-link 23 is stored as BE 385875968 / LE 23.
+  Pinned `hfs/catalog.c:flipCatalogFile` omits `reserved1` byte conversion.
+  Failed `hfs-nodes-control-01` image/receipt are retained and unaccepted.
+  Exact base catalog SHA256:
+  `160f5e01a3d4a0a3de509e96b3e57c9716e44627278c179ce465a43886fc5c11`.
+  The original transformer `prepare-hfs-catalog-links.py` adds only that swap
+  in a fresh private one-member library derivative; two refusal tests pass.
+  Derivative `hfs-catalog-links-fixed-01` now built and all other archive members
+  are byte-identical. Fixed catalog SHA256:
+  `6cc7da851ddef7d3096ef98b4bb8809686bd0b532dbe0933fbb0ab020f8808ff`;
+  new library SHA256:
+  `fdf572ee7ad04c93bef0d2f7c932985706adb8ea0f5ab7f46ede06bc33d470c4`.
+  Build-03 links that exact derivative; unchanged original native control and
+  complete independent raw readback now PASS in fresh `hfs-nodes-control-02`.
+  All 8 nodes/threads, source-visible metadata, kernel-required stub dates,
+  first/prev/next IDs/counts, shared payload, symlink, parent/volume counts match.
+  Read-only fsck/verifier pass with unchanged image/JIB/journal/original fixture.
+  Accepted private control: `hfs-nodes-control-02/complete/INERT-native-nodes.img`;
+  image SHA256 `c74b49d3e7460567b6c1ead7fddaab1549ddc6ac2573366f069326c64647b284`.
+  Evidence: `docs/evidence/2026-12-03-hfs-native-namespace.json`.
+  No full iOS root or flash result. Next: compact complete-root input/driver,
+  raw attribute/ResourceFork and explicit decoded-data policy, generated
+  Cryptexes metadata, root-sized journal and matched boot/restore gates.
+  The unchanged plan requires 5,275 regular hardlink groups; compact node/name/
+  symlink sizing is ~39,996,262 bytes before content/xattr descriptors, fitting
+  the old 128-MiB planning budget without raising the legacy manifest cap.
+  Previous-link mutation is detected, 348 Windows regressions pass, and no
+  redundant full WSL Python repeat was added. No background job remains active.
 - Latest owner steering: **only essentials toward flash and a real handset
   test**. Prioritize actual root writing and coherent boot/package integration,
   not extra research/polish or redundant unchanged-input checks. Preserve all

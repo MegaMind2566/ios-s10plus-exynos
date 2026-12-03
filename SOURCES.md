@@ -698,6 +698,27 @@ external APIs without copying their implementations. Existing GPL notices and
 host libraries remain private. Fresh inert-file native readback and independent
 serialized-field/physical-byte/fsck agreement are not full-root or phone proof.
 
+For native namespace/hardlinks, the same writer's `catalog.c` record/thread
+APIs are checked against the pinned Apple HFS
+[`hfs_format.h`](https://github.com/apple-oss-distributions/hfs/blob/124b970fd5390f1c2cd6f985478616a04f6eeb1f/core/hfs_format.h),
+[`hfs_link.c`](https://github.com/apple-oss-distributions/hfs/blob/124b970fd5390f1c2cd6f985478616a04f6eeb1f/core/hfs_link.c)
+and [`hfs_catalog.c`](https://github.com/apple-oss-distributions/hfs/blob/124b970fd5390f1c2cd6f985478616a04f6eeb1f/core/hfs_catalog.c).
+`hl_firstLinkID` aliases `reserved1`; stub previous/next IDs alias owner/group
+fields, not source ownership. Kernel hardlink lookup additionally requires the
+stub's create date to match the volume or native private-directory date.
+Preserve source-visible ownership/times on the backing inode and distinguish
+kernel-generated infrastructure metadata from APFS source metadata.
+
+The actual first namespace control exposed an external writer defect missed by
+its own reread: `catalog.c` SHA256
+`160f5e01a3d4a0a3de509e96b3e57c9716e44627278c179ce465a43886fc5c11`
+omits byte conversion of `reserved1`. The original exact-source transformer
+adds only that conversion in a new private derivative, retaining the GPL notice
+and byte-identical other archive members. Patched source SHA256:
+`6cc7da851ddef7d3096ef98b4bb8809686bd0b532dbe0933fbb0ab020f8808ff`.
+The original source/library, old importers and failed image are unchanged.
+No Apple/writer implementation is imported into Git.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party

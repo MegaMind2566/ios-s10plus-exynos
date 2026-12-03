@@ -23,7 +23,9 @@ The [native range reader](docs/evidence/2026-12-03-hfs-data-blob-reader.json)
 now passes fatal sanitizer/error controls and independent readback of nine
 selected stored values. Its [native HFS data-fork bridge](docs/evidence/2026-12-03-hfs-data-fork-integration.json)
 now writes/reopens a fresh inert host image with independent byte/fsck checks.
-Full root construction and metadata/link/fork integration remain incomplete.
+The [native namespace layer](docs/evidence/2026-12-03-hfs-native-namespace.json)
+also creates directories, symlinks and genuine hardlink chains, including a
+measured writer byte-order repair. The full iOS root is still not assembled.
 
 The [numeric inode sidecar](docs/evidence/2026-12-03-root-inode-stats-03.json)
 now covers all **491,798 source inodes**, with every regular-file mode

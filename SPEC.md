@@ -1255,3 +1255,29 @@ write/reopen/readback, empty files, wrong-hash/overwrite refusal and unchanged
 non-fork metadata; independently check physical bytes and read-only fsck/verifier.
 Retain the original fixture and journal/JIB bytes unchanged. The old optional
 CLI-copy smoke remains NOT RUN, not a prerequisite or an accepted result.
+
+The essential native namespace layer must create HFS catalog records and their
+threads with independently allocated CNIDs, measured ASCII names, explicit
+UID/GID/mode/classic-second metadata and correct parent/volume counts. Support
+directories, ordinary empty files, exact bounded symlink targets and real file
+hardlinks, not duplicated contents. Reject duplicate/invalid names and metadata
+application to native link stubs.
+
+Use the pinned kernel's modern file-hardlink layout: the native four-NUL
+`HFS+ Private Data` name, `iNode<CNID>` backing files, explicit link counts,
+first-link ID and previous/next IDs. Stub creation dates must match the private
+directory, not the source inode; preserve source-visible metadata on the backing
+inode. Kernel-format infrastructure metadata is generated, not attributed to
+APFS. Keep directory hardlinks out of scope because none was measured.
+Exercise the combined node/link layer once on fresh inert initialized HFSX
+copies, with independent raw catalog/data reconciliation and read-only fsck.
+This does not complete the root's attribute/compression policy or create a
+phone-flash candidate.
+
+The first actual namespace control passed the candidate's own reread but failed
+independent catalog bytes: `flipCatalogFile` omits `reserved1`, the native
+first-link CNID. Keep that failed image and the original libraries. A separate
+hash-pinned private derivative may add only its symmetric byte-order conversion;
+retain source notices, every other source byte and fatal sanitizer settings.
+Require the unchanged native control and independent raw/kernel-field/fsck
+checks to pass on a fresh output before accepting the namespace layer.
