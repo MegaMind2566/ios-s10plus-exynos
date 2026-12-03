@@ -65,3 +65,20 @@ reverified before one isolated source-reviewed `hfsplus` target build.
 That build is now in background with ASan/UBSan, fatal recovery, one job and
 private build/log paths. No install/clean target, Apple image or phone operation
 is involved. Compilation/runtime/copy acceptance is not claimed before results.
+
+The isolated ASan/UBSan target build completed with unchanged source. Its
+8,826,600-byte ELF is SHA256
+`a18a6aa85aae64f54f4869b795bdc6cf13749a86a6dd55f0feb62b175086aa2a`.
+No-image `manifest-version` startup returned zero. Read-only verification of a
+fresh copy of the original inert HFSX fixture then rejected its expected journal
+need-init state and LeakSanitizer reported **32 leaked bytes / four allocations**.
+Both original and copy hashes remain unchanged. See
+[retained failure diagnosis](2026-12-03-hfs-writer-runtime-diagnostic.json).
+
+Source localization: `hfs/verify.c` allocates metadata-fork extent vectors in
+`fork_parse/extent_add`, keeps five `Fork` values local inside the successful
+`setjmp` branch, and frees them only on success. A later `require` uses `longjmp`
+on journal rejection, skipping those frees. Other tree-local allocations also
+need adversarial error-path coverage before a generic cleanup fix is accepted.
+No sanitizer was disabled, journal flag cleared, source patched or failed
+runtime check retried. The writer is **not accepted as a root copier**.

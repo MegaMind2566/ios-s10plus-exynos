@@ -43,10 +43,21 @@
   Supply private JSON-C/OpenSSL include/library paths, including the multiarch
   OpenSSL include directory. Existing Zlib/Iconv runtime paths remain separate.
   Keep fatal ASan/UBSan and no new blanket warning suppression. Native writer
-  compilation is now running in background: private
-  `hfs-writer-build-01`, record `out/experiments/ios27-hfs-writer-build-01/`.
-  Wait for automatic completion, do not poll. No install/clean target, Apple
-  image or phone operation is running. Runtime/copy-fidelity fixtures are NOT RUN.
+  compilation completed: private `hfs-writer-build-01`, ELF SHA256
+  `a18a6aa85aae64f54f4869b795bdc6cf13749a86a6dd55f0feb62b175086aa2a`.
+- Runtime startup passed, but read-only inert-fixture verification FAILED:
+  journal need-init is correctly rejected and LSan reports 32 bytes / four
+  allocations. Both fixture hashes are unchanged; no Apple image was used.
+  `hfs/verify.c` frees local `Fork.ext` vectors only on the success path, while
+  `require` longjmps on failure. Diagnose/fix cleanup in a fresh private
+  derivative, covering other tree-local allocation error paths too; preserve
+  the clean pinned source, original build and failed logs. Never turn off LSan
+  or clear journal flags to obtain acceptance. No fix is implemented yet.
+  Private reports: `ios27-hfs-writer-build-01` and
+  `ios27-hfs-writer-runtime-01/{result,diagnostic}.json`.
+- No background job is active. No populated iOS root or complete matched BOOT
+  exists; target layout/FRP-KG/restore, journal initialization, all-node copying
+  and N104/bootstrap/kernel userspace integration remain open.
 - Detailed historical checkpoints follow.
 
 ## Goal and constraints
