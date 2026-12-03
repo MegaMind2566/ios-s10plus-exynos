@@ -39,7 +39,12 @@ retained. [Bounded host I/O batching](docs/evidence/2026-12-03-hfs-image-cache.j
 now produces byte-identical native controls, with an 8.8x paired speedup.
 A fresh [32-GiB template and complete 16-MiB journal](docs/evidence/2026-12-03-root-native-template.json)
 now pass independent geometry/readback and unchanged-hash read-only checks.
-Full root population is in progress, not yet accepted.
+The [first full population](docs/evidence/2026-12-03-root-native-population-refusal-01.json)
+stopped after the 270,000-node checkpoint on a fatal library memory error.
+Its partial is retained and unaccepted. An exact-source
+[B-tree map-index repair](docs/evidence/2026-12-03-hfs-btree-map-repair.json)
+now builds and preserves the five native control images byte for byte.
+A fresh full-root population is running; large-tree acceptance is still pending.
 
 The [numeric inode sidecar](docs/evidence/2026-12-03-root-inode-stats-03.json)
 now covers all **491,798 source inodes**, with every regular-file mode

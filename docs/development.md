@@ -2417,6 +2417,33 @@ No kernel admission was changed by this observation.
 See [bootstrap input/core evidence](evidence/2026-12-03-ios27-bootstrap-inputs.json).
 Windows full regression suite is now 366 PASS.
 
+### First real root failure and global B-tree map repair
+
+`root-native-population-01` failed after 2,620.08 seconds, last checkpoint
+270,000 nodes, under fatal ASan: unchecked `updateCatalog` treated an 88-byte
+folder search result as a thread and read 512 bytes. The entire partial/logs
+remain private and unaccepted; complete root readback never ran.
+See [retained failure](evidence/2026-12-03-root-native-population-refusal-01.json).
+
+Source inspection identifies the allocator returning a local bitmap index once
+it advances beyond the first map record. With 4096-byte nodes the header bitmap
+covers 30,720 nodes, so later allocations can overwrite earlier live nodes.
+Related mark/free code also confuses map offsets and global descriptor IDs.
+The original exact-source `prepare-hfs-btree-maps.py` corrects those three map
+paths in a fresh private one-member derivative, keeping the previous hardlink
+endian repair and all other archive members byte-identical. Unrelated function
+bytes, metadata reserves and fatal sanitizer settings are unchanged. This does
+not add general metadata-tree growth support.
+
+Native writer build-04 uses the repaired library. Five combined inert programs
+again reconcile independently and match the earlier complete image hashes
+exactly; read-only fsck/verifier, ten malformed/digest refusals and exclusive
+outputs hold. The owner deferred the additional native map diagnostic; it remains
+NOT RUN. A fresh `root-native-population-02` now runs the unchanged full program
+on a new image. Only completed large-tree/payload/bitmap/journal readback can
+accept that root, not the source-level diagnosis alone.
+See [map-repair evidence](evidence/2026-12-03-hfs-btree-map-repair.json).
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

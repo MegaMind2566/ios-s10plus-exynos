@@ -1438,3 +1438,24 @@ local acceptance; no Apple cache/input is uploaded to the runner. Preserve all
 artifact size/privacy/no-additional-cost limits and delete only that new temporary
 artifact after verified delivery. Compiled/hash-bound components do not establish
 runtime, modern spawn-policy/signature compatibility or flash clearance.
+
+## Essential-path steering and diagnosed native map repair
+
+The owner prioritizes completing the root and matched BOOT, not accessory checks
+or another stock-archive audit. The already inspected matching stock set and
+existing restoration software remain the owner-provided rollback inputs.
+Do not promise Download mode survives every fault; retain only the necessary
+live target/layout/capacity/lock and available-transport checks before writing.
+No bootloader, PIT/repartition, modem, NV or EFS write is added by this steering.
+
+The first actual root population failed under fatal ASan after the 270,000-node
+checkpoint. The pinned writer's `findFree` returns a map-local instead of global
+node index beyond the 30,720-node header bitmap. A fresh exact-source derivative
+may correct global map offsets in allocation/mark/free bookkeeping, retaining
+the prior catalog endian repair, licences, old libraries and all failed images.
+Keep unrelated function/archive bytes unchanged, metadata reserves, exact I/O,
+fresh-file guards and fatal sanitizers. The additional native diagnostic is
+deferred by the owner, NOT RUN rather than passed. Existing native image checks
+and complete fresh-root reconciliation remain required; do not resume the failed
+image, accept it because diagnostics were deferred or describe source repair
+and small-image agreement as proof that the complete large tree now works.

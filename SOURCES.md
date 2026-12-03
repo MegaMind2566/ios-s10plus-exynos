@@ -772,6 +772,15 @@ tests are not the future XNU vnode adapter or a changed trust/signature policy.
 The actual 24B119 extension CodeDirectory has the old admitted 980-byte size but
 different exact data/directory hashes; no kernel admission change is inferred.
 
+The actual first full-root failure is retained separately from successful inert
+controls. The same pinned writer's `hfs/btree.c` has a global/local bitmap-index
+defect in `findFree` and related mark/free bookkeeping. Its exact source is
+SHA256 `3771fa0701d66fa6cb5595c33b98f9b099a7938f3e0568a7cee0f937b819b387`.
+A private one-member derivative retains the previous catalog fix, source licence
+and byte-identical other archive members. The original source/library stay
+unchanged. Five small native images remain byte-identical; the additional native
+diagnostic is owner-deferred and complete large-tree validation is still pending.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party

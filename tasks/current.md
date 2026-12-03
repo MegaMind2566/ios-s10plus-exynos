@@ -2,6 +2,56 @@
 
 ## Latest execution handoff
 
+- Latest owner steering again requests HFS correction and complete root after
+  briefly pausing that work. Extra native diagnostic remains deferred/NOT RUN;
+  no sanitizer or complete-root acceptance gate is removed. Focus root + BOOT,
+  reuse matching stock/Odin inputs without another archive audit; no BL/PIT/
+  repartition/modem/NV/EFS write and no guarantee of permanent Download mode.
+  New exact-source `prepare-hfs-btree-maps.py` repairs allocator map-local return
+  and related mark/free offsets, preserving all other functions/archive members,
+  previous endian fix, source/licences and failed images. Native library
+  `hfs-btree-maps-fixed-01/libhfs.a` SHA256
+  `2fb29c67c769458b07c225cb3e274c05e18844e6ede9c01619100b3b67a647f5`.
+  Native writer build-04 SHA256
+  `01a1e59bd812e1d86e094c5475dd0e53e09f8aa199aea31e12ca6a242534d1f9`.
+  Existing five combined controls PASS in `hfs-root-writer-control-03` with
+  whole-image hashes identical to old direct writer, all independent/fsck checks
+  and all ten refusals intact. Evidence:
+  `docs/evidence/2026-12-03-hfs-btree-map-repair.json`.
+  Fresh full root `root-native-population-02` is RUNNING, timeout7200s; review
+  final background result, never reuse failed batch01. Actual large-tree proof
+  remains pending. Private runner now explicitly selects build04/control03.
+  Full Windows working-tree suite387 PASS; new root-delivery workflow lint PASS.
+  Matched root helper/kernel producer now implemented with exact two-ciphertext
+  upload paths; not dispatched yet. Earlier draft missing-module note is
+  superseded. Preserve old workflows and the original single-kernel transfer.
+- Actual `root-native-population-01` FAILED after2620.08s/exit1, last printed
+  checkpoint270000 nodes. Fatal ASan: updateCatalog line653 reads512 bytes as a
+  thread from an88-byte folder allocation; its search is unchecked for exactness
+  and record type. Partial/logs retained, no `complete`, no full readback ran.
+  Evidence: `docs/evidence/2026-12-03-root-native-population-refusal-01.json`.
+  STOP further feature implementation until this root blocker is diagnosed.
+  Strong source lead: private library `btree.c:findFree` resets byteNumber on
+  each map node but returns that LOCAL index, not the global node index.
+  At4096-byte nodes the first bitmap covers30720 nodes; second-map allocations
+  can overwrite earlier live nodes. Need minimal native RED, a fresh exact-
+  source derivative retaining endian fix/licences, scalar/map error controls,
+  unchanged small native image controls, then a fresh complete-root batch.
+  Inspect related markUsed/removeNode global-versus-local bookkeeping rather
+  than merely hiding the unchecked catalog cast. Do not retry unchanged, reuse
+  this partial, lower metadata reserves or disable sanitizers.
+  No background jobs remain active.
+  Independent matched-profile work is uncommitted: `prepare-ios27-root.py`,
+  `b2l-ios27-root-bootstrap.h`, `ios27-root-build.py` and new tests. Actual VFS
+  adapter body passes native real-file/host-boundary-double controls and link-
+  count-narrowing mutation (`bootstrap27-vfs-{build-02,control-01}`), not XNU.
+  Eleven root-preparer / three root-build tests pass. Actual three source
+  transforms and matched extension/CD pin predicates pass with every original
+  detached function body byte unchanged; old sources and migration helper kept.
+  `tests/test_ios27_root_delivery.py` was drafted for the next encrypted-pair
+  producer; its implementation/workflow DO NOT EXIST yet, so the full new
+  working-tree suite has NOT been run/accepted. Do not drop that pending test.
+  Last committed/pushed checkpoint is `b23c754`.
 - Matched-bootstrap input/core slice now passes: four actual cache/signature
   values selected from the existing accepted program/store, 2,653,467 bytes,
   no APFS query/export or whole content rehash. Actual source launch cache is
