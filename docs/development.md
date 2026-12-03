@@ -1804,6 +1804,27 @@ never repeats its value exports. Any combined collection must identify each
 part's original index/hash and validation scope; neither a successful native
 exit nor the build alone accepts all ResourceFork values.
 
+The actual source-`0596ab7` correction now **passes** the exact failed-value
+control (**12,831,652 bytes**, full independent hash/readback) and the tail.
+All **39,031 raw ResourceForks / 4,670,085,748 bytes** are now preserved and
+verified. No OS prefix value was exported again. The old failed batch remains
+retained and unchanged, not relabelled as a successful complete batch.
+
+Accepted private collection:
+`resource-fork-values-02/complete/{forks-prefix.bin,forks-tail.bin,forks.jsonl}`.
+The blobs remain separately hash-bound parts; the **7,824,056-byte collection
+index** is SHA256
+`71f83e36e793fa3ad58879d7a7c43e81e1c30edf6484920c1c2668ddfdca827b`.
+The 502,864,143-byte tail blob is SHA256
+`de711d8969da7844333df798d42b47acb8efd7e71a86364a0543c2d8dc5c581e`.
+Every combined request identity/range is reconciled, with inherited prefix
+value-hash validation explicitly distinguished from fresh tail readback.
+All complete source SHA384s match before/after; original prefix and content
+identities remain unchanged. No fork was interpreted, discarded or applied.
+See [complete raw-fork evidence](evidence/2026-12-03-resource-fork-values-02.json).
+This accepts raw-value preservation, not HFS mapping, APFS seals, journal
+initialization/replay, bootstrap integration or a complete flash package.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

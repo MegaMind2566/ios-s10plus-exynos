@@ -12,12 +12,13 @@
   inferred fork disposal, mount or phone action. The tested implementation and
   actual retained refusal are below. Embedded exact-hash recovery, HFS policy/
   copier and real journal work remain separate.
-- Latest ResourceFork execution `ad1f070` **FAILED** at the first SystemOS value.
-  The **36,597-value / 4,167,221,605-byte OS prefix** is independently reconciled,
-  not globally accepted. All source hashes match afterward; no job is active.
-  Exactly 2,434 requests remain. Do not reread/re-export OS forks. Next: one exact
-  failed-request lookup/count/Fext-presence diagnostic, with every guard intact.
-  Evidence: `docs/evidence/2026-12-03-resource-fork-refusal-01.json`.
+- Latest ResourceFork execution `0596ab7` **PASSED** the exact-value/Fext control
+  and only the 2,434-value tail. All **39,031 raw forks / 4,670,085,748 bytes**
+  are preserved/verified, reusing the independently reconciled OS prefix without
+  any repeated prefix exports. The failed `ad1f070` batch remains retained.
+  Complete source hashes and original content/prefix identities match.
+  No job is active. Raw values are not interpreted or applied to HFS.
+  Evidence: `docs/evidence/2026-12-03-resource-fork-values-02.json`.
 - Exact failed-request diagnosis completed with unchanged predicates:
   **2,067 FILE_INFO / zero filesystem extents**, lookup-error false, Fext present.
   **13 native tests** and scalar mutation pass; zero value bytes were written.
@@ -393,6 +394,17 @@
   2,434-value / 502,864,143-byte tail. Source prefix stays as an explicitly
   identified reused part; do not re-export OS values. This has NOT RUN at the
   correction-build checkpoint. No background job remains active.
+- Source-`0596ab7` exact control and tail **completed successfully**. All 39,031
+  raw forks / 4,670,085,748 bytes are verified in the explicit prefix/tail collection:
+  `resource-fork-values-02/complete/{forks-prefix.bin,forks-tail.bin,forks.jsonl}`.
+  Collection index **7,824,056 bytes**, SHA256
+  `71f83e36e793fa3ad58879d7a7c43e81e1c30edf6484920c1c2668ddfdca827b`.
+  The exact failed-value control reads back 12,831,652 bytes correctly.
+  Tail raw blob **502,864,143 bytes**, SHA256
+  `de711d8969da7844333df798d42b47acb8efd7e71a86364a0543c2d8dc5c581e`.
+  Full source SHA384s match before/after; no repeated OS fork exports or content
+  export. Failed batch and all original partials are unchanged. No job active.
+  Next: finish exact-hash embedded values, then explicit HFS policy/copy/journal.
 - Detailed historical checkpoints follow.
 
 ## Goal and constraints
