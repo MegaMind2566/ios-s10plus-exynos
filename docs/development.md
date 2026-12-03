@@ -2510,6 +2510,26 @@ private identity and all plaintext remain local. See
 [matched component receipt](evidence/2026-12-03-matched-root-components-received.json).
 Root preinstallation, coherent EFI/FD/BOOT and live write gates remain separate.
 
+`hfs-bootstrap.h` now supplies the essential fixed-path native preinstallation:
+only `/usr/local`, its `libexec` child and the three original owned bootstrap
+files. It authenticates all source ranges first, requires physical root-owned
+0755 directory parents, refuses occupied destinations and keeps metadata/data
+reserves. Generated records use declared root modes and inherit the measured
+corresponding parent's four seconds; the original APFS/native program is unchanged.
+Seven actual-library cases pass. Independent raw nodes/threads/bytes/metadata,
+unchanged prior records except parent counters, complete journal, read-only fsck
+and repaired verifier pass. The fresh-image driver reuses the unchanged tested
+clone/cache helpers and produces an entirely byte-identical inert image; wrong
+hashes refuse before image creation and existing outputs remain unchanged.
+Weakening the parent-owner check is detected by the original native control.
+The first raw check wrongly treated the formatter root's reserved offset84 as a
+valid folder counter despite absent flag0x10. The retained failure is corrected
+only in readback, reusing all seven successful native cases, not changing code.
+The independent delta reader also passes its real inert positive and changed-hash
+refusal; final acceptance retains every original complete-program predicate.
+See [native installer controls](evidence/2026-12-03-hfs-bootstrap-install-control.json).
+No actual-root preinstallation has run while the base population remains pending.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

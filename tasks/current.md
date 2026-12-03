@@ -2,6 +2,20 @@
 
 ## Latest execution handoff
 
+- Essential native bootstrap installer/driver are now verified on inert images:
+  7 cases, independent raw nodes/threads/metadata/payload/JIB/journal/fsck/verifier,
+  driver whole-image identity and wrong-hash/existing-output refusals PASS;
+  ownership-guard mutation detected. Header SHA256
+  `910165078d69a7a70dd08d688051648ec2e8d1b8396fe148ffe190821ceb19f9`.
+  Private actual driver `hfs-bootstrap-copy-build-01/bootstrap-copy` SHA256
+  `da02b1ed5cff7481625f095ac0f5a8e93b13c706d58ffc1f7e09593832d01257`.
+  `out/experiments/verify-bootstrap-root.py` separately passes exact five-owned-node
+  delta readback/refusal; its complete-root path retains original raw predicates
+  and only adds those already checked IDs to the expected set. Original verifier
+  is untouched, including the still-running base-root job's reader.
+  Ready to prepare actual preinstallation runner once base-root success arrives.
+  Do not repeat exports, accept a failed prefix or mutate the accepted base.
+  Evidence: `docs/evidence/2026-12-03-hfs-bootstrap-install-control.json`.
 - Run47221638272 completed SUCCESS. Actual matched kernel/helper now received
   and independently checked locally, including real ten-segment EFI parsing
   under fatal ASan/UBSan/LSan. Kernel18979296 bytes SHA256

@@ -1439,6 +1439,19 @@ artifact size/privacy/no-additional-cost limits and delete only that new tempora
 artifact after verified delivery. Compiled/hash-bound components do not establish
 runtime, modern spawn-policy/signature compatibility or flash clearance.
 
+The measured base plan has no `/usr/local` or `/usr/local/libexec`. A separate
+post-population derivative may create only those two owned directories and the
+three fixed owned bootstrap files; keep the original program/policy untouched.
+Directories are root:root0755; helper0755 and job/cache0644, one native link,
+zero BSD flags. Deliberately inherit the four measured HFS-second fields from
+the corresponding existing root-owned0755 parent (`/usr`, LaunchDaemons or db).
+These are generated project records, never attributed to APFS source inodes.
+Require all three complete source ranges to authenticate before insertion,
+refuse occupied paths/symlink parents and insufficient preallocated metadata,
+preserve every existing catalog/thread/attribute except required parent counters,
+and independently recheck the complete original program, all payloads, allocation
+bitmap and journal plus exactly the five additions before derivative acceptance.
+
 ## Essential-path steering and diagnosed native map repair
 
 The owner prioritizes completing the root and matched BOOT, not accessory checks
