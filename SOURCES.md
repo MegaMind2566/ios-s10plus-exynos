@@ -629,6 +629,28 @@ SHA256 match; no alternate marker or metadata guess is accepted. Type-4/type-14
 header and symlink candidates are likewise bound to the previously measured raw
 value hashes. No third-party decoder or firmware bytes are published.
 
+The original inert-journal byte controls follow the existing Apple HFS pin's
+`core/hfs_journal.c:journal_create`, `size_up_tbuffer`, `write_journal_header`
+and `core/hfs_journal.h` layouts. The current checksum covers 44 header bytes,
+excluding the sequence field; block-list checksum coverage is 32 bytes.
+Transaction flag 1 additionally requests payload checksums in kernel replay.
+The pin's userspace `lib_fsck_hfs/fsck_journal.c` does not enforce those payload
+checksums, so the original strict preflight must not inherit that omission.
+The narrow control is little-endian/non-wrapping only, not a general recovery
+engine, native `journal_create` execution or proof of crash durability.
+
+For private reference compilation only, official Ubuntu
+`libblocksruntime-dev 0.4.1-1.1build1 / amd64` is 7,606 bytes, SHA256
+`487088c7e001777d4eb35b8c900836fcc2f5fe00cb68f33b3fc46626b4bc5e31`,
+matching retained APT metadata and the official archive. Only regular data
+members were extracted privately, retaining its copyright; no package scripts,
+installation or symlink fallback were used. Clang's official
+[Blocks specification](https://clang.llvm.org/docs/BlockLanguageSpec.html),
+[ASan](https://clang.llvm.org/docs/AddressSanitizer.html) and
+[UBSan](https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html) document
+the native compilation boundary. Context7 has no exact 18.1.3/HFS API manual;
+current Clang documentation and the exact HFS source were checked separately.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party

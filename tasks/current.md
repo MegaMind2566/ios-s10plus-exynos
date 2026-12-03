@@ -13,6 +13,13 @@
   accepted separately. **No HFS conversion/copier/journal/boot acceptance.**
   No background job remains active. Next: explicit HFS mapping/name/link policy,
   unresolved new-directory metadata and genuine journal/native copier work.
+- Inert journal byte controls now pass **7 focused tests**, checksum mutation
+  and **334 Windows regressions**. No image/journal byte has been modified.
+  `scripts/hfs-journal-fixture.py` is intentionally little-endian, non-wrapping,
+  at most two 512-byte writes; not a general recovery engine. Next: unchanged
+  Apple reference compilation and real fresh-fixture initialization/replay.
+  Source and Blocks dependency staging completed privately with notices; no
+  active background job. Original need-init fixture/old inspector/smoke stay intact.
 - Latest explicit budget decision: **separate ResourceFork preservation profile
   approved**, 512 MiB per fork / 8 GiB aggregate. Measured full-fork footprint is
   39,031 values / 4,670,085,748 bytes; 765 exceed the old one-MiB limit.

@@ -1873,6 +1873,24 @@ or interpreted as HFS metadata. Explicit flag/time/name/link/fork mapping,
 the unresolved new Cryptexes directory, faithful native copier and genuine
 journal initialization/replay remain requirements before a populated root.
 
+### Narrow inert journal control — source/byte checks
+
+`scripts/hfs-journal-fixture.py` constructs/checks only a complete fresh
+little-endian journal or one non-wrapping transaction with up to two 512-byte
+writes. It checks full header geometry/checksum, sequence state, block-list
+shape/checksum, each payload checksum, target ranges and the unused zero ring.
+Seven original RED/GREEN tests, a header-checksum mutation and all **334 Windows
+Python tests** pass. See
+[byte controls](evidence/2026-12-03-hfs-journal-byte-controls.json).
+
+No filesystem or journal has been changed by these pure byte controls. The
+original 64-MiB fixture still has need-init flags 5. Next: compile the unchanged
+pinned userspace reference with narrow Linux adapters and real private Blocks
+runtime, then prove initialization/nonempty replay/readback on fresh copies.
+The reference does not validate every payload checksum; original strict
+preflight and exact callback-byte checks are independently required. A zero
+reference exit without actual writes is not nonempty replay acceptance.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

@@ -1115,3 +1115,40 @@ RED/GREEN tests, hash-mutation detection and complete independent output/catalog
 readback before accepted names. No APFS query, ResourceFork read, metadata
 application, image mount, journal change, extra spending or phone operation.
 Exact raw-value recovery is not HFS conversion or copy-fidelity acceptance.
+
+## Host-only HFS journal initialization and nonempty replay control
+
+Use only a fresh private duplicate of the original 64-MiB inert HFSX fixture,
+never a device, Apple input, content store or existing output. Keep the original
+fixture (need-init flags 5), old inspector, deferred copier smoke and every
+sanitizer/test unchanged. No mount, installation, privilege, handset operation,
+binary upload or extra spending belongs to this slice.
+
+An original, narrow little-endian fixture generator must construct a complete
+512-byte journal header with the pinned kernel's 44-byte checksum coverage,
+4096-byte block-list geometry and nonzero 24-bit sequence state. Independently
+check the entire zero-initialized ring, geometry, header and byte checksums;
+flush/read back the valid header before recording the JIB's initialized state.
+Changing only the need-init bit cannot pass. This is a source-compatible host
+initializer, not execution of the kernel's `journal_create`.
+
+Compile the unchanged pinned `lib_fsck_hfs/fsck_journal.c` privately with original
+Linux header/logging/byte-order adapters and a real isolated Blocks runtime,
+retaining notices. Do not remove predicates, substitute no-op replay/checksums,
+or disable fatal ASan/UBSan/LSan. Its writer must target only a fresh regular-file
+copy and allow exactly the two expected 512-byte volume-header writes.
+
+Generate one non-wrapping transaction updating only both headers' write counter;
+require exact callback offsets/bytes, full output readback, repeat-replay
+idempotence and unchanged out-of-scope bytes. Exercise header/block-list checksum
+negatives and callback rejection, distinguishing reference exit status from
+actual writes. The reference does not independently verify every payload
+checksum; the original strict preflight must check them and retain that limit.
+Only after durable verified writes may a fresh control checkpoint be marked
+empty. Independent read-only fsck and the repaired verifier must accept the
+initialized/checkpointed inert image without changing its complete hash.
+
+Keep the profile bounded to 256-KiB–1-MiB journals, two 512-byte writes, one
+4096-byte block-list header and fresh private outputs. General wrapped/multiple
+transaction recovery, crash/power-loss durability, a root-sized journal,
+faithful all-node copying and actual XNU/device journaling remain unverified.
