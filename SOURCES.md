@@ -651,6 +651,15 @@ installation or symlink fallback were used. Clang's official
 the native compilation boundary. Context7 has no exact 18.1.3/HFS API manual;
 current Clang documentation and the exact HFS source were checked separately.
 
+The private native reference now passes initialization/nonempty replay controls.
+Only original harness/adapters are published under `scripts/hfs-journal-control/`;
+no Apple reference source or binary is imported. The type-only UUID adapter uses
+the existing XNU pin's `bsd/sys/_types.h:101-102` 16-/37-byte declarations, with
+compile-time assertions against the actual HFS header/JIB layout. The HFS root
+`APPLE_LICENSE` is an older 1.2 text; inspected source files carry APSL 2.0
+notices, and both those notices and the existing XNU APSL 2.0 text are retained
+privately. No blanket licence or Apple-input-use clearance is inferred.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party

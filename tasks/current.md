@@ -20,6 +20,27 @@
   Apple reference compilation and real fresh-fixture initialization/replay.
   Source and Blocks dependency staging completed privately with notices; no
   active background job. Original need-init fixture/old inspector/smoke stay intact.
+- Native journal reference work: preserved `build-01` missing Darwin UUID types
+  and `build-02` missing the original harness's `<stddef.h>`. The unchanged
+  reference already compiles in build-02. Build-03 adds only the source-backed
+  16-/37-byte UUID type adapter and missing standard include; header/JIB layout
+  assertions and all fatal sanitizer settings remain. Build-03 PASSED real
+  compilation/linking and clean/intentional ASan/UBSan/LSan controls. ELF SHA256:
+  `bb67256146c9589a12027ca0a4c07ff87f473662b92135a7157656503e364d05`.
+  The reviewed runner `out/experiments/run-hfs-journal-reference.py` now PASSED
+  real initialization and all eight native replay/refusal controls on new inert
+  copies. Two actual callback writes / 1,024 bytes, repeat-replay idempotence,
+  full out-of-scope byte comparison and readonly fsck/verifier checks pass.
+  Callback-byte comparison mutation is caught; no mutation output is accepted.
+  Original need-init fixture remains hash-identical, flags 5.
+  Accepted private fixtures: `hfs-journal-reference-control-01/complete/`.
+  Evidence: `docs/evidence/2026-12-03-hfs-journal-reference-control.json`.
+  This is not root-sized integration, kernel journal execution, crash testing
+  or all-node copy acceptance. Optional copier smoke stays NOT RUN.
+  Windows and WSL regression suites both pass **334 tests**. No background job
+  remains active. Next: explicit HFS metadata/name/link/fork policy and native
+  copier integration; the synthetic Cryptexes parent still needs a defined
+  metadata policy, not an invented source owner.
 - Latest explicit budget decision: **separate ResourceFork preservation profile
   approved**, 512 MiB per fork / 8 GiB aggregate. Measured full-fork footprint is
   39,031 values / 4,670,085,748 bytes; 765 exceed the old one-MiB limit.

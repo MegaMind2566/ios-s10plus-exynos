@@ -32,6 +32,10 @@ and [complete raw ResourceFork collection](docs/evidence/2026-12-03-resource-for
 Original byte/hash agreement is not HFS metadata conversion, copier/journal
 acceptance or an iOS boot result.
 
+The separate [inert HFS journal control](docs/evidence/2026-12-03-hfs-journal-reference-control.json)
+now verifies real initialization, nonempty reference replay and read-only fsck.
+It is a 64-MiB host fixture, not the iOS root or on-device journaling.
+
 Measured N104 software traits now pass real DeviceTree host controls. The separate
 [read-only diagnostic](docs/evidence/2026-12-03-n104-source-integration.md) compiled,
 was ad-hoc signed and inspected natively; **308 Python tests** pass on the runner.

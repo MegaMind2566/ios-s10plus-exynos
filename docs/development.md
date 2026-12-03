@@ -1891,6 +1891,74 @@ The reference does not validate every payload checksum; original strict
 preflight and exact callback-byte checks are independently required. A zero
 reference exit without actual writes is not nonempty replay acceptance.
 
+The unchanged Apple userspace reference now builds privately with Clang 18.1.3,
+real Blocks runtime and original Linux logging/ioctl/byte-order/UUID type
+adapters. The UUID types match pinned XNU's 16-/37-byte declarations; compile-time
+assertions check header/checksum/JIB sizes and offsets. Preserve build-01's
+missing UUID include and build-02's missing harness `<stddef.h>` failure; neither
+was fixed by removing headers, predicates, warnings or sanitizers.
+
+Build-03 also passes real clean/intentional ASan/UBSan/LSan controls with fatal
+settings. Its 1,711,984-byte ELF is SHA256
+`bb67256146c9589a12027ca0a4c07ff87f473662b92135a7157656503e364d05`.
+See [native build](evidence/2026-12-03-hfs-journal-reference-build.json).
+No image was used or changed at that build checkpoint. The private next runner
+`out/experiments/run-hfs-journal-reference.py` is reviewed separately; it uses
+only new duplicates of the original inert 64-MiB fixture, never Apple inputs.
+
+The actual control now **passes**: a complete 512-KiB checksummed journal is
+flushed/read back and opened by the unchanged reference **before** its new
+fixture JIB transitions to initialized flags 1. The original fixture remains
+byte-identical with need-init flags 5.
+
+A real nonempty transaction replays exactly **two 512-byte writes**, updating
+only the matching primary/alternate volume-header write counters. Full output
+comparison checks every byte outside those sectors; repeating the pending
+transaction produces a byte-identical result. Only after durable verified
+callback writes is the owned control ring checkpointed empty. Independent
+read-only fsck and the repaired sanitized verifier pass on both initialized and
+checkpointed controls without changing either complete image hash.
+
+All eight native controls pass: clean initialization/open, nonempty replay,
+repeat replay, empty checkpoint, journal/block-list checksum refusals and
+payload/exact-byte callback refusals. The source's payload-checksum omission is
+observed at the exact-byte guard, not misreported as native payload validation.
+Removing the callback byte comparison produces a false two-write success and
+is caught by the same negative control; its mutation output is not accepted.
+Windows and WSL project regression suites both pass **334 tests**.
+See [actual journal evidence](evidence/2026-12-03-hfs-journal-reference-control.json).
+
+Accepted private host fixtures:
+`hfs-journal-reference-control-01/complete/{INERT-initialized.img,INERT-replayed-checkpointed.img}`.
+These are not roots, portable recovery software or crash/power-loss tests.
+The kernel's `journal_create` and on-device journaling have not run. The old
+optional copier smoke remains NOT RUN; all-node copy and root-sized journal
+integration remain separate.
+
+Original native harness/adapters: `scripts/hfs-journal-control/`. For a fresh
+private reproduction, stage only the unchanged pinned `fsck_journal.{c,h}` into
+the reference source directory, the pinned `hfs_format.h`/`hfs_unistr.h` into
+`include/hfs/`, and the retained pinned XNU `sys/appleapiopts.h`. Overlay only
+the original `check.h`, `sys/disk.h`, `libkern/OSByteOrder.h` and `uuid/uuid.h`
+adapters into that private include root. Retain every original notice.
+
+Compile the reference and original control separately with Clang 18.1.3,
+`-O1 -g -fblocks -fsanitize=address,undefined -fno-sanitize-recover=all
+-fno-omit-frame-pointer`, defining the source's `__unused` as the compiler
+unused attribute. Use the private source/include roots and actual staged Clang
+resource headers/runtimes; keep `-Wall -Wextra -Werror` on owned C files. Link
+through Clang with the real inspected `libBlocksRuntime.a`, not a runtime stub.
+Before any fixture input, run the owned sanitizer control's `clean`, `asan`,
+`ubsan` and `lsan` cases under `ASAN_OPTIONS=halt_on_error=1:detect_leaks=1`
+and `UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1`; only clean may succeed.
+
+Never pass arbitrary/untrusted images directly to the reference: it is not
+hardened by the Linux adapters. Require this project's bounded strict fixture
+preflight and fresh exclusive regular-file outputs. The reviewed private runner
+retains full byte comparisons, exact callback facts, negative receipts and
+failure partials. Do not retry its existing batch or turn these fixture limits
+into a root initializer without a separately tested integration.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the
