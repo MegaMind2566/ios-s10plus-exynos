@@ -61,20 +61,21 @@ No subagents unless the owner explicitly requests them.
   its complete 6,178,209,792-byte APFS-shaped plaintext, matching the unchanged
   `c1977c62...` manifest. Private `SystemOS.dmg` is accepted; both digest domains
   are independently measured. No background transfer/decryption remains.
+- Source `f924270` final input-set verification passed all three fresh readbacks,
+  **15,460,204,544 plaintext component bytes**, zero body-network requests.
+  Private files are in the approved workspace's `root-inputs-accepted-01`;
+  exact mapping is in `ios27-root-input-set-local-01/result.json`.
 
 ## Next actions
 
-1. Exercise the new `verify_input_set` on all three accepted files and receipts.
-   The default collector remains raw-only and refuses AEA before network/output;
-   the explicit layered path is separate.
-2. Inspect actual unmounted APFS presentation/metadata and establish a complete
+1. Inspect actual unmounted APFS presentation/metadata and establish a complete
    copy-fidelity contract. Initial shallow OS/AppOS root listings returned zero
    through the pinned CLI; raw outputs stay private. This is not a full traversal,
    seal or copy proof.
-3. Then establish root-copy fidelity, coherent N104/helper/loader/bootstrap
+2. Then establish root-copy fidelity, coherent N104/helper/loader/bootstrap
    contracts, a real Journaled case-sensitive HFS+ image, private zero-spend
    delivery and complete matched packaging.
-4. Resolve live raw layout/FRP-KG and restoration transport before any write.
+3. Resolve live raw layout/FRP-KG and restoration transport before any write.
 
 ## Relevant host/tool limits
 

@@ -3,10 +3,16 @@
 Independent research toward **iOS 27 on Samsung Galaxy S10+ SM-G975F/DS**
 (`beyond2lte`, Exynos 9820). Not affiliated with Apple or Samsung.
 
-## Status - 2026-12-02
+## Status - 2026-12-03
 
 **XNU baseline built and accepted by the real loader parser; iOS 27/flashing NOT READY.**
 EFI loader and 4 MiB firmware compiled. No iOS boot reproduced; no firmware provided.
+
+The fixed **27.2 / 24B119 / iPhone12,1 / n104ap** OS, SystemOS and AppOS inputs
+are now [privately verified](docs/evidence/2026-12-03-ios27-root-input-set.json):
+**15,460,204,544 plaintext component bytes**, including full authenticated AEA
+decryption and unchanged manifest references for OS/SystemOS. No populated HFS
+root, matched bootstrap-enabled BOOT, iOS runtime or flash clearance exists.
 
 The owner reports stock firmware, an unlocked bootloader and **Download/Odin
 mode**, correcting the earlier recovery description. The initial Windows query
@@ -30,8 +36,9 @@ proof that iOS 27 works on this handset. See the [pinned sources](SOURCES.md).
 
 The baseline kernel has been received/authenticated and a real
 [23,552,376-byte BOOT image plus local TAR candidates][complete-boot] built and
-independently read back. Next: iOS 27 userspace/ABI integration and live
-target/capacity/recovery verification. Input-use clearance remains unclaimed.
+independently read back. Next: verified-input filesystem/copy-fidelity work,
+iOS 27 userspace/ABI integration and live target/capacity/recovery verification.
+Input-use clearance remains unclaimed.
 A kernel-only package is a prerequisite experiment, not the requested iOS 27
 installer or a working handset image.
 

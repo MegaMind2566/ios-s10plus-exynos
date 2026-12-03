@@ -175,3 +175,11 @@ The final verifier's two new original fixture tests bring the local suite to
 **289 passing tests**. Removing its AEA-receipt gate is caught. The public
 SystemOS evidence was checked against retained transfer/decode/readback records
 and a separate local recheck of the fixed 2172-byte envelope prefix.
+
+The source-**f9242704ffc314f86a70b3f34311a82fd23d04aa** input-set verifier now
+completed fresh full-file readbacks on all three accepted files:
+**15,460,204,544 plaintext component bytes**, each matching its unchanged fixed
+reference. It fetched no image-body bytes. See
+[reviewed final input evidence](2026-12-03-ios27-root-input-set.json).
+All input/failure/proof files remain private. This completes the input-integrity
+stage only; it is not the requested complete iOS 27 flash package.

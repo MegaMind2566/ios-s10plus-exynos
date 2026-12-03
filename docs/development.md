@@ -1218,6 +1218,14 @@ rehashes each private file against its fixed reference. Pending/missing receipts
 or changed bytes cannot complete the input set. This final input-only checkpoint
 still does not create HFS, a populated root, a matching BOOT or flash clearance.
 
+The actual source-`f924270` final input-set readback completed at **02:09:27 UTC**:
+all three accepted plaintext components match their fixed references, totaling
+**15,460,204,544 bytes**. It used zero image-body requests. See
+[complete private input set](evidence/2026-12-03-ios27-root-input-set.json).
+The pinned CLI also listed OS/AppOS root directories through userspace APFS
+readers with exit zero and no mount; this is shallow metadata, not content-copy
+fidelity or seal/signature verification.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the
