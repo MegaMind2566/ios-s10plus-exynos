@@ -77,7 +77,10 @@ No subagents unless the owner explicitly requests them.
    Go 1.27.4 Linux is privately staged/version-checked; the exact final helper
    passed six original native Go tests and compiled against the pinned reader.
    Binary SHA256: `545f44c1baec02fc2273cac98debebb07ab37e979667c3c2b500c76f294da218`.
-   No build job is active. Actual full inventory is NOT RUN.
+   The first actual three-component inventory is now in background from source
+   `756560b`; native timeout 900 seconds per component. Wait for automatic
+   completion, do not poll. Private request/result:
+   `out/experiments/ios27-apfs-inventory-local-01/`.
 2. Then establish root-copy fidelity, coherent N104/helper/loader/bootstrap
    contracts, a real Journaled case-sensitive HFS+ image, private zero-spend
    delivery and complete matched packaging.
@@ -90,6 +93,10 @@ No subagents unless the owner explicitly requests them.
   alone is not HFS support. No module/root escalation/mount was attempted.
 - Standard public macOS runner compute is verified free. Do not infer free
   large artifact storage/delivery from that fact.
+  The new cost review records a separate included 10-GiB cache allowance as a
+  possible boundary, not a verified/authorized large-output transfer protocol.
+  See `docs/evidence/2026-12-03-delivery-cost-review.md`; no account/budget
+  settings were read or changed and large cloud delivery remains BLOCKED.
 - Official Go index inspected for optional local Linux reader tooling:
   `go1.27.4.linux-amd64.tar.gz`, 70,680,823 bytes, SHA256
   `7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840`.

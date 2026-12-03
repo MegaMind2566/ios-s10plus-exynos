@@ -73,3 +73,10 @@ its equal byte length does not establish binary identity.
 This is helper runtime/build evidence, not an actual complete-image inventory.
 No filesystem mount, root creation, source-library patch, binary upload or phone
 operation occurred.
+
+The first actual three-component inventory is now running from published source
+**756560b**, with the exact final ELF, reverified private workspace ACL and the
+accepted input-set receipt. Each component has a native 900-second timeout;
+private JSONL output is independently re-read/count/hash checked after success.
+Wait for its automatic completion rather than polling. No actual traversal
+result is claimed by this launch checkpoint.
