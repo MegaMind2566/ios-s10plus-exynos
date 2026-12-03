@@ -7,11 +7,14 @@
   only switches exact profile guard/bootstrap plus unique diagnostic token,
   reuses identical N104 DeviceTree transform/header and leaves old EFI untouched.
   Actual fresh build is in background through `out/experiments/build-matched-efi.py`
-  (`matched-efi-build-02`); wait for notification, not polling. Batch01 stopped
+  (`matched-efi-build-03`); wait for notification, not polling. Batch01 stopped
   before source preparation/compilation at the60-second full8132-entry Basecore
   Git-status check. No Git child remained;64 lstats measured0.209s. Retain01.
-  Followup02 keeps the entire predicate with300s and native timeout/kill, not
-  skipped validation or modified Basecore inputs. It reuses the
+  Followup02 passed that entire predicate with300s/native timeout, then failed
+  Windows Errno22 opening `lld-link`'s Linux symlink before source preparation.
+  Followup03 keeps the same full predicate and hashes actual resolved ELF tools
+  via WSL, with approved-root containment before/after; retain01/02. No skipped
+  validation or modified Basecore inputs. It reuses the
   accepted old BaseTools/LLVM read-only with new output/Conf, not fresh downloads.
   Root population batch02 remains in background. Ready reviewed private
   `out/experiments/install-matched-root-bootstrap.py` must NOT run until the

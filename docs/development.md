@@ -2546,6 +2546,11 @@ The failed work area is retained. A fresh attempt keeps the complete unchanged
 clean-source predicate with a bounded300-second check and native TERM/KILL
 timeout, reusing already accepted BaseTools/LLVM read-only. Source/compile,
 firmware and BOOT acceptance remain pending, not inferred from unit controls.
+That second attempt passed the full clean-source predicate, then Windows refused
+the retained `lld-link` Linux symlink (Errno22), still before source preparation.
+A third fresh attempt hashes actual ELF targets through WSL with strict
+approved-root containment before/after build; it retains the entire source check.
+Both failed work areas remain intact; no verifier or pin was skipped.
 See [matched EFI source controls](evidence/2026-12-03-matched-efi-source-control.json).
 
 ### Reproducing the completed Linux host checks

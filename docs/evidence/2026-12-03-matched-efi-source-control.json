@@ -1,7 +1,7 @@
 {
   "scope": "separate-matched-N104-diagnostic-root-EFI-source-preparer",
   "status": "UNIT_CONTROLS_PASSED_NATIVE_BUILD_PENDING",
-  "observed_at_utc": "2026-12-03T23:29:50.446930+00:00",
+  "observed_at_utc": "2026-12-03T23:37:08.579078+00:00",
   "preparer_sha256": "23a259f336149de356407b5c17bf15a15c34eb86530ec6a244396a6e68f2a5f7",
   "focused_tests": 6,
   "full_Windows_regression_tests": 400,
@@ -19,7 +19,15 @@
     "matching_Git_processes_remaining_after_failure": 0,
     "failed_work_area_retained": true
   },
-  "fresh_followup_keeps_full_predicate_with_bounded_300_second_Git_status_and_native_timeout": "RUNNING_NOT_ACCEPTED",
+  "second_native_attempt": {
+    "status": "FAILED_BEFORE_PREPARATION_OR_COMPILATION",
+    "complete_Basecore_clean_source_predicate_passed": true,
+    "failure": "Windows Errno22 reading the retained lld-link Linux symlink",
+    "failed_work_area_retained": true
+  },
+  "fresh_third_attempt": "RUNNING_NOT_ACCEPTED",
+  "third_attempt_keeps_full_300_second_clean_source_predicate": true,
+  "tool_hashes_now_resolve_actual_ELF_targets_inside_approved_roots_via_WSL": true,
   "firmware_or_BOOT_accepted": false,
   "phone_access": false,
   "ios_runtime": "NOT_RUN",
