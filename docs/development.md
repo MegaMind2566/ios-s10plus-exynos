@@ -1786,6 +1786,24 @@ missing/error/foreign/over-budget mappings, preserving the filesystem branch's
 original 256-record guard. Validate the exact failed value before a tail-only
 continuation and a clearly identified prefix/tail collection.
 
+The namespace correction now passes **15 native Go tests**, module/format/build
+and a Fext-preference mutation; **321 Python tests** still pass. It selects Fext
+directly when present, as the pinned modern Reader does. An empty, failed,
+foreign or over-budget Fext result refuses without a cross-tree fallback.
+The no-Fext filesystem path still rejects the measured 2,067-record fixture at
+its unchanged 256-record guard. All data-copy/extent/crypto/buffer budgets and
+old helpers remain intact.
+
+The 5,466,000-byte ELF is SHA256
+`2bcbaa60b3056297af9d870a0009eb885a82b5165e941c63fe55ae53d3e43559`.
+See [source-bound correction build](evidence/2026-12-03-resource-fork-namespace-build.json).
+The one-exact-value control and 2,434-value / 502,864,143-byte tail have NOT RUN
+at this build checkpoint. The reviewed private continuation keeps both raw
+blobs as separately hashed parts, reuses the already reconciled OS prefix and
+never repeats its value exports. Any combined collection must identify each
+part's original index/hash and validation scope; neither a successful native
+exit nor the build alone accepts all ResourceFork values.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

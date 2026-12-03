@@ -45,25 +45,37 @@ func forkLookupRefusal(records types.FSRecords, lookupErr error, fextPresent boo
 }
 
 func (source *forkImage) extents(streamID uint64) ([]streamExtent, error) {
-	records, err := source.tree.GetFSRecordsForOid(source.device, source.root,
-		types.OidT(streamID), types.XidT(^uint64(0)))
-	if err != nil || len(records) > 256 {
-		return nil, forkLookupRefusal(records, err, source.fext != nil)
+	var fextLookup func() ([]types.FextNodeEntry, error)
+	if source.fext != nil {
+		fextLookup = func() ([]types.FextNodeEntry, error) {
+			return source.fext.GetFextRecordsForPrivateID(source.device, streamID)
+		}
 	}
-	hasExtents := false
-	for _, record := range records {
-		hasExtents = hasExtents || record.Hdr.GetType() == types.APFS_TYPE_FILE_EXTENT
-	}
-	var fext []types.FextNodeEntry
-	if !hasExtents && source.fext != nil {
-		fext, err = source.fext.GetFextRecordsForPrivateID(source.device, streamID)
+	return lookupForkExtents(streamID, uint64(source.before.Size()), func() (types.FSRecords, error) {
+		return source.tree.GetFSRecordsForOid(source.device, source.root,
+			types.OidT(streamID), types.XidT(^uint64(0)))
+	}, fextLookup)
+}
+
+func lookupForkExtents(streamID, imageBytes uint64, fsLookup func() (types.FSRecords, error),
+	fextLookup func() ([]types.FextNodeEntry, error)) ([]streamExtent, error) {
+	// Match the pinned Reader's namespace selection. In a Fext-backed volume
+	// this ID's filesystem records may be integrity descriptors, not extents.
+	if fextLookup != nil {
+		entries, err := fextLookup()
 		if err != nil {
 			return nil, errors.New("resource_fork_fext_lookup_failed")
 		}
+		if len(entries) == 0 || len(entries) > 256 {
+			return nil, errors.New("resource_fork_fext_missing_or_budget_refused")
+		}
+		return smallAttributeExtents(streamID, imageBytes, nil, entries)
 	}
-	// This shared adapter validates only extent metadata/crypto/identity, not
-	// a value-size policy. The old one-MiB copier is NOT called or modified.
-	return smallAttributeExtents(streamID, uint64(source.before.Size()), records, fext)
+	records, err := fsLookup()
+	if err != nil || len(records) > 256 {
+		return nil, forkLookupRefusal(records, err, false)
+	}
+	return smallAttributeExtents(streamID, imageBytes, records, nil)
 }
 
 func runResourceForks(args []string) (map[string]any, error) {
@@ -180,6 +192,7 @@ func runResourceForks(args []string) (map[string]any, error) {
 	report := map[string]any{"status": "FAILED", "profile": "resource-forks-512m",
 		"phone_access": false, "flash_clearance": "BLOCKED", "filesystem_mounted": false,
 		"metadata_applied": false, "copy_fidelity_verified": false, "values_interpreted": false}
+	report["extent_namespace_policy"], report["apfs_seal_verified"] = "fext-when-present", false
 	overOldLimit := 0
 	for number, request := range requests {
 		source := sources[request.Component]

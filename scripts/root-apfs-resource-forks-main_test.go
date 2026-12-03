@@ -84,3 +84,54 @@ func TestResourceForkLookupRefusalRetainsOnlyBoundedScalarObservations(t *testin
 		t.Fatal("diagnostic exposed request identity or library error text", err)
 	}
 }
+
+func TestResourceForkUsesFextNamespaceWithoutReadingUnrelatedIntegrityRecords(t *testing.T) {
+	var entry types.FextNodeEntry
+	entry.Key.PrivateID, entry.Val.PhysBlockNum, entry.Val.LenAndFlags = 77, 1, 4096
+	calledFS := false
+	fsLookup := func() (types.FSRecords, error) {
+		calledFS = true
+		records := make(types.FSRecords, 2067)
+		for index := range records {
+			records[index].Hdr.ObjIDAndType = uint64(types.APFS_TYPE_FILE_INFO)<<60 | 77
+		}
+		return records, nil
+	}
+	result, err := lookupForkExtents(77, 16384, fsLookup, func() ([]types.FextNodeEntry, error) {
+		return []types.FextNodeEntry{entry}, nil
+	})
+	if err != nil || calledFS || len(result) != 1 || result[0] != (streamExtent{0, 4096, 4096}) {
+		t.Fatal("data lookup used inode-integrity records instead of the available Fext tree", err)
+	}
+	if _, err := lookupForkExtents(77, 16384, fsLookup, nil); err == nil ||
+		err.Error() != "resource_fork_extent_lookup_refused" {
+		t.Fatal("original filesystem record budget changed", err)
+	}
+}
+
+func TestResourceForkBadFextCannotFallBackAndFilesystemPathStillWorks(t *testing.T) {
+	fsLookup := func() (types.FSRecords, error) {
+		return types.FSRecords{smallExtentFixture(77, 1, 0, 0)}, nil
+	}
+	if got, err := lookupForkExtents(77, 16384, fsLookup, nil); err != nil || len(got) != 1 {
+		t.Fatal("ordinary filesystem extent path changed", err)
+	}
+	var foreign types.FextNodeEntry
+	foreign.Key.PrivateID, foreign.Val.PhysBlockNum, foreign.Val.LenAndFlags = 78, 1, 4096
+	for _, control := range []struct {
+		entries []types.FextNodeEntry
+		err     error
+	}{
+		{nil, errors.New("private Fext lookup failure")},
+		{nil, nil}, {[]types.FextNodeEntry{foreign}, nil}, {make([]types.FextNodeEntry, 257), nil},
+	} {
+		calledFS := false
+		_, err := lookupForkExtents(77, 16384, func() (types.FSRecords, error) {
+			calledFS = true
+			return fsLookup()
+		}, func() ([]types.FextNodeEntry, error) { return control.entries, control.err })
+		if err == nil || calledFS {
+			t.Fatal("invalid preferred Fext mapping caused permissive cross-tree fallback", err)
+		}
+	}
+}

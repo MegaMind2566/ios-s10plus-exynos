@@ -382,6 +382,17 @@
   No background job remains active. Six embedded-recovery controls and a raw-
   hash mutation pass in private `out/embedded-recovery-source-01`; no actual
   embedded batch or public code publication has run yet.
+- Fext namespace correction builds with **15 native Go tests**, module/format/
+  build, preference mutation and **321 Python regressions**. Old copier/extent/
+  crypto/buffer/count guards remain intact. Missing/error/foreign/over-budget
+  Fext cannot fall back to another tree; no-Fext still rejects 2,067 records.
+  ELF SHA256:
+  `2bcbaa60b3056297af9d870a0009eb885a82b5165e941c63fe55ae53d3e43559`.
+  Next: reviewed `out/experiments/run-resource-fork-tail.py`, fresh private
+  `resource-fork-values-02`, one exact-value control (60 seconds), then only the
+  2,434-value / 502,864,143-byte tail. Source prefix stays as an explicitly
+  identified reused part; do not re-export OS values. This has NOT RUN at the
+  correction-build checkpoint. No background job remains active.
 - Detailed historical checkpoints follow.
 
 ## Goal and constraints

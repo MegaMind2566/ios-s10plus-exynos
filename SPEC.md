@@ -1075,3 +1075,17 @@ and Fext-tree-presence boolean to failure output. Keep all source/output/privacy
 checks and no accepted filenames. Preserve/reuse the independently reconciled
 36,597-value OS prefix; any future continuation is tail-only. No metadata budget
 increase or unchanged-input full-batch retry follows from this diagnosis.
+
+The diagnosis measured 2,067 FILE_INFO records, no filesystem extents, a successful
+filesystem lookup and a present Fext tree. Correct only the namespace choice:
+when Fext is present, query that tree directly, matching the pinned modern Reader.
+Require a nonempty, at-most-256-entry, exact-private-ID/known-flags mapping; a
+failed/empty/foreign/over-budget Fext result must not fall back to another tree.
+When Fext is absent, keep the original filesystem-record and copy guards.
+
+Test that the unrelated filesystem tree is not queried on the Fext path and
+that all error/count/identity/crypto/geometry refusals remain. After one exact
+failed-value control under 60 seconds succeeds with independent raw readback,
+run only the 2,434-value tail under the original 3600-second timeout. Preserve the
+old failure/prefix and distinguish inherited prefix validation from new tail
+validation in any accepted collection. No APFS hash/seal validation is inferred.
