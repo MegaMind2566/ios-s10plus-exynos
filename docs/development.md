@@ -1187,6 +1187,21 @@ not a cryptographic signature. No mount, seal, runtime or flash claim follows.
 The SystemOS-only transport now has its own **288 requests / 2,415,919,104-byte**
 budget and cannot read the retained OS span.
 
+`scripts/ios27-root-decrypt.py` now supplies the reusable Windows/WSL decoding
+boundary: hash/size-pinned ELF, component-specific pinned prefix, exact canonical
+FCS fetch, explicit local PEM and no embedded-key fallback. It uses fresh owned
+home/config/tmp/plaintext directories, private logs, single-worker/512-MiB Go
+memory settings, a 64-GiB per-file ceiling, disabled core dumps and native
+`timeout` (3600 seconds, TERM then KILL after five seconds). Windows also has a
+3630-second command timeout. Native timeout/Python presence was checked, without
+installation. Failure keeps a FAILED proof and unaccepted output.
+
+Only a zero-exit complete decode and whole-file unchanged manifest match can
+produce the input/output-bound proof consumed by the separate acceptance layer.
+The six original decoder fixtures and regressions bring the local suite to
+**287 tests**; removing the command-success gate is caught. No extracted Apple
+program is executed and no image mounted by these tools.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

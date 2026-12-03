@@ -27,7 +27,7 @@ No subagents unless the owner explicitly requests them.
 - Fixed comparison input: **27.2 / 24B119 / iPhone12,1 / n104ap**.
   AppOS 16-MiB raw APFS-shaped component privately acquired; CRC, manifest
   SHA384 and independent local readback passed. No mount/signature/seal claim.
-- Current complete-input code has **281 passing local Python tests** and clean
+- Current complete-input code has **287 passing local Python tests** and clean
   workflow lint. Earlier 31 Go checks are separate, not recounted as native
   full-input tests.
 
@@ -65,6 +65,10 @@ No subagents unless the owner explicitly requests them.
 2. Reuse retained OS without redownloading. Acquire SystemOS once with its own
    bounded ciphertext/decryption/plaintext gates; do not infer its domain or
    mark the whole batch ready from the OS result alone.
+   The source-`0ad742b` local experiment is now in background: retained OS
+   acceptance plus the first SystemOS-only pending transfer. Wait for automatic
+   completion, not polling. Private records: `ios27-layered-inputs-local-01`.
+   Then use the tested `scripts/ios27-root-decrypt.py` wrapper for SystemOS.
 3. Then establish root-copy fidelity, coherent N104/helper/loader/bootstrap
    contracts, a real Journaled case-sensitive HFS+ image, private zero-spend
    delivery and complete matched packaging.
@@ -87,7 +91,8 @@ No subagents unless the owner explicitly requests them.
   Exact pins: `docs/evidence/2026-12-03-ios27-linux-decoder-staging.json`.
   Its isolated authenticated diagnostic completed; exact output matches the
   OS plaintext manifest reference. See the OS digest-domain evidence. No
-  background collector/decryption is currently running.
+  diagnostic decryption is running; the separate layered input experiment above
+  is active.
 - Baseline loader/helper presentation still refers to iPhone17,2/D94/23G90.
   Do not change only strings or infer N104 artwork/timing traits without input
   evidence.

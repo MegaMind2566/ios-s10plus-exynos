@@ -142,3 +142,11 @@ The additional SystemOS-only transport fixture verifies that its **288-request**
 budget cannot reserve/read OS bytes. **281 local Python tests** pass; a mutation
 removing the plaintext manifest comparison is caught. Actual reuse/acquisition
 is still next.
+
+The reusable Windows/WSL decoder wrapper has six original boundary fixtures;
+**287 local Python tests** now pass. Wrong tool/prefix/CRC, existing outputs,
+embedded-key fallback, failed authentication despite an existing output, and a
+plaintext manifest mismatch all refuse. The command keeps key bytes out of its
+arguments, uses the exact FCS helper and native timeout/resource limits, and
+returns a bound proof rather than an accepted image. Removing its zero-exit
+authentication gate is caught. Required native timeout/Python files are present.

@@ -470,6 +470,15 @@ its 137,090,040-byte ELF executable is SHA256
 The original MIT notice is retained privately. Release digest/provenance checks
 are not a complete binary audit or image-signature/permission clearance.
 
+The reusable local decoder uses that same command/source contract, including
+the pure-Go output name rule (remove only the input's final extension, so a
+retained `.aea.partial` produces `.aea` plaintext in the new output directory).
+Native process limits follow GNU's
+[`timeout` invocation](https://www.gnu.org/software/coreutils/manual/html_node/timeout-invocation.html)
+and Python's
+[`resource.setrlimit`](https://docs.python.org/3/library/resource.html#resource.setrlimit).
+The timeout/resource binaries were found locally; no system package was installed.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party
