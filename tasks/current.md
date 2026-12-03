@@ -2,6 +2,31 @@
 
 ## Latest execution handoff
 
+- Host I/O blocker resolved for the formatter: bounded sixteen-page/one-MiB
+  writeback cache passes actual LRU/boundary/error controls and lost-writeback
+  mutation. Five combined native cached images are byte-identical to prior
+  direct images; full raw/fsck/verifier and all ten refusals hold.
+  Three paired 100-directory programs: direct/cached medians 8.928/1.010s,
+  8.84x speedup, all six complete hashes identical; fatal sanitizers unchanged.
+  Native writer build-03 SHA256
+  `30244ddc19851f3684993c3bcce330e05a9d468d1ea2619036afcda5aa6a2fe0`.
+  Formatter adapter build-03 is bound to the exact owned image and preserves
+  real fortification; wrong binding and lost writes refuse. Evidence:
+  `docs/evidence/2026-12-03-hfs-image-cache.json`. Windows suite remains360 PASS.
+  Fresh full template `root-native-template-02` now PASS: actual 32GiB, 512MiB
+  cat/attr, 32MiB extents, complete initialized 16MiB journal/JIB and unchanged-
+  hash read-only fsck/verifier. Format36.58s, prior timeout retained.
+  Accepted `root-native-template-02/complete/EMPTY-initialized-root-template.img`,
+  SHA256 `602ae1e7e13699cf3ffcec75d1709fa496f1bd73c88fe13346143c41eedf864a`.
+  Evidence: `docs/evidence/2026-12-03-root-native-template.json`.
+  Actual complete-root population is RUNNING in fresh `root-native-population-01`
+  through reviewed `out/experiments/populate-native-root.py`, using the accepted
+  program and five existing stores, no repeated exports. Native timeout7200s;
+  root remains unaccepted until full independent readback/fsck/journal checks.
+  Private verifier preserves predicates but uses sets for attribute-ID and
+  chain membership, avoiding billions of redundant linear scans at full size.
+  Continue independent matched bootstrap/kernel/helper/loader/FD/BOOT work;
+  live layout/locks/restoration still block any handset partition write.
 - Native root executor now PASS on six actual 64-MiB inert programs: combined
   paths/threads/metadata/data/RF/inactive attrs, cross-component IDs, generated
   directory policy, empty data, >one-MiB payloads and largest 2,065-byte tag split.

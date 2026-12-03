@@ -2324,6 +2324,58 @@ space, but the backing C: has only about 8.7 GB free, insufficient to stage this
 new storage or drop image/metadata/sanitizer guards. Diagnose and batch only
 the D:-backed regular-file I/O; no device/driver change or old partial reuse.
 
+### Diagnosed host I/O batching and accepted full-sized template
+
+The separate original `hfs-image-cache.{c,h}` owns a duplicate regular-file
+descriptor and at most sixteen one-MiB pages. It checks access/identity/size/times
+at real I/O and final flush, refuses unsupported flags, checks exact reads/writes,
+poisons failures and refuses dirty closure. The root CLI now explicitly flushes
+after `closeVolume` and before publishing its CNID map. No source scanner, HFS
+primitive, metadata-reserve guard or old importer changes.
+
+Standalone native RED/GREEN controls cover real eviction, page boundaries/tails,
+read-after-write, complete physical byte comparison, malformed ranges/access,
+allocation/short-read/write failures, changed size/flags and dirty closure.
+Omitting real writeback is caught by the unchanged exact-byte control.
+All five combined cached native programs are **entire-image byte identical**
+to the previously accepted direct-writer images; full raw reconciliation,
+read-only fsck/verifier, ten malformed/digest refusals and exclusive outputs hold.
+Three paired 100-directory programs measured direct/cached medians **8.928 /
+1.010 seconds (8.84x)**; even the slowest cached run beats the fastest direct
+run. All six full images have the same hash. Windows Python suite: 360 PASS.
+
+`hfs-formatter-cache.c` is a private process-local adapter for the unchanged
+formatter's measured `pwrite64`/`__read_chk`/`close` imports, bound to one explicit
+fresh image's device/inode/size. It preserves real checked reads and their
+fortification abort, passes unrelated files through unchanged, refuses wrong
+binding before mutation and requires an exclusive durable-flush receipt. Its
+synthetic 64-MiB full-byte control passes; direct/cached inert formats have equal
+geometry and unchanged-hash read-only checks, with a 3.10x measured speedup.
+Formatter image hashes legitimately differ in generated dates/UUIDs.
+All fatal ASan/UBSan/LSan settings remain enabled.
+See [cache evidence](evidence/2026-12-03-hfs-image-cache.json).
+
+Fresh `root-native-template-02` now formats in **36.58 seconds**, preserving
+the timed-out batch-01. Actual geometry is 32 GiB, 4096-byte blocks/nodes,
+512-MiB catalog/attribute files and 32-MiB extents. The independent raw reader
+binds both journal catalog files to the JIB, checks the entire 16-MiB zero ring,
+durably writes/readbacks its checked header with an explicit nonzero sequence,
+then records initialized JIB flags 1 and rechecks the complete zero tail.
+Read-only fsck and repaired verification pass with unchanged full image hash.
+Accepted template: `root-native-template-02/complete/EMPTY-initialized-root-template.img`,
+SHA256 `602ae1e7e13699cf3ffcec75d1709fa496f1bd73c88fe13346143c41eedf864a`.
+See [template evidence](evidence/2026-12-03-root-native-template.json).
+It is not a populated root, live handset geometry or kernel crash-durability test.
+
+Private reproduction recipes remain `out/experiments/build-hfs-image-cache.py`,
+`check-image-cache-mutation.py`, `{build,run}-hfs-formatter-cache.py`,
+`run-hfs-root-writer.py 03 02`, `measure-native-root-cache.py` and
+`format-native-root-template.py`. Native root build-03 SHA256:
+`30244ddc19851f3684993c3bcce330e05a9d468d1ea2619036afcda5aa6a2fe0`.
+Actual complete-program population has started in fresh `root-native-population-01`;
+it must reconcile every node/range/native chain/allocation bit and the complete
+journal before accepting any root. No phone flash has occurred.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

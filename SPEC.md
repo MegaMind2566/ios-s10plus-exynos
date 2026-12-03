@@ -1384,3 +1384,23 @@ before changing need-init to initialized. Bind the nonzero 24-bit sequence
 separately because the pinned checksum excludes it. Read-only fsck/repaired
 verification must accept the empty initialized template with unchanged full hash.
 No general/wrapped transaction replay or kernel crash-durability claim follows.
+
+The measured D:-backed small-I/O bottleneck permits an original **16-page
+writeback cache, one MiB per page**, only for fresh owned regular-file images.
+Keep source scanners, image sizes, exact read/write checks, digest/metadata
+guards, old binaries and failed outputs unchanged. Own a duplicated read/write
+descriptor; refuse devices, wrong size/access/append/direct-I/O flags and source
+changes at real I/O/final flush. Bound every page/range, check all real reads/
+writes, poison after any I/O/allocation failure and require explicit durable
+flush before acceptance. Closing dirty/poisoned state must not claim success.
+Test real eviction, page boundaries/tails, read-after-write, empty/bad ranges,
+access/identity changes, allocation/short/error paths and lost-writeback mutation.
+
+For the unchanged formatter only, a private original interposer may service its
+actually measured `pwrite64`/`__read_chk`/`close` imports through that same cache,
+bound to the explicit freshly owned image's Linux device/inode/size. Preserve
+real glibc fortification and all fatal sanitizer settings; hard-fail flush errors
+rather than accepting formatter exit alone. Never preload a flasher or arbitrary
+program, alter global configuration, mount storage or execute external setup.
+Measure the same bounded native/formatter work before and after; retain batching
+only with exact independent-byte/fsck agreement and a material measured speedup.

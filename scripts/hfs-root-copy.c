@@ -6,20 +6,21 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include "hfs-root-writer.h"
+#include "hfs-image-cache.h"
 
 char endianness;
-typedef struct { int fd; uint64_t bytes; } Image;
+typedef struct { int fd; uint64_t bytes; b2l_image_cache *cache; } Image;
 static int image_read(io_func *io, off_t at, size_t length, void *data)
 {
     Image *image = io->data;
     return at >= 0 && (uint64_t)at <= image->bytes && length <= image->bytes-(uint64_t)at &&
-        pread(image->fd, data, length, at) == (ssize_t)length;
+        b2l_image_cache_read(image->cache, (uint64_t)at, length, data) == B2L_BLOB_OK;
 }
 static int image_write(io_func *io, off_t at, size_t length, void *data)
 {
     Image *image = io->data;
     return at >= 0 && (uint64_t)at <= image->bytes && length <= image->bytes-(uint64_t)at &&
-        pwrite(image->fd, data, length, at) == (ssize_t)length;
+        b2l_image_cache_write(image->cache, (uint64_t)at, length, data) == B2L_BLOB_OK;
 }
 static void image_close(io_func *io) { (void)io; }
 static int open_source(const char *path, uint64_t maximum, b2l_data_blob **out, uint64_t *size)
@@ -102,7 +103,7 @@ int main(int argc, char **argv)
     endianness = *(unsigned char *)&order ? IS_LITTLE_ENDIAN : IS_BIG_ENDIAN;
     b2l_data_blob *program = NULL, *sources[5] = {0};
     uint64_t sizes[5] = {0};
-    Image image = {-1, 0};
+    Image image = {-1, 0, NULL};
     io_func io = {&image, image_read, image_write, image_close};
     Volume *volume = NULL;
     b2l_hfs_root_result result = {0};
@@ -113,11 +114,13 @@ int main(int argc, char **argv)
     int cloned = clone(argv[1], argv[9], &image);
     if (cloned == 2) { status = 2; goto done; }
     if (!cloned) goto done;
+    if (b2l_image_cache_open(image.fd, image.bytes, &image.cache) != B2L_BLOB_OK) goto done;
     volume = openVolume(&io);
     if (!volume || b2l_hfs_root_apply(volume, program, &whole, sources, sizes, &result) != B2L_BLOB_OK)
         goto done;
     closeVolume(volume); volume = NULL;
-    if (fsync(image.fd) || !write_ids(argv[10], &result)) goto done;
+    if (b2l_image_cache_flush(image.cache) != B2L_BLOB_OK ||
+        fsync(image.fd) || !write_ids(argv[10], &result)) goto done;
     printf("{\"status\":\"NATIVE_ROOT_WRITTEN_READBACK_PENDING\",\"nodes\":%u,"
            "\"unique_regular_files\":%u,\"hardlink_aliases\":%u,"
            "\"resource_bytes\":%" PRIu64 "}\n",
@@ -125,6 +128,7 @@ int main(int argc, char **argv)
     status = 0;
 done:
     if (volume) closeVolume(volume);
+    if (b2l_image_cache_close(&image.cache) != B2L_BLOB_OK) status = 1;
     free(result.cnids);
     if (b2l_data_blob_close(&program) != B2L_BLOB_OK) status = 1;
     for (unsigned i = 0; i < 5; i++)

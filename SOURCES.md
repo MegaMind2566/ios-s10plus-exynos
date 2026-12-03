@@ -749,6 +749,17 @@ assumption is substituted for native geometry. The separate 16-MiB empty-header
 profile reuses the already tested checksum, explicitly binding its excluded
 sequence field. It supplies no general/wrapped replay or kernel durability proof.
 
+The original host-only image cache follows glibc's documented
+[`pwrite`](https://sourceware.org/glibc/manual/latest/html_node/I_002fO-Primitives.html)
+exact-count contract and
+[`fsync`](https://sourceware.org/glibc/manual/latest/html_node/Synchronizing-I_002fO.html)
+completion/error contract, preserving the existing checked-read fortification.
+Context7 supplied current documentation, not separately indexed 2.39 text.
+Only the measured formatter imports are privately interposed; its binary is
+unchanged. Actual cache/ABI/error/mutation controls, paired byte-identical root
+programs and a fresh full-sized template now pass. This does not establish a
+populated root, kernel crash durability or any handset write clearance.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party
