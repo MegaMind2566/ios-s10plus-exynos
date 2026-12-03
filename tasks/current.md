@@ -2,6 +2,24 @@
 
 ## Latest execution handoff
 
+- Run47221638272 completed SUCCESS. Actual matched kernel/helper now received
+  and independently checked locally, including real ten-segment EFI parsing
+  under fatal ASan/UBSan/LSan. Kernel18979296 bytes SHA256
+  `9414ecef6644b8c77674b173f58fa7fa3f5d1870b2dabd2b4ba2b40d2f5cfcf9`;
+  helper69200 bytes SHA256
+  `70dd6dd0f12140981f129b8be9b2a66df70de24dd91befdb915d0ed3f83a6c7e`.
+  Accepted private paths are under `matched-kernel-helper-receipt-01/received/complete`.
+  Only the new ciphertext artifact was deleted after both authentication/parser
+  checks, DELETE204 then GET404; no identity or Apple cache upload. Evidence:
+  `docs/evidence/2026-12-03-matched-root-components-received.json`.
+  Full root batch02 remains active; do not poll or accept it before notification.
+  Essential fixed-path installer `hfs-bootstrap.h` and actual-library control
+  are new/uncommitted;7 native cases PASS, independent raw/fsck/verifier PASS.
+  Initial independent check incorrectly required reserved root folder-count
+  bytes to increment despite absent kHFSHasFolderCountMask; that failure stays,
+  and corrected readback-only batch02 reuses the seven successful native cases.
+  Ownership guard mutation detected; full Windows suite394 PASS. Native driver
+  compilation in background; no actual root preinstallation has run.
 - Actual matched build/delivery run47221638272 was dispatched on source
   `c8d7a37ff66747c50bba02d4c965a4c78917902a`, with the existing public recipient
   only. Background watch is active; wait for its completion notification, do not

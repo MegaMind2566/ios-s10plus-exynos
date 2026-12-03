@@ -46,6 +46,11 @@ Its partial is retained and unaccepted. An exact-source
 now builds and preserves the five native control images byte for byte.
 A fresh full-root population is running; large-tree acceptance is still pending.
 
+The matched diagnostic-root kernel and original helper now
+[build natively and are received privately](docs/evidence/2026-12-03-matched-root-components-received.json).
+Both complete encrypted transfers and the actual local ten-segment EFI parser
+pass. This is not yet a complete matched root/BOOT or an iOS runtime result.
+
 The [numeric inode sidecar](docs/evidence/2026-12-03-root-inode-stats-03.json)
 now covers all **491,798 source inodes**, with every regular-file mode
 cross-checked. Its preserved v1 prefix and independently checked v3 tail remain

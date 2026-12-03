@@ -2498,6 +2498,18 @@ See [receiver controls](evidence/2026-12-03-matched-component-transfer-control.j
 Actual matched-component receipt, local parser acceptance and root integration
 remain pending.
 
+Actual run **47221638272**, source `c8d7a37`, now passes all **387 native Python
+tests**, compiles/signs/inspects the diagnostic and builds the matched XNU,
+including the real VFS adapter. The kernel is **18,979,296 bytes**; the arm64e
+helper is **69,200 bytes**, minimum iOS27.0 / SDK27.1. Exact two-member archive,
+complete age authentication, full size/hash/header/helper-metadata checks and
+the actual local fatal-ASan/UBSan/LSan ten-segment EFI parser all pass.
+The helper is not executed and ad-hoc inspection does not establish Apple trust.
+Only that new verified ciphertext artifact was deleted, with DELETE204/GET404;
+private identity and all plaintext remain local. See
+[matched component receipt](evidence/2026-12-03-matched-root-components-received.json).
+Root preinstallation, coherent EFI/FD/BOOT and live write gates remain separate.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the
