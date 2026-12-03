@@ -1139,6 +1139,21 @@ read or cleaned and no large Actions storage assumption is made. Choose a
 larger authorized workspace or a verified zero-spending staging/delivery plan
 before large root-image work.
 
+The owner authorized only capacity/format checks and a new private workspace
+on another fixed volume. D: supplies about 250 GB free; the fresh directory's
+owner-only ACL is verified. No personal files were read/deleted or volume
+formatted. Its private location is in the ignored placement record, not Git.
+AI/client and connection plans are already accounted for; no extra project
+purchases, paid storage/runner/services or unverified delivery route is enabled.
+
+The next [complete-input stage](evidence/2026-12-03-ios27-complete-inputs.md)
+pins and streams only OS/SystemOS ciphertext into that workspace, with budgets
+derived from the two fixed members (1240 body ranges / 10,401,873,920 bytes),
+metadata/header/span/CRC/reference-hash/disk-readback checks and no-overwrite
+acceptance. AppOS is copied locally rather than downloaded again. Twelve
+original fixtures bring the Python suite to **272**, with no skips. This
+separate full-component mode changes no existing sparse-probe budget.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

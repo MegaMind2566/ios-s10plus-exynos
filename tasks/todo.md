@@ -316,6 +316,12 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
     8,973,867 bytes. Private APFS-shaped image, not mounted or a populated root.
   - [ ] Resolve a sufficiently sized authorized root/scratch/delivery workspace,
     without spending, exposing firmware or deleting unrelated/local private work.
+    Owner approved only fixed-volume capacity/format/new private-directory work;
+    D: workspace created with about 250 GB free and verified owner-only ACL.
+    Existing AI/connection costs are accounted for; no extra spending permitted.
+    Complete-input collector now passes 272 Python tests and exact manifest
+    cross-checks; OS/SystemOS full acquisition is next. Cloud delivery, full-root
+    construction and validated flash transport remain unresolved.
 - [x] **20. Temporary encrypted kernel delivery**
   - Acceptance: one encrypted-only GitHub artifact, local full authentication and
     own-run hash/size/header checks, then removal of only that temporary artifact.

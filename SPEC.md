@@ -609,3 +609,27 @@ Stream bounded DEFLATE output into a fresh private partial file, require exact
 length, ZIP CRC and complete SHA384 before accepting its filename. Keep the
 component local/ignored, never in Git, releases or Actions artifacts. Do not
 mount/execute it, infer a populated root, or raise other acquisition budgets.
+
+The owner approved checking only local fixed-volume capacity/format and
+creating a fresh private workspace on another suitable volume. D: was selected
+with about 250 GB free and a verified owner-only ACL. No personal/existing files
+were read/deleted and no volume formatted. Keep private workspace paths and
+ownership records out of Git/public metadata.
+
+The next separate local **complete-input** stage may acquire the exact two
+STORED OS/SystemOS AEA members for the eventual root build into that authorized
+workspace. Pin member identities, offsets, lengths and manifest SHA384; bind
+body requests to those two spans, at most 8 MiB each, with total bytes/request
+counts derived from their fixed sizes. Metadata lookup retains the old bounded
+reader. This is not a budget increase/fallback in any sparse probe.
+Require full CRC/SHA384 and independent disk readback before accepted filenames.
+Copy the already verified small AppOS locally rather than downloading it again.
+Refuse existing output batches; preserve partials on failure without automatic
+retry. No decryption, mount, Apple execution, phone write, large Actions upload
+or paid storage/service is authorized by this input stage.
+
+The owner clarified that the existing AI/client plan and connection are already
+accounted for. Continue over that connection with **no additional spending** on
+tools, subscriptions, runner/storage services or purchases. D: is existing local
+capacity, not a purchase. Unverified paid/large-artifact delivery paths remain
+blocked; this clarification does not authorize them.
