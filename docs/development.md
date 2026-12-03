@@ -1572,6 +1572,26 @@ file-relative byte offset, unlike the physical-address assumption taken from the
 older PDF. That hypothesis requires actual coverage/Fext reconciliation and new
 RED/GREEN controls, not simply removing the failing image bound.
 
+The separate explicit logical-byte profile now passes **25 native Go tests**,
+module verification, formatting, build and a logical-gap mutation control.
+All earlier tests, the v1 projection, the physical-v2 projection and the old
+eight-inode sampler remain intact. This profile requires complete aligned
+logical descriptor coverage, inventory/dstream size agreement, plain data and
+an independently queried, bounded Fext mapping with matching private IDs,
+contiguous coverage and non-overlapping in-image physical spans.
+
+```text
+root-apfs-inode-stats --file-info-ranges OS.dmg SystemOS.dmg APPOS.dmg TAIL-REQUESTS.jsonl TAIL_SHA256 STATS.partial.jsonl
+```
+
+Its `b2l-inode-stat-v3` schema names the file-relative byte unit and Fext
+requirement explicitly. See [source-bound build](evidence/2026-12-03-apfs-stat-ranges-build.json).
+The one-file control and tail have NOT RUN at this build checkpoint. Before a
+fresh tail, require that real one-file coverage/Fext control under 60 seconds;
+preserve the two failed hypotheses. An eventual combined numeric table must
+identify its v1 prefix and v3 tail, not advertise tail-only checks for all inodes.
+No variable digest bytes, seal verification or HFS readiness is added.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

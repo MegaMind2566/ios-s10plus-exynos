@@ -948,3 +948,28 @@ run. A separate 60-second one-request diagnostic may retain only the rejected
 subtype, declared length/hash size and two in-image span booleans. Keep every
 descriptor predicate and original failure string unchanged; no address, digest
 bytes, metadata acceptance or automatic tail retry is added by this diagnostic.
+
+## Explicit logical-byte FILE_INFO control
+
+The measured v2 refusal and the pinned `seal.c` source justify testing a separate
+`--file-info-ranges` profile, not silently changing the physical-address v2
+profile. Retain v1/v2 code, tests, budgets and failed outputs. In this new profile
+the low key bits are a **file-relative byte offset** and only `hashed_len` is
+multiplied by 4096. Require aligned, non-overlapping, gap-free subtype-1 ranges
+covering exactly the rounded inventoried file size, with the same 65,536-record
+and supported consistent hash-size bounds.
+
+For inodes with such descriptors require a plain uncompressed, unencrypted
+regular data stream whose size matches the inventory, a measured private ID and
+a separate Fext mapping. Bound that mapping to 256 extents; require exact private
+identity, zero unknown flags, positive in-image physical spans, no physical
+overlap and contiguous exact rounded-file coverage. Sparse, compressed,
+encrypted, partial and unrecognized representations still refuse. All remaining
+records go through the unchanged v1 projection with its original limits.
+
+First prove the unit distinction and all boundaries with RED/GREEN tests, then
+one actual inode under a 60-second timeout, plus independent numeric readback
+and full source hashes. Only a successful control may precede the already
+specified tail-only run in a fresh batch. Keep the 128-MiB outputs, source and
+prefix preservation, privacy and no-phone rules. Emit an explicit v3 schema;
+geometry/Fext agreement does not export digest bytes or verify any APFS seal.

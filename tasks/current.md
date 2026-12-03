@@ -228,6 +228,19 @@
   Review also detects a scalar-error mutation; all 316 Windows Python regressions
   still pass. The physical-address v2 hypothesis is retained, not reinterpreted
   silently as successful numeric coverage.
+- Explicit `--file-info-ranges` v3 now builds offline: **25 native Go tests**,
+  module/format/build checks and logical-gap mutation pass. All v1/v2 projection
+  files and earlier tests are retained. ELF SHA256:
+  `838f3fa33a13ca9e4153e981616d23c244ccef59e928aed3fd4c2e70bcd1881f`.
+  The new profile requires exact aligned descriptor coverage in file-relative
+  bytes plus bounded independent Fext geometry, plain dstream and inventory size
+  agreement. Build evidence:
+  `docs/evidence/2026-12-03-apfs-stat-ranges-build.json`.
+  Next: reviewed `out/experiments/run-root-inode-stat-tail.py`, fresh private
+  `root-inode-stats-03`, first one-file control (60 seconds), then only the 3,775
+  remaining inodes if it passes. Failed `root-inode-stats-02` and its old runner
+  source are preserved. No image run or combined acceptance is claimed here.
+  No background job remains active at the build checkpoint.
 - Detailed historical checkpoints follow.
 
 ## Goal and constraints

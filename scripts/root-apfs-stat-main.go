@@ -19,6 +19,7 @@ type statImage struct {
 	device disk.Device
 	tree   types.BTreeNodePhys
 	root   types.BTreeNodePhys
+	fext   *types.BTreeNodePhys
 	before os.FileInfo
 	path   string
 }
@@ -33,15 +34,27 @@ func statRecordTypeCounts(records types.FSRecords) [16]uint64 {
 	return counts
 }
 
+type statProfile uint8
+
+const (
+	statV1 statProfile = iota
+	statPhysicalDescriptors
+	statLogicalRanges
+)
+
 func runInodeStats(args []string) (map[string]any, error) {
-	return runInodeStatsProfile(args, false)
+	return runInodeStatsProfile(args, statV1)
 }
 
 func runInodeStatsFileInfo(args []string) (map[string]any, error) {
-	return runInodeStatsProfile(args, true)
+	return runInodeStatsProfile(args, statPhysicalDescriptors)
 }
 
-func runInodeStatsProfile(args []string, fileInfoProfile bool) (map[string]any, error) {
+func runInodeStatsFileRanges(args []string) (map[string]any, error) {
+	return runInodeStatsProfile(args, statLogicalRanges)
+}
+
+func runInodeStatsProfile(args []string, profile statProfile) (map[string]any, error) {
 	if len(args) != 6 {
 		return nil, errors.New("stat_arguments_refused")
 	}
@@ -82,7 +95,7 @@ func runInodeStatsProfile(args []string, fileInfoProfile bool) (map[string]any, 
 			return nil, errors.New("stat_request_record_refused")
 		}
 		var fileBytes uint64
-		if fileInfoProfile {
+		if profile != statV1 {
 			var extra struct {
 				Bytes *uint64 `json:"file_bytes"`
 			}
@@ -121,7 +134,7 @@ func runInodeStatsProfile(args []string, fileInfoProfile bool) (map[string]any, 
 		if err != nil || image == nil || image.Volume == nil || image.Volume.OMap == nil {
 			return nil, errors.New("stat_volume_refused")
 		}
-		if fileInfoProfile && (image.Container == nil || image.Container.BlockSize != 4096) {
+		if profile != statV1 && (image.Container == nil || image.Container.BlockSize != 4096) {
 			return nil, errors.New("stat_file_info_container_refused")
 		}
 		omap, ok := image.Volume.OMap.Body.(types.OMap)
@@ -137,7 +150,15 @@ func runInodeStatsProfile(args []string, fileInfoProfile bool) (map[string]any, 
 		if err := tree.EnableNodeCache(256); err != nil {
 			return nil, errors.New("stat_tree_cache_refused")
 		}
-		sources[component] = &statImage{device, tree, image.FSRootBtree, before, args[index]}
+		source := &statImage{device: device, tree: tree, root: image.FSRootBtree, before: before, path: args[index]}
+		if profile == statLogicalRanges && image.Volume.FextTree != nil {
+			fext, ok := image.Volume.FextTree.Body.(types.BTreeNodePhys)
+			if !ok || fext.EnableNodeCache(256) != nil {
+				return nil, errors.New("stat_file_range_fext_tree_refused")
+			}
+			source.fext = &fext
+		}
+		sources[component] = source
 	}
 	output, err := os.OpenFile(args[5], os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
 	if err != nil {
@@ -158,10 +179,16 @@ func runInodeStatsProfile(args []string, fileInfoProfile bool) (map[string]any, 
 	header := map[string]any{"schema": "b2l-inode-stat-v1", "columns": statColumns,
 		"integers_require_exact_parsing": true, "xattr_values_exported": false,
 		"other_xfield_values_exported": false, "copy_fidelity_verified": false}
-	if fileInfoProfile {
+	if profile != statV1 {
 		header["schema"] = "b2l-inode-stat-v2"
 		header["file_info_hash_bytes_exported"], header["apfs_seal_verified"] = false, false
 		header["file_info_descriptor_budget"] = 65536
+	}
+	if profile == statLogicalRanges {
+		header["schema"] = "b2l-inode-stat-v3"
+		header["file_info_offset_unit"] = "file-relative-bytes"
+		header["file_info_complete_ranges_fext_checked"] = true
+		header["file_info_fext_budget"] = 256
 	}
 	if err := write(header); err != nil {
 		return nil, err
@@ -169,6 +196,7 @@ func runInodeStatsProfile(args []string, fileInfoProfile bool) (map[string]any, 
 	counts, completed := map[string]int{}, 0
 	finders, streams, crypto, compressed := 0, 0, 0, 0
 	var fileInfoRecords, fileInfoBlocks uint64
+	var fileInfoInodes, fileInfoExtents uint64
 	report := map[string]any{"status": "FAILED", "phone_access": false, "flash_clearance": "BLOCKED",
 		"filesystem_mounted": false, "metadata_applied": false, "copy_fidelity_verified": false,
 		"xattr_values_exported": false, "other_xfield_values_exported": false}
@@ -181,10 +209,21 @@ func runInodeStatsProfile(args []string, fileInfoProfile bool) (map[string]any, 
 			return report, errors.New("stat_inode_lookup_failed")
 		}
 		var observation statProjection
-		if fileInfoProfile {
+		if profile != statV1 {
 			var descriptors statFileInfoObservation
-			observation, descriptors, err = projectInodeStatWithFileInfo(request, records,
-				uint64(source.before.Size()), fileSizes[index])
+			if profile == statLogicalRanges {
+				observation, descriptors, err = projectInodeStatFileRanges(request, records,
+					uint64(source.before.Size()), fileSizes[index])
+				if err == nil && descriptors.Records != 0 {
+					var extentCount int
+					extentCount, err = source.checkFileRanges(observation.Private, fileSizes[index])
+					fileInfoInodes++
+					fileInfoExtents += uint64(extentCount)
+				}
+			} else {
+				observation, descriptors, err = projectInodeStatWithFileInfo(request, records,
+					uint64(source.before.Size()), fileSizes[index])
+			}
 			fileInfoRecords += uint64(descriptors.Records)
 			fileInfoBlocks += descriptors.HashedBlocks
 		} else {
@@ -234,12 +273,28 @@ func runInodeStatsProfile(args []string, fileInfoProfile bool) (map[string]any, 
 	report["finder_info_records"], report["stream_xattrs_observed"] = finders, streams
 	report["nonzero_dstream_crypto_records"], report["compressed_flag_records"] = crypto, compressed
 	report["table_bytes"], report["table_sha256"] = written, hex.EncodeToString(digestOut.Sum(nil))
-	if fileInfoProfile {
+	if profile != statV1 {
 		report["stat_profile"] = "file-info-descriptors-v2"
 		report["file_info_descriptors"], report["file_info_hashed_blocks"] = fileInfoRecords, fileInfoBlocks
 		report["file_info_hash_bytes_exported"], report["apfs_seal_verified"] = false, false
 	}
+	if profile == statLogicalRanges {
+		report["stat_profile"] = "file-info-ranges-v3"
+		report["file_info_inodes"], report["file_info_fext_extents"] = fileInfoInodes, fileInfoExtents
+		report["file_info_complete_ranges_fext_checked"] = true
+	}
 	return report, nil
+}
+
+func (source *statImage) checkFileRanges(privateID, fileBytes uint64) (int, error) {
+	if source.fext == nil {
+		return 0, errors.New("stat_file_range_fext_missing")
+	}
+	entries, err := source.fext.GetFextRecordsForPrivateID(source.device, privateID)
+	if err != nil {
+		return 0, errors.New("stat_file_range_fext_lookup_failed")
+	}
+	return len(entries), checkStatFextEntries(privateID, entries, uint64(source.before.Size()), fileBytes)
 }
 
 func main() {
@@ -247,6 +302,8 @@ func main() {
 	var err error
 	if len(os.Args) > 1 && os.Args[1] == "--file-info-descriptors" {
 		report, err = runInodeStatsFileInfo(os.Args[2:])
+	} else if len(os.Args) > 1 && os.Args[1] == "--file-info-ranges" {
+		report, err = runInodeStatsFileRanges(os.Args[2:])
 	} else {
 		report, err = runInodeStats(os.Args[1:])
 	}

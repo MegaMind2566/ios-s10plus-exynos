@@ -1,0 +1,36 @@
+{
+  "scope": "explicit-logical-byte-file-info-range-profile-build",
+  "status": "FILE_INFO_RANGE_PROFILE_BUILT_NOT_EXECUTED_ON_IMAGES",
+  "source_commit_before_change": "f6763a8",
+  "binary_bytes": 5570896,
+  "binary_sha256": "838f3fa33a13ca9e4153e981616d23c244ccef59e928aed3fd4c2e70bcd1881f",
+  "source_files_sha256": {
+    "root-apfs-inode-metadata.go": "1d29740a8b40710fff82e5f50e20bba489df418b1bc0403e05a33850a0da5a12",
+    "root-apfs-stat-fileinfo.go": "06541c86c4fbaaab28b72b471c0e6317d2b7f405b0e80f6e6ab006efeb973359",
+    "root-apfs-stat-fileinfo_test.go": "ab728b80fdc16319ba95a4f019de51fabaae903a11427d9cdf29fa7602c166f7",
+    "root-apfs-stat-main.go": "c8deb1802311aa54f3f9d662408cbf139c5abe864229f38a2979196a3369775c",
+    "root-apfs-stat-main_test.go": "99062c4e06f823aedc7770a0041e1a609d837641899cd60c9daad441b1ff4822",
+    "root-apfs-stat-ranges.go": "a9f8d464fecc79bdedfbbcadae2f8131a296716cda53c863e2ca7b9b0c53d73b",
+    "root-apfs-stat-ranges_test.go": "2f7a625f4229eae270c9de609e6e9c80525fe60e434de8d508e42496155f9db0",
+    "root-apfs-stat.go": "d88dca8a4d9b4dbcfcbaee50dd82cb10f5b2ef8088c4da71b2cb578e74515a00",
+    "root-apfs-stat_test.go": "b18adf0487070d0732b802ef42fdbac941473a695abfb6f220a7bfe75d9f87fe"
+  },
+  "native_original_go_tests_passed": 25,
+  "logical_gap_mutation_detected": true,
+  "phases": {
+    "module_verify": 0,
+    "native_tests": 0,
+    "native_build": 0
+  },
+  "original_module_files_unchanged": true,
+  "v1_and_physical_v2_projections_unchanged": true,
+  "file_info_descriptor_budget_per_inode": 65536,
+  "fext_extent_budget_per_inode": 256,
+  "file_info_hash_bytes_exported": false,
+  "apfs_seal_verified": false,
+  "full_numeric_metadata_accepted": false,
+  "network_used": false,
+  "phone_access": false,
+  "flash_clearance": "BLOCKED",
+  "observed_at_utc": "2026-12-03T14:27:05.093056+00:00"
+}

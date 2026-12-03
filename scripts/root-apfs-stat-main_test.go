@@ -111,3 +111,27 @@ func TestStatFileInfoCommandRequiresAnExplicitInventoriedFileSize(t *testing.T) 
 		}
 	}
 }
+
+func TestStatLogicalRangeCommandKeepsRequestAndOutputGuards(t *testing.T) {
+	directory := t.TempDir()
+	request, output := filepath.Join(directory, "requests"), filepath.Join(directory, "output")
+	data := []byte("{\"component\":\"SystemOS\",\"inode\":19,\"kind\":8,\"children\":0,\"paths\":1}\n")
+	if err := os.WriteFile(request, data, 0600); err != nil {
+		t.Fatal(err)
+	}
+	digest := sha256.Sum256(data)
+	args := []string{"missing-OS", "missing-SystemOS", "missing-AppOS",
+		request, hex.EncodeToString(digest[:]), output}
+	if _, err := runInodeStatsFileRanges(args); err == nil || err.Error() != "stat_request_record_refused" {
+		t.Fatal("logical-byte profile accepted an unbound file size", err)
+	}
+	if _, err := os.Lstat(output); !os.IsNotExist(err) {
+		t.Fatal("logical-byte refusal created output")
+	}
+	if err := os.WriteFile(output, []byte("keep"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := runInodeStatsFileRanges(args); err == nil || err.Error() != "stat_output_exists_or_unavailable" {
+		t.Fatal("logical-byte profile ignored an existing output", err)
+	}
+}
