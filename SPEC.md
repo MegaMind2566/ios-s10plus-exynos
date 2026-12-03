@@ -749,3 +749,18 @@ public record APIs, original boundary/error tests and immutable source images.
 Require independent complete output hash/length readback before recording value
 acceptance. This changes no inventory/metadata-sample budget and does not apply
 attributes, decompress/execute their data, populate a root or authorize flashing.
+
+## Private HFS verifier error-unwind repair
+
+The sanitized candidate's journal refusal leaked local allocation vectors because
+its `require` longjmps past success-only frees. Stage a fresh private derivative
+from the unchanged `a220c95...` source, retaining GPL notices and all failed
+builds/fixtures. A hash-pinned original transformer may add per-check allocation
+ownership, including realloc failure preservation and cleanup after longjmp.
+Preserve every original `require` predicate and rejection string verbatim.
+
+Require original malloc/calloc/realloc/failure/overflow/longjmp controls with fatal
+ASan/UBSan and LSan, plus unchanged-data filesystem regressions at multiple error
+stages and a legitimate positive inert filesystem. Journal need-init must still
+refuse without a sanitizer error. Do not initialize a journal, clear flags, turn
+off leak detection, modify Apple inputs or operate the handset in this repair.

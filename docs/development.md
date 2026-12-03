@@ -1325,6 +1325,15 @@ Fresh APT metadata identifies candidates for private-only headers/libraries;
 do not equate missing development metadata with missing runtime providers, install
 globally, or call the unbuilt candidate a proven root copier.
 
+The candidate was subsequently built with fatal ASan/UBSan/LSan; runtime
+journal refusal exposed leaked local vectors across `longjmp`. The separate
+[owned-allocation repair](evidence/2026-12-03-hfs-verifier-memory-fix.md) now
+preserves every original predicate while cleaning all per-check allocations.
+Original C failure/unwind controls and six real inert verifier cases pass
+without sanitizer diagnostics or changed input hashes; the full Python suite
+passes **298 tests**. The clean source/baseline failures remain preserved.
+Journal need-init still refuses, and write/copy fidelity remains unverified.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

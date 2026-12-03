@@ -5,7 +5,7 @@
 - Latest owner steering: **proceed through the flash**. This does not bypass the
   complete matched-package/live-layout/restoration gates. No partition write or
   phone mode change has occurred.
-- Latest source commit before this handoff: `ed1ca1c`. Working code: **296 Python
+- Latest source commit before this handoff: `eda9843`. Working code: **298 Python
   tests**, four new native raw-stream tests/build; prior inventory/counter/inode
   native test sets remain separate.
 - Actual two raw ResourceFork streams (1552 / 263751 bytes) passed independent
@@ -52,12 +52,23 @@
   `require` longjmps on failure. Diagnose/fix cleanup in a fresh private
   derivative, covering other tree-local allocation error paths too; preserve
   the clean pinned source, original build and failed logs. Never turn off LSan
-  or clear journal flags to obtain acceptance. No fix is implemented yet.
+  or clear journal flags to obtain acceptance.
   Private reports: `ios27-hfs-writer-build-01` and
   `ios27-hfs-writer-runtime-01/{result,diagnostic}.json`.
 - No background job is active. No populated iOS root or complete matched BOOT
   exists; target layout/FRP-KG/restore, journal initialization, all-node copying
   and N104/bootstrap/kernel userspace integration remain open.
+- Current repair result: original ownership tracker plus hash-pinned transformer
+  now builds in fresh private `hfs-writer-memory-fixed-01`. Final ELF SHA256
+  `5482f090ddb66564d49d57bc9635dde5a148e1a43a0369bd57c4af26dd71d7b2`.
+  The original C allocation/OOM/overflow/longjmp controls pass with fatal
+  ASan/UBSan/LSan; two new Python tests bring the full suite to **298**.
+  Six real inert verifier cases pass: five exact original refusals, one
+  genuinely unjournaled positive, no sanitizer diagnostics or input changes.
+  Journal need-init still correctly refuses. See
+  `docs/evidence/2026-12-03-hfs-verifier-memory-fix.md`. Next: original
+  write/copy-fidelity fixtures, then genuine journal handling; no Apple-data
+  copying or flash clearance from the memory fix alone.
 - Detailed historical checkpoints follow.
 
 ## Goal and constraints
@@ -87,7 +98,7 @@ No subagents unless the owner explicitly requests them.
 - Fixed comparison input: **27.2 / 24B119 / iPhone12,1 / n104ap**.
   AppOS 16-MiB raw APFS-shaped component privately acquired; CRC, manifest
   SHA384 and independent local readback passed. No mount/signature/seal claim.
-- Current project code has **296 passing local Python tests** and clean
+- Current project code has **298 passing local Python tests** and clean
   workflow lint. Earlier 31 Go checks are separate, not recounted as native
   full-input tests.
 
