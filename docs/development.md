@@ -2444,6 +2444,32 @@ on a new image. Only completed large-tree/payload/bitmap/journal readback can
 accept that root, not the source-level diagnosis alone.
 See [map-repair evidence](evidence/2026-12-03-hfs-btree-map-repair.json).
 
+### Explicit matched-root profile, ready for native compilation
+
+`prepare-ios27-root.py` is a separate derivative of the unchanged guarded-spawn
+profile. It requires the actual compiled/signed/inspected arm64e diagnostic and
+its complete hash before preparation, switches only the explicit profile header,
+selects the new read-only VFS admission and derived-cache handoff, and records
+three size/mode/hash pins rather than embedding Apple cache bytes.
+All 59 patches, seven-GiB geometry, guarded spawn decoder and old profiles remain.
+Failures retain FAILED receipts and existing owned files are never overwritten.
+Eleven source/metadata/ownership/CLI tests pass.
+
+The actual `b2l-ios27-root-bootstrap.h` body passes instrumented host compilation
+with explicit VFS/kernel boundary doubles and real read-only file bytes.
+Twenty metadata/I/O/allocation failures, eight unsupported attributes, all
+bootstrap/diagnostic/development/HFS/read-write-root gates and partial-lookup
+cleanup pass. Removing the link-count narrowing guard is detected.
+These are not actual XNU vnode operations; native kernel compilation is pending.
+
+The exact-source derivative also selects only the measured 24B119 extension
+data/CodeDirectory digests. Both actual predicates pass natively while the old
+predicates refuse, and changed data/directory values refuse. Every original
+detached function-body byte is unchanged; old profiles and the migration helper
+remain untouched. This is the existing gated development admission with updated
+exact inputs, not Apple signature authentication or a broader trust bypass.
+See [host/profile evidence](evidence/2026-12-03-ios27-root-profile-host.json).
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

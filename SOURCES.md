@@ -781,6 +781,14 @@ and byte-identical other archive members. The original source/library stay
 unchanged. Five small native images remain byte-identical; the additional native
 diagnostic is owner-deferred and complete large-tree validation is still pending.
 
+The new matched-root adapter uses the same pinned XNU `bsd/sys/vnode.h`
+`vnode_lookup`/`vnode_getattr`/`vn_rdwr` contracts and the port's existing root
+mount/type predicate. Requested attributes, residual reads and vnode references
+are checked explicitly. Its real adapter body is tested with declared host
+boundary doubles; actual XNU compilation/runtime is not inferred from that test.
+The new profile changes only the measured detached data/directory pin arrays;
+the original implementation bodies and all old profiles remain byte-identical.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party

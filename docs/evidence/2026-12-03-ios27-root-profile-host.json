@@ -1,0 +1,33 @@
+{
+  "scope": "matched-root-readonly-vfs-adapter-and-exact-source-profile",
+  "status": "HOST_CONTROLS_PASSED_ACTUAL_MATCHED_XNU_BUILD_PENDING",
+  "observed_at_utc": "2026-12-03T21:48:27.912141+00:00",
+  "vfs_adapter_source_sha256": "206f614aab193d5344d62f0fb228b94376216d2128f61b0f6231f2877bf6f2f0",
+  "vfs_host_control_sha256": "ec26d3914cf523091ceec34695413768980c00ad512b1f00a8390c2ba75b909e",
+  "actual_adapter_body_compiled_with_explicit_host_boundary_doubles": true,
+  "kernel_types_and_metadata_are_test_doubles_not_XNU_runtime": true,
+  "real_file_reads_and_hashes_checked_source_bytes_unchanged": true,
+  "metadata_IO_allocation_fault_cases_refused": 20,
+  "unsupported_attribute_cases_refused": 8,
+  "explicit_bootstrap_diagnostic_development_HFS_readwrite_root_gates_checked": true,
+  "partial_lookup_and_all_tested_error_handles_released": true,
+  "link_count_narrowing_guard_mutation": "DETECTED",
+  "actual_pinned_source_transforms": {
+    "persona_after_sha256": "35d648d73d7f6b494cda8aec2dbf4825d2984046659c30a9ecd2b31c110ed638",
+    "cache_handoff_after_sha256": "4db8ee5d88378410a336ff40f60c0cc1d67f31b1b08133e737d7b91eb50e5d80",
+    "detached_admission_after_sha256": "811240a783bbc3e082ce1eeab82bf55b64511a7a9802365afd1cfc23dce1c6fa",
+    "every_detached_function_body_byte_unchanged": true,
+    "actual_legacy_exact_pin_refusal_reproduced": true,
+    "matched_actual_data_and_CodeDirectory_pins_passed": true,
+    "mutated_data_and_CodeDirectory_refused": true
+  },
+  "fresh_profile_helper_metadata_and_failure_receipt_unit_tests_passed": 11,
+  "original_profiles_source_libraries_and_migration_helper_unchanged": true,
+  "fatal_asan_ubsan_lsan_kept_on_Linux_host_controls": true,
+  "signature_trust_authentication": "NOT_CLAIMED",
+  "Apple_userspace_cache_uploaded": false,
+  "actual_matching_helper_and_XNU_build": "PENDING_NATIVE_RUN",
+  "phone_access": false,
+  "ios_runtime": "NOT_RUN",
+  "flash_clearance": "BLOCKED"
+}
