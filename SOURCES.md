@@ -588,6 +588,14 @@ format rule or this project's native proof. Verify actual descriptor coverage
 against the inventoried file and separate Fext mapping before correcting the
 experimental projection. No candidate code was imported or executed.
 
+The subsequent original v3 control and tail now measure agreement with that
+file-relative byte-offset interpretation on the fixed inputs: 332,293 fixed
+descriptors across 298 tail inodes match exact rounded-file coverage and 298
+independently queried Fext extents. The prior physical-v2 refusal remains
+preserved. This is measured descriptor/mapping agreement, not independent
+verification of variable digests or a universal newer APFS format rule.
+See [actual numeric collection](docs/evidence/2026-12-03-root-inode-stats-03.json).
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party

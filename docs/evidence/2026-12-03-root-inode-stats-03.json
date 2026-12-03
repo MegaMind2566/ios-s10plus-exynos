@@ -1,0 +1,66 @@
+{
+  "scope": "complete-numeric-inode-stat-collection-with-preserved-v1-prefix",
+  "status": "ALL_INODE_NUMERIC_STATS_VERIFIED_XATTR_VALUES_AND_HFS_PENDING",
+  "source_commit": "b31d73ce93865524abe0cc8a214ce4a9d4169541",
+  "helper_sha256": "838f3fa33a13ca9e4153e981616d23c244ccef59e928aed3fd4c2e70bcd1881f",
+  "original_request_sha256": "09188167ae7d31392d2acab61ce89b55a33b3d11e0d3b96c91661802acc7ae69",
+  "numeric_stat_records_verified": 491798,
+  "component_records": {
+    "OS": 487999,
+    "SystemOS": 2787,
+    "AppOS": 1012
+  },
+  "regular_mode_records_cross_checked": 229736,
+  "collection_bytes": 102248054,
+  "collection_sha256": "7a56a5503a4ad3c0adcd17f15b0731aa2081931be163075523eef79211fb09c1",
+  "parts": [
+    {
+      "schema": "b2l-inode-stat-v1",
+      "records": 488023,
+      "sha256": "62155d6a6b5ce465cf2fc4ee2c7965936538b6d97a673345efd0ee41b3225248",
+      "file_info_descriptor_geometry_checked": false
+    },
+    {
+      "schema": "b2l-inode-stat-v3",
+      "records": 3775,
+      "sha256": "0dc6656784d744da5d928af754ea73d7660f76ee1de5efeaa01d8ed799ecd2e7",
+      "file_info_descriptor_geometry_checked": true,
+      "fext_mapping_checked": true
+    }
+  ],
+  "one_inode_logical_byte_coverage_and_fext_matched": true,
+  "one_inode_control": {
+    "descriptor_count": 8029,
+    "hashed_blocks": 32116,
+    "fext_extents": 1,
+    "table_sha256": "ce9c0f9f8bf6dd01fa27d752628fafe99092e6c75d62b387e045318df85def4b",
+    "table_bytes": 1136,
+    "independent_numeric_readback_matched": true
+  },
+  "v3_tail_observations": {
+    "descriptor_count": 332293,
+    "hashed_blocks": 1328557,
+    "inodes": 298,
+    "fext_extents": 298
+  },
+  "xattrs_observed": 256126,
+  "stream_xattrs_observed": 40802,
+  "resource_forks_observed": 39031,
+  "independent_all_request_rows_checked": true,
+  "all_source_image_sha384_matched_before_and_after": true,
+  "original_prefix_preserved": true,
+  "repeated_prefix_apfs_reads": 0,
+  "content_store_file_identities_unchanged": true,
+  "workspace_acl_reverified": true,
+  "xattr_values_exported": false,
+  "other_xfield_values_exported": false,
+  "file_info_hash_bytes_exported": false,
+  "apfs_seal_verified": false,
+  "copy_fidelity_verified": false,
+  "metadata_applied": false,
+  "filesystem_mounted": false,
+  "journal_flags_modified": false,
+  "phone_access": false,
+  "flash_clearance": "BLOCKED",
+  "observed_at_utc": "2026-12-03T14:30:38.749181+00:00"
+}

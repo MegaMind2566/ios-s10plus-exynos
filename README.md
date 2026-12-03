@@ -19,6 +19,12 @@ All **229,736 unique regular files / 21,493,446,736 logical bytes** are now
 in a private local content store. This is not yet a populated HFS root:
 full metadata, journal handling and system integration remain open.
 
+The [numeric inode sidecar](docs/evidence/2026-12-03-root-inode-stats-03.json)
+now covers all **491,798 source inodes**, with every regular-file mode
+cross-checked. Its preserved v1 prefix and independently checked v3 tail remain
+identified separately; attribute values, APFS seals and HFS fidelity are not
+accepted by this result.
+
 Measured N104 software traits now pass real DeviceTree host controls. The separate
 [read-only diagnostic](docs/evidence/2026-12-03-n104-source-integration.md) compiled,
 was ad-hoc signed and inspected natively; **308 Python tests** pass on the runner.

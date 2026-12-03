@@ -1592,6 +1592,31 @@ preserve the two failed hypotheses. An eventual combined numeric table must
 identify its v1 prefix and v3 tail, not advertise tail-only checks for all inodes.
 No variable digest bytes, seal verification or HFS readiness is added.
 
+The actual source-`b31d73c` run now **passes** the one-inode control and the
+3,775-inode tail. The control's 8,029 descriptors cover 32,116 blocks and agree
+with one independent Fext extent. Across the tail, **332,293 descriptors /
+1,328,557 blocks / 298 inodes / 298 Fext extents** pass the strict v3 checks.
+This establishes the tested input's file-relative byte geometry, not hash bytes
+or APFS seal verification.
+
+The accepted private numeric collection is
+`root-inode-stats-03/all-inode-stats.jsonl`: **102,248,054 bytes**, SHA256
+`7a56a5503a4ad3c0adcd17f15b0731aa2081931be163075523eef79211fb09c1`.
+It preserves the original 488,023-row prefix byte-for-byte, explicitly identifies
+the v1/v3 parts and scopes descriptor/Fext validation to the v3 tail. There were
+**zero repeated prefix APFS queries** and no repeated ordinary-data export.
+Independent readback reconciles all **491,798** request identities, kinds and
+namespace counts, plus permission bits for **229,736** regular inodes. All three
+complete source SHA384s match before/after; original prefix and request hashes
+and content-store file identities remain unchanged.
+
+The collection observes **256,126 xattrs**, including **40,802 stream-backed
+values** and **39,031 ResourceFork observations**. Their values and nonselected
+xfields are not exported by this sidecar. Numeric acceptance is not full metadata
+conversion, faithful HFS copying, real journal initialization/replay or bootstrap
+readiness. Both earlier failed batches remain retained.
+See [complete numeric evidence](evidence/2026-12-03-root-inode-stats-03.json).
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

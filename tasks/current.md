@@ -5,7 +5,13 @@
 - Latest owner steering: **proceed through the flash**. This does not bypass the
   complete matched-package/live-layout/restoration gates. No partition write or
   phone mode change has occurred.
-- Latest source commit before this continuation: `a0d5273`. New root namespace
+- Latest completed source execution: `b31d73c`, numeric metadata collection
+  **accepted** for all **491,798** source inodes; no job remains active.
+  Exactly 3,775 tail inodes were newly read, preserving all 488,023 prefix rows.
+  All 229,736 regular permission records and complete source hashes reconcile.
+  Values of 256,126 xattrs and HFS conversion/journal/integration remain pending.
+  Evidence: `docs/evidence/2026-12-03-root-inode-stats-03.json`.
+- Earlier source commit before the root continuation: `a0d5273`. New root namespace
   composer has eight original fixtures; full Windows and WSL suites now pass
   **316 tests**. Earlier 308-test macOS and native raw-stream/inventory/counter/
   inode/DeviceTree/identity results remain separate.
@@ -241,6 +247,22 @@
   remaining inodes if it passes. Failed `root-inode-stats-02` and its old runner
   source are preserved. No image run or combined acceptance is claimed here.
   No background job remains active at the build checkpoint.
+- The source-`b31d73c` v3 one-file/tail runner completed successfully. Its
+  one-inode control's 8,029 descriptors cover 32,116 blocks / one Fext extent;
+  the tail's 332,293 descriptors cover 1,328,557 blocks / 298 inodes and extents.
+  Complete independent reconciliation accepts **491,798 numeric rows** and all
+  **229,736 regular permission records**, not xattr values or HFS fidelity.
+  Accepted private table: `root-inode-stats-03/all-inode-stats.jsonl`,
+  **102,248,054 bytes**, SHA256
+  `7a56a5503a4ad3c0adcd17f15b0731aa2081931be163075523eef79211fb09c1`.
+  The collection explicitly identifies v1-prefix/v3-tail scopes. All source
+  SHA384s match before/after, the prefix/request hashes are unchanged, and there
+  were zero repeated prefix APFS queries. Both failed batches remain preserved.
+  Counts: 256,126 xattrs / 40,802 stream-backed / 39,031 ResourceFork observations.
+  No job remains active. Next: classify actual remaining flags/times/xfields from
+  this accepted table, then bounded value export and explicit HFS policy/journal
+  and copier acceptance. Do not query the full numeric prefix again.
+  Receipt: `out/experiments/ios27-root-inode-stats-03/result.json`.
 - Detailed historical checkpoints follow.
 
 ## Goal and constraints
