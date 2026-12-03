@@ -1066,3 +1066,12 @@ per-value/aggregate hash plus complete source-image hashes before accepted names
 Keep isolated tools/caches, source pins/licences, output ACL and no-phone/no-mount/
 no-install/no-additional-spending rules. Preserving raw forks applies no HFS
 metadata, changes no journal flag and grants no copier/bootstrap/flash clearance.
+
+After the full-fork batch's first SystemOS refusal, one separately recorded
+60-second observation may reselect only that exact request from the unchanged
+original file. Preserve every lookup/extent predicate and old failure string;
+add only a lookup-error boolean, record count, fixed 16-bin record-type counts
+and Fext-tree-presence boolean to failure output. Keep all source/output/privacy
+checks and no accepted filenames. Preserve/reuse the independently reconciled
+36,597-value OS prefix; any future continuation is tail-only. No metadata budget
+increase or unchanged-input full-batch retry follows from this diagnosis.

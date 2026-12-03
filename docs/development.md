@@ -1749,6 +1749,30 @@ The image run has NOT RUN at this build checkpoint. Full independent streamed
 value/index/source readback is still required. Raw-fork preservation does not
 apply HFS metadata or initialize/replay a journal.
 
+The actual source-`ad1f070` full-fork batch **FAILED** at
+`resource_fork_extent_lookup_refused` after all **36,597 OS forks**. The first
+SystemOS request was refused before its value was written. Preserve the failed
+batch; no complete fork collection is accepted. All source SHA384s match after
+failure.
+
+Independent prefix readback now verifies every identity/range/value hash across
+**4,167,221,605 bytes**, blob SHA256
+`6ceee77bcce2bda722e48dc6edb8f468c347fb236593b8894ee137ad0437bafb`;
+7,066,945-byte index SHA256
+`be1ac3e280f83ebcc15b41104d8b4b15120bba3b51a8c4329f1ffd32fcd9d01d`.
+The prefix includes 754 forks over one MiB and has a 55,532,854-byte maximum.
+Exactly **2,434** requests remain; derive them from the unchanged original file,
+never repeat the successful OS value reads.
+See [retained refusal/prefix evidence](evidence/2026-12-03-resource-fork-refusal-01.json).
+
+Source localization: our adapter rejects a filesystem-tree lookup error or excess
+records **before** its Fext fallback. The unchanged pin's modern `Reader.extents`
+instead selects the physical extent tree whenever present; its legacy
+`resourceForkExtents` also permits Fext fallback despite a filesystem lookup error.
+This is a concrete namespace/API lead, not permission to increase the 256-record
+cap or ignore a record class. First retain bounded scalar observations of only
+the failed request and distinguish an API error from a record-count refusal.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

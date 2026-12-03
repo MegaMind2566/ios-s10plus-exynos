@@ -9,10 +9,16 @@
   approved**, 512 MiB per fork / 8 GiB aggregate. Measured full-fork footprint is
   39,031 values / 4,670,085,748 bytes; 765 exceed the old one-MiB limit.
   Keep the original small copier and all its tests unchanged; no chunking bypass,
-  inferred fork disposal, mount or phone action. Implement/test the new bounded
-  profile before a fresh private full-fork batch. Embedded exact-hash recovery,
-  HFS policy/copier and real journal work remain separate.
-- Latest completed source execution: `b31d73c`, numeric metadata collection
+  inferred fork disposal, mount or phone action. The tested implementation and
+  actual retained refusal are below. Embedded exact-hash recovery, HFS policy/
+  copier and real journal work remain separate.
+- Latest ResourceFork execution `ad1f070` **FAILED** at the first SystemOS value.
+  The **36,597-value / 4,167,221,605-byte OS prefix** is independently reconciled,
+  not globally accepted. All source hashes match afterward; no job is active.
+  Exactly 2,434 requests remain. Do not reread/re-export OS forks. Next: one exact
+  failed-request lookup/count/Fext-presence diagnostic, with every guard intact.
+  Evidence: `docs/evidence/2026-12-03-resource-fork-refusal-01.json`.
+- Numeric source execution: `b31d73c`, metadata collection
   **accepted** for all **491,798** source inodes; no job remains active.
   Exactly 3,775 tail inodes were newly read, preserving all 488,023 prefix rows.
   All 229,736 regular permission records and complete source hashes reconcile.
@@ -21,14 +27,14 @@
 - Latest attribute execution `47d2476` also passed: **217,095 inodes / 256,126
   descriptors**, only decmpfs/ResourceFork/symlink names; all 2,715 link references
   and complete source hashes reconcile. No job remains active.
-  Exactly 1,771 unread decmpfs streams are at most 2,065 bytes; large ResourceForks
-  remain unread and the original one-MiB stream guard is unchanged.
+  At that catalog checkpoint 1,771 unread decmpfs streams were at most 2,065
+  bytes; their later successful value readback is below.
   Evidence: `docs/evidence/2026-12-03-root-xattr-catalog-01.json`.
 - Latest small-value execution `5990a3e` passed: all 1,771 raw decmpfs values /
   1,605,851 bytes have independently reconciled full hashes/ranges/headers;
   every header is type 9. All source hashes and catalog/content identities match.
-  No job remains active. Large ResourceForks are still unread and cannot be
-  deemed disposable from compression headers alone.
+  No job remains active. ResourceForks cannot be deemed disposable from
+  compression headers alone; the later full-fork attempt is retained separately.
   Evidence: `docs/evidence/2026-12-03-small-compression-values-01.json`.
 - Earlier source commit before the root continuation: `a0d5273`. New root namespace
   composer has eight original fixtures; full Windows and WSL suites now pass
@@ -350,6 +356,24 @@
   Next: reviewed `out/experiments/run-resource-fork-values.py`, fresh private
   `resource-fork-values-01`, bounded native export and full streamed readback.
   This has NOT RUN at the build checkpoint. No background job remains active.
+- Full-fork source-`ad1f070` run **FAILED**, now fully stopped, at
+  `resource_fork_extent_lookup_refused` after **36,597 OS values**. All source
+  SHA384s match after failure; no accepted `complete` directory exists.
+  Independent prefix readback verified all identities/ranges/value hashes:
+  **4,167,221,605 bytes**, blob SHA256
+  `6ceee77bcce2bda722e48dc6edb8f468c347fb236593b8894ee137ad0437bafb`;
+  index **7,066,945 bytes**, SHA256
+  `be1ac3e280f83ebcc15b41104d8b4b15120bba3b51a8c4329f1ffd32fcd9d01d`.
+  The remaining **2,434** requests and exact failed request are privately derived
+  in `resource-fork-requests-02`. Do not repeat any OS fork reads.
+  Source lead: pinned modern Reader selects Fext directly when available, while
+  our adapter refuses filesystem-tree errors/counts before reaching its fallback.
+  Next: bounded one-request diagnosis distinguishing lookup error/count/Fext
+  availability, preserving every predicate before a tested namespace correction.
+  Evidence: `docs/evidence/2026-12-03-resource-fork-refusal-01.json`.
+  No background job remains active. Six embedded-recovery controls and a raw-
+  hash mutation pass in private `out/embedded-recovery-source-01`; no actual
+  embedded batch or public code publication has run yet.
 - Detailed historical checkpoints follow.
 
 ## Goal and constraints
