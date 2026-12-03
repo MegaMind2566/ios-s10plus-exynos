@@ -35,3 +35,14 @@ Do not raise other budgets, introduce per-file exceptions, skip validation or
 substitute a permissive parser. Acceptance still requires actual parsing and all
 remaining checks; the new ceiling alone proves neither valid input nor a
 flash-ready iOS image.
+
+## Confirmed local APFS inventory budget
+
+On 2026-12-03, after the 250,000-entry OS traversal refused and a separate
+diagnostic measured 487,998 declared volume objects, the owner explicitly
+approved **750,000 entries**. This changes only the local physical-inventory
+entry ceiling. Keep depth 64, 255-byte names, 4096-byte paths/link targets,
+16-GiB individual logical files, 64-GiB unique regular data, 128-MiB private
+JSONL output, 900-second per-component execution and every integrity/type/
+cycle/no-overwrite/privacy gate unchanged. Preserve failed/completed records;
+do not rerun SystemOS/AppOS or redownload images for the OS-only continuation.

@@ -1251,6 +1251,14 @@ remain valid. See [measured failure and diagnosis](evidence/2026-12-03-ios27-apf
 Increasing the entry budget is awaiting an explicit owner decision; do not
 silently increase it or repeat the failed OS traversal.
 
+The owner has now explicitly approved the **750,000-entry** ceiling. The
+exact/next-entry original fixture was RED under the old setting and GREEN after
+the single constant change; every other default limit is asserted unchanged.
+The new source-bound helper passed seven native Go tests and compiled with
+unchanged module inputs. See [750k build receipt](evidence/2026-12-03-ios27-apfs-750k-helper-build.json).
+Only OS will be traversed again in a fresh private output; retain the earlier
+failure and both completed cryptex inventories.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

@@ -85,8 +85,13 @@ No subagents unless the owner explicitly requests them.
    258,298 directories. No failed traversal retry or budget change occurred.
    Two original counter/overflow Go tests passed separately from the six
    inventory tests. No background job is active.
-   Increasing the entry allowance awaits an explicit owner decision; preserve
-   every other bound and all input/failure evidence.
+   The owner explicitly approved 750,000 entries on 2026-12-03. Only that ceiling
+   changes; all other bounds, input/failure records and the completed SystemOS/
+   AppOS manifests remain unchanged. The new exact/next-entry fixture was RED
+   under the old ceiling, then GREEN with the one-constant change. Seven native
+   Go tests and the source-bound third helper build passed; new binary SHA256
+   `1d0176a7f77963176ce2ffda163f7af1716a418d0860d45fff651aa04261daa8`.
+   OS-only continuation in a fresh output is next.
 2. Then establish root-copy fidelity, coherent N104/helper/loader/bootstrap
    contracts, a real Journaled case-sensitive HFS+ image, private zero-spend
    delivery and complete matched packaging.
@@ -114,6 +119,10 @@ No subagents unless the owner explicitly requests them.
   Its isolated authenticated diagnostic completed; exact output matches the
   OS plaintext manifest reference. See the OS digest-domain evidence. No
   diagnostic or layered transfer/decryption is running.
+- The old C: GitHub CLI executable disappeared; its retained official archive
+  was reverified and unpacked into a fresh `github-cli-2.106.0-restore-01`.
+  Publication works with an explicit per-command HTTPS credential-helper
+  override; no auth material or global Git/account configuration was changed.
 - Baseline loader/helper presentation still refers to iPhone17,2/D94/23G90.
   Do not change only strings or infer N104 artwork/timing traits without input
   evidence.

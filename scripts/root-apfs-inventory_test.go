@@ -3,6 +3,7 @@ package main
 
 import (
 	"errors"
+	"fmt"
 	"io/fs"
 	"reflect"
 	"testing"
@@ -110,5 +111,31 @@ func TestInventoryPropagatesReadOrOutputFailureAndRefusesWrongFileMode(t *testin
 		return errors.New("original fixture output failure")
 	}); err == nil {
 		t.Fatal("failed inventory output accepted")
+	}
+}
+
+func TestOwnerApprovedEntryBoundaryAndUnchangedOtherLimits(t *testing.T) {
+	limits := defaultInventoryLimits()
+	if limits.Entries != 750000 || limits.Depth != 64 || limits.PathBytes != 4096 ||
+		limits.NameBytes != 255 || limits.LinkBytes != 4096 || limits.FileBytes != 16<<30 ||
+		limits.UniqueBytes != 64<<30 {
+		t.Fatal("approved entry limit or another unchanged bound differs")
+	}
+	children := make([]inventoryEntry, limits.Entries-1, limits.Entries)
+	for index := range children {
+		children[index] = inventoryEntry{fmt.Sprintf("f%06d", index), 10, 8}
+	}
+	source := inventorySource{
+		readDir:  func(uint64) ([]inventoryEntry, error) { return children, nil },
+		openFile: func(uint64) (inventoryFile, error) { return inventoryFile{0, 0644}, nil },
+		readlink: func(uint64) (string, error) { return "", errors.New("must not follow links") },
+	}
+	summary, err := walkInventory(2, source, limits, func(inventoryRecord) error { return nil })
+	if err != nil || summary.Entries != limits.Entries || summary.UniqueRegularFiles != 1 {
+		t.Fatal("exact approved entry boundary refused")
+	}
+	children = append(children, inventoryEntry{"one-more", 10, 8})
+	if _, err := walkInventory(2, source, limits, func(inventoryRecord) error { return nil }); err == nil {
+		t.Fatal("entry immediately above the approved boundary accepted")
 	}
 }

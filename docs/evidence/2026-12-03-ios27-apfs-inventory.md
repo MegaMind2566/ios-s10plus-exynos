@@ -114,3 +114,19 @@ An increased entry allowance needs an explicit owner decision under the written
 quality floor. All other traversal/output/time/readback/privacy limits remain
 unchanged, and complete copy fidelity is still unverified even for the two
 completed inventories.
+
+## Owner-approved entry ceiling, unchanged remaining guards
+
+The owner subsequently selected **750,000 elements** explicitly. Only
+`defaultInventoryLimits().Entries` changes from 250,000 to 750,000; all remaining
+bounds and the native runner/reader path are byte-for-byte unchanged. No
+SystemOS/AppOS rerun or image download is needed.
+
+The new fixture first failed under the old ceiling, then exercised exactly
+750,000 inert entries and refusal immediately above it while asserting every
+other default bound. A fresh third native helper build passed **seven original
+Go tests**, unchanged module sums and formatter checks. Its
+[source-bound receipt](2026-12-03-ios27-apfs-750k-helper-build.json) records the
+new ELF SHA256 `1d0176a7f77963176ce2ffda163f7af1716a418d0860d45fff651aa04261daa8`.
+All earlier helpers, failed partials and completed inventories remain preserved.
+The approved OS-only traversal is the next actual experiment, not yet complete.

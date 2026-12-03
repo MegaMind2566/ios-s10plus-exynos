@@ -34,7 +34,7 @@ type inventoryLimits struct {
 }
 
 func defaultInventoryLimits() inventoryLimits {
-	return inventoryLimits{Entries: 250000, Depth: 64, PathBytes: 4096, NameBytes: 255,
+	return inventoryLimits{Entries: 750000, Depth: 64, PathBytes: 4096, NameBytes: 255,
 		LinkBytes: 4096, FileBytes: 16 << 30, UniqueBytes: 64 << 30}
 }
 

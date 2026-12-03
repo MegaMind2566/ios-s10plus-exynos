@@ -674,7 +674,7 @@ sparse remote probe. Keep exact source/module pins and notices; a privately
 staged official Go 1.27.4 Linux toolchain may build this helper without global
 installation, telemetry, inherited credentials or dependency setup scripts.
 
-Bound each traversal to 250,000 entries, depth 64, 4096-byte paths/link targets,
+Bound each traversal to 750,000 entries, depth 64, 4096-byte paths/link targets,
 255-byte individual names, 16-GiB individual logical files and 64-GiB aggregate
 unique regular-file data and 128 MiB of private JSONL inventory output. These are
 explicit local inventory budgets, not format
@@ -687,3 +687,12 @@ reader's public File API does not expose complete ownership/xattr metadata;
 record that limitation rather than claiming copy fidelity or copying with guessed
 metadata. No root image, HFS mount/creation, Apple-program execution, privileged
 operation, cloud binary upload or phone write belongs to this inventory slice.
+
+The initial 250,000-entry inventory budget refused OS. A separate read-only
+volume diagnostic observed 487,998 declared objects, including 258,298
+directories. On 2026-12-03 the owner explicitly approved **750,000 elements**.
+Change only that entry ceiling; keep every depth/name/path/link/file/unique-byte/
+output/time/readback/cycle/type/privacy gate unchanged. Require exact-boundary
+and next-entry refusal tests. Preserve the failed OS partial and completed
+SystemOS/AppOS inventories; use a fresh output for one OS-only continuation,
+without downloading/decrypting images again or touching the handset.
