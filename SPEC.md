@@ -764,3 +764,25 @@ ASan/UBSan and LSan, plus unchanged-data filesystem regressions at multiple erro
 stages and a legitimate positive inert filesystem. Journal need-init must still
 refuse without a sanitizer error. Do not initialize a journal, clear flags, turn
 off leak detection, modify Apple inputs or operate the handset in this repair.
+
+After that repair passes, a separate copy smoke may use only a fresh duplicate
+of the genuine unjournaled inert positive control, an original bounded payload
+and fresh private output names. Run source-reviewed add/extract and read-only
+verification with all sanitizers enabled; require exact payload readback and
+independent read-only fsck with unchanged post-write image hash. This exercises
+host copying only, not journal initialization, Apple-data copying, metadata-class
+fidelity, a populated iOS root or any phone operation.
+
+The owner subsequently asked to skip that copy smoke. It remains NOT RUN,
+not PASS, and supplies no copying/flash clearance. Preserve existing tests,
+sanitizer settings and all complete-package/write gates; continue independent
+N104/profile investigation rather than silently accepting the untested copier.
+
+The independent N104 slice may privately acquire only the metadata-pinned
+45,289-byte `Firmware/all_flash/DeviceTree.n104ap.im4p` member from the fixed
+24B119 restore. Reuse unchanged bounded ZIP ranges and exact method/offset/CRC/
+compressed/logical-size/reference checks. Require the unchanged manifest SHA384
+and complete disk readback before accepting its name; a mismatched reference
+domain stays failed, not replaced with the observed hash. This small standalone
+input stage neither raises other acquisition budgets nor changes any Samsung
+hardware node, loader/helper profile or flash gate.

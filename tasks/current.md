@@ -67,8 +67,11 @@
   genuinely unjournaled positive, no sanitizer diagnostics or input changes.
   Journal need-init still correctly refuses. See
   `docs/evidence/2026-12-03-hfs-verifier-memory-fix.md`. Next: original
-  write/copy-fidelity fixtures, then genuine journal handling; no Apple-data
-  copying or flash clearance from the memory fix alone.
+   write/copy-fidelity fixtures, then genuine journal handling; no Apple-data
+   copying or flash clearance from the memory fix alone.
+- Latest owner steering defers the optional inert copy smoke. It is NOT RUN,
+  not accepted. Do not skip/delete existing tests or infer copier/flash clearance.
+  Continue independent N104 loader/bootstrap profile input inspection next.
 - Detailed historical checkpoints follow.
 
 ## Goal and constraints
