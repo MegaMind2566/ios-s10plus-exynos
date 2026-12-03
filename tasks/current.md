@@ -72,6 +72,12 @@ No subagents unless the owner explicitly requests them.
    copy-fidelity contract. Initial shallow OS/AppOS root listings returned zero
    through the pinned CLI; raw outputs stay private. This is not a full traversal,
    seal or copy proof.
+   The next explicit local inventory uses the pinned reader and original helper;
+   see SPEC.md for its separate traversal/footprint bounds and metadata gaps.
+   Go 1.27.4 Linux is privately staged/version-checked; the exact final helper
+   passed six original native Go tests and compiled against the pinned reader.
+   Binary SHA256: `545f44c1baec02fc2273cac98debebb07ab37e979667c3c2b500c76f294da218`.
+   No build job is active. Actual full inventory is NOT RUN.
 2. Then establish root-copy fidelity, coherent N104/helper/loader/bootstrap
    contracts, a real Journaled case-sensitive HFS+ image, private zero-spend
    delivery and complete matched packaging.
@@ -87,8 +93,8 @@ No subagents unless the owner explicitly requests them.
 - Official Go index inspected for optional local Linux reader tooling:
   `go1.27.4.linux-amd64.tar.gz`, 70,680,823 bytes, SHA256
   `7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840`.
-  Not yet downloaded or executed. Pinned AEA Reader `Size`/`ReadAt` interfaces
-  were source-checked; do not assume a local decoder already exists.
+  Now privately staged, safe-path/notice checked and exact version invoked.
+  Inventory tooling receipt: `ios27-apfs-inventory-tooling-01/result.json`.
 - Instead, the same ipsw 3.1.758 Linux release is now privately staged, hash/
   ELF/license checked, and version invocation passed. It is not system-installed.
   Exact pins: `docs/evidence/2026-12-03-ios27-linux-decoder-staging.json`.

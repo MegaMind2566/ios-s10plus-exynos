@@ -1226,6 +1226,22 @@ The pinned CLI also listed OS/AppOS root directories through userspace APFS
 readers with exit zero and no mount; this is shallow metadata, not content-copy
 fidelity or seal/signature verification.
 
+The next [local physical APFS inventory](evidence/2026-12-03-ios27-apfs-inventory.md)
+measures actual logical file/hardlink/symlink footprints under separate explicit
+bounds. Its original standard-library traversal fixtures pass; an isolated native
+module build is active. The official Linux Go toolchain has been privately staged
+and version-checked with retained notices, not installed globally. Full ownership/
+xattr fidelity is deliberately unclaimed because the selected public Reader API
+does not supply that complete metadata contract.
+
+That native helper build now passed six original Go tests against the pinned
+module and produced the exact final formatted-source ELF. A one-space formatter
+diagnostic and the earlier successful ELF remain retained, not overwritten.
+See [source-bound build receipt](evidence/2026-12-03-ios27-apfs-helper-build.json).
+The helper is not a root copier: the legacy go-apfs `Copy` routine also creates
+default-mode directories/files without a complete ownership/xattr/hardlink
+restoration contract, so it must not be used as if it established root fidelity.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

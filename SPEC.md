@@ -664,3 +664,26 @@ Default raw-only collection must refuse AEA before network/output; pending
 ciphertext, unsuccessful decryption or a plaintext mismatch cannot yield a
 ready-input batch. No filesystem mount, privilege escalation, cloud upload or
 handset operation is added by this layer.
+
+## Complete local APFS inventory before root copying
+
+The three accepted plaintext components may now be traversed read-only through
+the already pinned go-apfs reader, without mounting or modifying them. Use a
+separate original local helper, not a budget increase or library patch in any
+sparse remote probe. Keep exact source/module pins and notices; a privately
+staged official Go 1.27.4 Linux toolchain may build this helper without global
+installation, telemetry, inherited credentials or dependency setup scripts.
+
+Bound each traversal to 250,000 entries, depth 64, 4096-byte paths/link targets,
+255-byte individual names, 16-GiB individual logical files and 64-GiB aggregate
+unique regular-file data and 128 MiB of private JSONL inventory output. These are
+explicit local inventory budgets, not format
+or hardware limits. Detect directory cycles/aliases, contradictory inode types,
+duplicate child names and unsupported nodes. Keep path/inode/link inventories
+private; publish only counts, lengths, hashes and explicit capability gaps.
+
+Measure regular-file/hardlink/symlink footprints from physical entries. The
+reader's public File API does not expose complete ownership/xattr metadata;
+record that limitation rather than claiming copy fidelity or copying with guessed
+metadata. No root image, HFS mount/creation, Apple-program execution, privileged
+operation, cloud binary upload or phone write belongs to this inventory slice.

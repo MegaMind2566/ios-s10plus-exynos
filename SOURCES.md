@@ -396,6 +396,8 @@ The sparse helper uses Go **1.27.4**, since the pinned ipsw module requires Go
   `91a44a2b8a716600ad94a4f143e156116620db8828086a6e3602291be9bd0bb4`.
 - Local standard-library tests: `go1.27.4.windows-amd64.zip`, 79,077,744 bytes,
   SHA256 `178ab98950ac69ab25069307dc6ade79f3816e414cce95b4da166a115cde1e7e`.
+- Complete-input local inventory: `go1.27.4.linux-amd64.tar.gz`, 70,680,823 bytes,
+  SHA256 `7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840`.
 
 Pins came from the [official release index](https://go.dev/dl/?mode=json).
 Go's BSD notice and PATENTS are retained with the isolated tools. The
@@ -478,6 +480,16 @@ Native process limits follow GNU's
 and Python's
 [`resource.setrlimit`](https://docs.python.org/3/library/resource.html#resource.setrlimit).
 The timeout/resource binaries were found locally; no system package was installed.
+
+The local APFS inventory uses go-apfs v1.0.33's same physical Reader API. Its
+public File exposes logical size and Go mode bits, **not** complete owner/group/
+xattr metadata, so it is not selected as a verified copy-fidelity implementation.
+The module archive/go.mod h1 sums were cross-checked with the existing pinned
+ipsw `go.sum`. Its existing lzfse-cgo **v1.3.0** annotated tag
+`533947f6259aab8d6d8e6d59f918a5990d6c773e` resolves to
+`0cd09c4d42f6c87a2757c3dede3c8dc030265274`. Reviewed Cgo include directives and
+the MIT wrapper notice; notices for its bundled codec sources remain separate.
+No external setup/install script or reader-library patch is used.
 
 ## Decisions not yet made
 
