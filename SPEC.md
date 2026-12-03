@@ -739,3 +739,13 @@ only accepted image files; private ID-to-path selections come from reverified
 inventories, never arbitrary host paths. Do not copy/apply metadata to the host,
 run an extracted program, infer unsupported protection semantics, or claim
 every-file/xattr/copy fidelity from this bounded sample.
+
+The measured OS sample contains exactly two unread ResourceFork streams (1552
+and 263751 bytes). A separate read-only stream helper may retrieve only these
+two values into fresh private partial files: at most 1 MiB per stream / 256
+extents, contiguous logical coverage, checked in-image physical ranges and no
+overlaps, sparse/unknown-flag/encrypted fallback. Use only the same unmodified
+public record APIs, original boundary/error tests and immutable source images.
+Require independent complete output hash/length readback before recording value
+acceptance. This changes no inventory/metadata-sample budget and does not apply
+attributes, decompress/execute their data, populate a root or authorize flashing.

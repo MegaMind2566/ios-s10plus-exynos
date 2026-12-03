@@ -125,6 +125,16 @@ No subagents unless the owner explicitly requests them.
    in fresh `ios27-apfs-inode-probe-local-02`. No background probe is active.
    Scope/results: `docs/evidence/2026-12-03-apfs-inode-metadata-probe.md`.
 3. Resolve live raw layout/FRP-KG and restoration transport before any write.
+   The latest owner request reaffirms continuing through the flash, not skipping
+   the complete-package/target/restore gates. Read-only refresh at 09:43 UTC
+   confirms one authorized expected SM-G975F/Exynos stock/unlocked transport;
+   no mode or partition changed. Raw layout/FRP-KG/restore still unverified.
+
+Active next slice: `root-apfs-stream*.go` retrieves the two measured ResourceFork
+values under separate 1-MiB/256-extent readback bounds. Four original/native Go
+tests and real build passed; native ELF SHA256
+`0f52cd230d633d43da4fe7a3c6d5521a1d99dd1f66f050bbf232c94149c67ff7`.
+Actual two-stream readback is next. No background job is active.
 
 ## Relevant host/tool limits
 

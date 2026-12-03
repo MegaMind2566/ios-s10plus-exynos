@@ -1,0 +1,23 @@
+{
+  "scope": "authorized-read-only-live-target-refresh-no-partition-write",
+  "observed_at_utc": "2026-12-03T09:43:11.893998+00:00",
+  "status": "LIVE_TARGET_PROPERTIES_OBSERVED_LAYOUT_AND_RESTORE_UNVERIFIED",
+  "adb_signature_reverified": true,
+  "enumeration_exit_status": 0,
+  "transport_count": 1,
+  "authorized_transport_count": 1,
+  "target_fields_match_expected": true,
+  "safe_target_readings": {
+    "model": "SM-G975F",
+    "device": "beyond2",
+    "board": "universal9820",
+    "stock_build": "G975FXXUHHXJ1",
+    "flash_locked": "0",
+    "verified_boot": "orange",
+    "vbmeta_state": "unlocked"
+  },
+  "identifiers_exported": false,
+  "mode_changed": false,
+  "partition_write": false,
+  "flash_clearance": "BLOCKED"
+}

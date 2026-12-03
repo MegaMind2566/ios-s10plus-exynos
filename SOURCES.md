@@ -530,6 +530,12 @@ record lookup. This is a second public API path, not a claim that the modern
 File interface acquired UID/GID support or that all stream/xfield data is copied.
 Raw protection/flag values remain observations, not an implemented policy mapping.
 
+The bounded raw xattr reader follows the same pin's typed filesystem/Fext extent
+records and public `GetFextRecordsForPrivateID`, as also used by its private
+resource-fork lookup. Our adapter adds explicit geometry/budget/crypto/flag and
+exclusive-output/readback gates without modifying the module. Raw fork bytes
+remain private and are not an execution or all-metadata/copy proof.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party

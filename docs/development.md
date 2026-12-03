@@ -1302,6 +1302,16 @@ observed, with two OS stream-backed xattrs still unread. See
 [actual bounded records](evidence/2026-12-03-apfs-inode-probe-local-02.json).
 Full all-node metadata/stream content and copy fidelity remain unverified.
 
+The next [bounded raw attribute reader](evidence/2026-12-03-apfs-attribute-streams.md)
+has four original/native Go tests and a real source-bound native build. It may
+read only the two measured small ResourceFork streams into private partials;
+all extent/input/length/hash gates remain required. Actual readback is next.
+
+A fresh [read-only target query](evidence/2026-12-03-live-target-refresh-01.json)
+also confirms one authorized SM-G975F/beyond2/universal9820 transport, expected
+G975FXXUHHXJ1 stock build, unlocked/orange state. No mode or partition changed.
+This refresh is not raw layout, FRP/KG or tested restoration/flash clearance.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the
