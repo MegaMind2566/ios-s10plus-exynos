@@ -696,3 +696,29 @@ output/time/readback/cycle/type/privacy gate unchanged. Require exact-boundary
 and next-entry refusal tests. Preserve the failed OS partial and completed
 SystemOS/AppOS inventories; use a fresh output for one OS-only continuation,
 without downloading/decrypting images again or touching the handset.
+
+## Local host formatter fixture, not an iOS root or phone format
+
+The measured complete inventories permit the next isolated host-tool check.
+The official Ubuntu noble hfsprogs 540.1.linux3-5build3 amd64 package is pinned
+to 166,708 bytes / SHA256
+`21aab68916cdba913b8571f1d83285f958878d2378255ee87a225575b917b77f`,
+matching both the existing APT metadata and official HTTPS download page.
+Only the two host binaries and full copyright notice were privately extracted;
+no package/maintainer script or system installation is allowed.
+
+After original bounded-inspector RED/GREEN tests, one fixture may format only
+a freshly exclusively created **64-MiB regular file** in a new owned private
+directory, never a device, existing volume, Apple input or path supplied by image
+metadata. Reverify the workspace ACL and target's regular/no-symlink identity,
+length and containment. Use exact source-reviewed `-s` / internal-journal options,
+isolated environment, bounded runtime/private logs and no elevation/mount.
+Read-only fsck must leave the entire fixture hash unchanged.
+
+Inspect primary/alternate HFSX headers, raw geometry, binary catalog comparison
+and in-volume journal-info/data bounds independently. The pinned Apple newfs
+source sets `kJIJournalNeedInitMask` and zeroes a fresh internal journal; report
+that state honestly rather than treating it as an initialized clean journal or
+clearing flags to obtain acceptance. This original blank filesystem is not a
+populated iOS root, image-copy proof or flash candidate. No actual Apple userspace
+is copied/executed and no handset, driver or global configuration is changed.

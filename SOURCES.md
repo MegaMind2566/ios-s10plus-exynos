@@ -515,6 +515,15 @@ Their README/build/test/license boundaries and the Debian hfsprogs `-s`/`-J`
 manual were inspected, not executed or accepted as a faithful root builder.
 See [specific capability gaps](docs/evidence/2026-12-03-userspace-filesystem-tools-source.md).
 
+The official Ubuntu noble hfsprogs package metadata/download SHA256 and original
+notice were checked for a private host-tool-only fixture; see
+[exact staged files and limits](docs/evidence/2026-12-03-hfsx-host-fixture.md).
+The already pinned Apple HFS `core/hfs_format.h` defines HFSX, volume/journal
+masks, packed volume/JIB and catalog-header layouts. Its
+`newfs_hfs/makehfs.c:WriteJournalInfo` explicitly sets the need-init mask and
+zeroes the fresh journal; do not treat that source observation as an actual
+initialized journal or change its flag to obtain readiness.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party

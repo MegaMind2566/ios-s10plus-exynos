@@ -27,7 +27,7 @@ No subagents unless the owner explicitly requests them.
 - Fixed comparison input: **27.2 / 24B119 / iPhone12,1 / n104ap**.
   AppOS 16-MiB raw APFS-shaped component privately acquired; CRC, manifest
   SHA384 and independent local readback passed. No mount/signature/seal claim.
-- Current complete-input code has **289 passing local Python tests** and clean
+- Current project code has **296 passing local Python tests** and clean
   workflow lint. Earlier 31 Go checks are separate, not recounted as native
   full-input tests.
 
@@ -107,6 +107,11 @@ No subagents unless the owner explicitly requests them.
    Fresh read-only host query: compiler/build tools and zlib pkg-config 1.3
    exist; json-c/OpenSSL development metadata is not advertised. Do not infer
    all runtime libraries absent or install globally. No root image exists yet.
+   The official noble hfsprogs package is now privately checksum/ELF/notice
+   staged, not installed or executed. Seven original Python geometry fixtures
+   pass for `inspect-hfsx-fixture.py`; a real fresh 64-MiB host-only format/fsck
+   experiment is next. Newfs source explicitly leaves a journal needing init;
+   never claim an initialized clean journal from the header flag alone.
 3. Resolve live raw layout/FRP-KG and restoration transport before any write.
 
 ## Relevant host/tool limits
