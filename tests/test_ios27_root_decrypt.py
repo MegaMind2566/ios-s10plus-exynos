@@ -4,9 +4,10 @@ import base64
 import hashlib
 import importlib.util
 import json
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import struct
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 import zlib
@@ -16,6 +17,15 @@ ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location("root_decrypt", ROOT / "scripts/ios27-root-decrypt.py")
 probe = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(probe)
+
+
+class AbsoluteWindowsFixture(PureWindowsPath):
+    """Represent only explicit Windows test paths, without touching a host."""
+
+    def absolute(self):
+        if not self.is_absolute():
+            raise ValueError("fixture_requires_absolute_windows_path")
+        return self
 
 
 class RootDecryptTests(unittest.TestCase):
@@ -56,11 +66,31 @@ class RootDecryptTests(unittest.TestCase):
         (output / "plaintext" / self.source.stem).write_bytes(self.data)
         return 0
 
-    def decrypt(self, **changes):
+    def decrypt(self, *, host="nt", **changes):
         args = dict(member=self.member, ciphertext=self.source, expected_crc=zlib.crc32(self.source.read_bytes()),
                     tool=self.tool, workspace=self.root, output=self.output)
         args.update(changes)
-        return probe.decrypt_aea(**args)
+        # Exercise the Windows-only flow on real inert files on any host.
+        # Command construction is checked separately using explicit drive paths.
+        with patch.object(probe, "os", SimpleNamespace(name=host)), \
+                patch.object(probe, "decoder_command", return_value=["original-inert-command-not-executed"]):
+            return probe.decrypt_aea(**args)
+
+    def test_non_windows_host_refuses_before_key_output_or_execution(self):
+        with patch.object(probe.inputs.input_probe, "fetch_public_restore_key", side_effect=self.key_fetch) as fetch, \
+                patch.object(probe, "run_decoder", side_effect=self.execute) as execute:
+            with self.assertRaisesRegex(probe.inputs.input_probe.build.ProbeError, "root_aea_output_or_host_refused"):
+                self.decrypt(host="posix")
+        fetch.assert_not_called()
+        execute.assert_not_called()
+        self.assertFalse(self.output.exists())
+
+    def test_windows_drive_mapping_and_unc_refusal_without_host_access(self):
+        with patch.object(probe, "Path", AbsoluteWindowsFixture):
+            self.assertEqual(probe.linux_path("D:/fixture/private/input.aea.partial"),
+                             "/mnt/d/fixture/private/input.aea.partial")
+            with self.assertRaisesRegex(probe.inputs.input_probe.build.ProbeError, "root_wsl_path_refused"):
+                probe.linux_path(r"\\fixture-server\share\input.aea.partial")
 
     def test_exact_explicit_pem_decode_returns_bound_proof_but_no_accepted_image(self):
         with patch.object(probe.inputs.input_probe, "fetch_public_restore_key", side_effect=self.key_fetch), \
@@ -132,8 +162,12 @@ class RootDecryptTests(unittest.TestCase):
         self.assertFalse(self.output.exists())
 
     def test_decoder_command_is_local_bounded_isolated_and_never_requests_key_output(self):
-        args = probe.decoder_command(self.tool, self.source, self.root / "restore.pem", self.root)
+        with patch.object(probe, "Path", AbsoluteWindowsFixture):
+            args = probe.decoder_command("D:/fixture/decoder", "D:/fixture/input.aea.partial",
+                                         "D:/fixture/restore.pem", "D:/fixture/output")
         self.assertEqual(args[:3], ["wsl", "--exec", "/usr/bin/env"])
+        self.assertIn("/mnt/d/fixture/input.aea.partial", args)
+        self.assertIn("HOME=/mnt/d/fixture/output/home", args)
         self.assertIn("-i", args)
         self.assertIn("GOMAXPROCS=1", args)
         self.assertIn("GOMEMLIMIT=512MiB", args)

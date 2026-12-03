@@ -5,21 +5,22 @@
 - Latest owner steering: **proceed through the flash**. This does not bypass the
   complete matched-package/live-layout/restoration gates. No partition write or
   phone mode change has occurred.
-- Latest source commit before this handoff: `eda9843`. Working code: **298 Python
-  tests**, four new native raw-stream tests/build; prior inventory/counter/inode
-  native test sets remain separate.
+- Latest source commit before this handoff: `070868b`. Working code: **308 Python
+  tests** on Windows and WSL. Native raw-stream/inventory/counter/inode and
+  DeviceTree/identity C test sets remain separate.
 - Actual two raw ResourceFork streams (1552 / 263751 bytes) passed independent
   output hash/length readback in `ios27-apfs-attribute-streams-local-01`. They
   remain private; this is not all-file metadata/content copying.
 - Read-only live target refresh at **09:43 UTC**: one authorized expected
   SM-G975F / beyond2 / universal9820 / G975FXXUHHXJ1, unlocked/orange. Raw layout,
   FRP/KG and working restoration still unverified.
-- Next: review/build the private HFS writer candidate and prove full copy
-  fidelity on original fixtures before any populated root. Source revision
+- Earlier HFS staging (superseded by the completed repair below): review/build
+  the private writer and prove full copy fidelity before any populated root. Source revision
   `a220c95d4b5693bf52f2ff018d06e2c65814f635` is clean/privately staged under the
   approved workspace's `hfs-writer-source-01/source`, with licence retained.
   Staging receipt: `out/experiments/ios27-hfs-writer-source-01/result.json`.
-  **No build/script was executed.** Review the whole CMake graph first.
+  **No build/script was executed at that staging checkpoint.** The reviewed
+  build and error-unwind repair subsequently completed as recorded below.
 - Runtime libraries exist (`libcrypto.so.3`, `libjson-c.so.5`); development
   metadata is absent. Candidate private-only header/library package records:
   `out/experiments/ios27-hfs-writer-source-01/dependency-metadata.json`.
@@ -83,9 +84,14 @@
 - The legacy private SystemAppMigrator helper is NOT retargeted to 24B119;
   its 23G90 ABI remains unproven for these inputs. A separate owned read-only
   public-API diagnostic and strict opt-in runtime gate are now implemented.
-  Full suite **306 Python tests**, fatal native C gate and real DT checks pass;
-  actionlint clean. Native Objective-C compile/sign/inspection is next via
-  separate manual standard free runner job, without binary export/execution.
+  Fatal native C gate and real DT checks pass; actionlint clean. Native job
+  **47094830199**, source `070868b`, FAILED in the 306-test suite before
+  Objective-C compilation. Windows-only decoder fixtures reached real host/path
+  guards on macOS; WSL reproduced this. Tests now isolate those boundaries and
+  add host-refusal/drive controls; the decoder's operating guards are unchanged.
+  Full **308-test** suites pass on Windows and WSL; host-gate mutation is caught.
+  Next: source-identified manual native compile/sign/inspection follow-up,
+  without binary export/execution.
   See `docs/evidence/2026-12-03-n104-source-integration.md`.
 - Detailed historical checkpoints follow.
 
@@ -116,7 +122,7 @@ No subagents unless the owner explicitly requests them.
 - Fixed comparison input: **27.2 / 24B119 / iPhone12,1 / n104ap**.
   AppOS 16-MiB raw APFS-shaped component privately acquired; CRC, manifest
   SHA384 and independent local readback passed. No mount/signature/seal claim.
-- Current project code has **306 passing local Python tests** and clean
+- Current project code has **308 passing local Python tests** and clean
   workflow lint. Earlier 31 Go checks are separate, not recounted as native
   full-input tests.
 

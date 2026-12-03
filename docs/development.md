@@ -1346,6 +1346,28 @@ proof that the Samsung panel/rendering path implements P3 or permission to
 replace its hardware/security nodes. Loader/helper/bootstrap changes remain
 separate coherent integration work; the old D94/23G90 profile is untouched.
 
+### Measured N104 source integration and native diagnostic boundary
+
+The shared profile and strict read-only diagnostic are now original project
+sources. A fresh private port checkout at the unchanged pin supplied
+byte-verified DeviceTree/test sources; the obsolete `upstream/` directory was
+not accepted as an independent clean Git checkout. Both real baseline and
+N104-derived DeviceTree controls pass with fatal ASan/UBSan/LSan and every
+original assertion retained. Samsung hardware/geometry/sRGB/GLES2 transport and
+the legacy SystemAppMigrator's old gate remain unchanged. No EFI/BOOT rebuild,
+bootstrap activation, migration or iOS execution follows from this host result.
+See [integration evidence](evidence/2026-12-03-n104-source-integration.md).
+
+Native job **47094830199** failed before compilation because six local
+Windows-only decoder fixtures were not isolated from their host/path boundary
+(three failures, two errors among the 306 tests). WSL reproduced the same gates.
+Only the fixture boundaries were corrected, with new host-refusal/drive controls;
+production decryption and its Windows requirement are unchanged. The full
+**308-test** suite passes on Windows and WSL; removing the host gate is caught.
+Reproduce with `python -m unittest discover -s tests`; no fixtures fetch keys or
+execute a decoder. The manual `ios27-diagnostic-build.yml` follow-up must still
+compile/sign/inspect the actual arm64e diagnostic without execution or export.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

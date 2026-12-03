@@ -45,5 +45,19 @@ inputs/raw logs/artifacts or device access are exported. No binary execution or
 bootstrap enabling is performed. Native Objective-C results remain NOT RUN until
 the actual job completes; host C checks do not replace them.
 
+The first native run, **47094830199**, source
+`070868b71035a28fe3b0ddb596a2a18621932f58`, stopped in the full 306-test suite
+before compilation (three failures, two errors). Inert Windows decoder fixtures
+had reached the real Windows-host/drive-path guards on macOS. WSL reproduced both
+refusals locally. The correction isolates only those two test boundaries:
+Windows flow fixtures retain real inert file/hash/proof checks, and command
+construction uses explicit pure Windows paths. The operating decoder is unchanged.
+No tests or assertions were removed/skipped. Added real non-Windows refusal and
+drive/UNC controls bring the full suite to **308**, passing on Windows and WSL.
+Removing the host gate in an in-memory mutation is caught by the new test.
+Raw failure/reproduction logs remain private. Native compilation is still NOT RUN
+pending a source-identified follow-up; see the separate
+`2026-12-03-diagnostic-native-01.json` failure record.
+
 Full root copying, journal handling, private API compatibility, matched kernel/
 loader/root packaging and hardware restoration/write gates remain open.

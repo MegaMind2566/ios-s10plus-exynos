@@ -1,0 +1,18 @@
+{
+  "scope": "owned-read-only-ios27-diagnostic-native-build",
+  "workflow_run_id": 47094830199,
+  "source_commit": "070868b71035a28fe3b0ddb596a2a18621932f58",
+  "conclusion": "failure",
+  "failed_phase": "original_regression_tests",
+  "native_python_tests_run": 306,
+  "native_python_failures": 3,
+  "native_python_errors": 2,
+  "diagnosis": "Windows-only decoder tests reached real host and drive-path guards on macOS",
+  "diagnostic_compilation": "NOT_RUN",
+  "diagnostic_signing": "NOT_RUN",
+  "diagnostic_inspection": "NOT_RUN",
+  "production_decoder_guard_changed": false,
+  "binary_exported": false,
+  "phone_access": false,
+  "flash_clearance": "BLOCKED"
+}
