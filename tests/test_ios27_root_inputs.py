@@ -251,6 +251,20 @@ class RootInputTests(unittest.TestCase):
         body.assert_not_called()
         self.assertFalse((self.root / "blocked-domain").exists())
 
+    def test_selected_transport_cannot_read_or_reserve_another_component(self):
+        selected = next(member for member in probe.MEMBERS if member["component"] == "SystemOS")
+        fetch = probe.StoredRanges(components=("SystemOS",))
+        self.assertEqual(fetch.byte_limit, selected["bytes"])
+        self.assertEqual(fetch.request_limit, 288)
+        self.assertEqual(fetch.members, (selected,))
+        with patch.object(fetch.opener, "open") as opened:
+            with self.assertRaises(probe.input_probe.build.ProbeError):
+                fetch.read_range(71, 4)
+            opened.assert_not_called()
+        for components in ((), ("OS", "OS"), ("Other",)):
+            with self.assertRaises(probe.input_probe.build.ProbeError):
+                probe.StoredRanges(components=components)
+
 
 if __name__ == "__main__":
     unittest.main()

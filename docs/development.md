@@ -1176,6 +1176,17 @@ The resulting transport/domain correction passes **274 local Python tests**.
 identity but deliberately leaves `.partial` and manifest acceptance false.
 It is a pending-input helper, not a way to waive the manifest comparison.
 
+The next layer, `scripts/ios27-root-acceptance.py`, separately reopens the retained
+ciphertext and plaintext inside the owned workspace. It checks ciphertext length,
+ZIP CRC and decoder-receipt identity; exact pinned decoder/version/source, exit
+zero and explicit PEM/no-fallback provenance; then complete APFS-shaped plaintext
+SHA384 against both the receipt and unchanged manifest. A successful no-overwrite
+hardlink publishes only `OS.dmg` or `SystemOS.dmg` in the private accepted directory,
+leaving both original files intact. The receipt is local execution provenance,
+not a cryptographic signature. No mount, seal, runtime or flash claim follows.
+The SystemOS-only transport now has its own **288 requests / 2,415,919,104-byte**
+budget and cannot read the retained OS span.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

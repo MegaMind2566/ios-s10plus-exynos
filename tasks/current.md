@@ -27,7 +27,7 @@ No subagents unless the owner explicitly requests them.
 - Fixed comparison input: **27.2 / 24B119 / iPhone12,1 / n104ap**.
   AppOS 16-MiB raw APFS-shaped component privately acquired; CRC, manifest
   SHA384 and independent local readback passed. No mount/signature/seal claim.
-- Current complete-input code has **274 passing local Python tests** and clean
+- Current complete-input code has **281 passing local Python tests** and clean
   workflow lint. Earlier 31 Go checks are separate, not recounted as native
   full-input tests.
 
@@ -58,11 +58,10 @@ No subagents unless the owner explicitly requests them.
 
 ## Next actions
 
-1. Finish explicit layered input acceptance: retain ciphertext transport/
-   CRC/disk identity and separately require complete authenticated plaintext
-   SHA384 against the unchanged manifest. The default collector now refuses AEA
-   before output/network; the new transfer helper leaves ciphertext `.partial`
-   and reports AWAITING_AUTHENTICATED_PLAINTEXT_REFERENCE, never acceptance.
+1. Exercise `scripts/ios27-root-acceptance.py` on retained OS. It rehashes both
+   inputs and requires the pinned decoder's input/output-bound successful receipt
+   and unchanged plaintext manifest before no-overwrite publication. The default
+   collector still refuses AEA before network/output; transfer alone stays pending.
 2. Reuse retained OS without redownloading. Acquire SystemOS once with its own
    bounded ciphertext/decryption/plaintext gates; do not infer its domain or
    mark the whole batch ready from the OS result alone.

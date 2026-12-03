@@ -78,8 +78,11 @@ def checked_local_offsets(reader):
 
 
 class StoredRanges:
-    def __init__(self):
-        self.members = tuple(dict(member) for member in MEMBERS)
+    def __init__(self, components=None):
+        selected = tuple(member["component"] for member in MEMBERS) if components is None else tuple(components)
+        check(0 < len(selected) == len(set(selected))
+              and set(selected) <= {member["component"] for member in MEMBERS}, "root_body_components_refused")
+        self.members = tuple(dict(member) for member in MEMBERS if member["component"] in selected)
         self.byte_limit = sum(member["bytes"] for member in self.members)
         self.request_limit = sum((member["bytes"]+CHUNK-1)//CHUNK for member in self.members)
         self.requests = self.fetched = self.reserved = 0

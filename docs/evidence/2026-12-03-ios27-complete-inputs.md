@@ -131,3 +131,14 @@ gates, but returns `AWAITING_AUTHENTICATED_PLAINTEXT_REFERENCE`, leaves `.partia
 and never claims manifest acceptance or publishes a component filename.
 The next layer must require successful pinned-decoder provenance bound to the
 input/output identities plus a complete plaintext manifest match.
+
+The reusable acceptance layer now implements those independent checks with
+fresh full-file readbacks, owned-workspace containment and no-overwrite plaintext
+publication. Its six original fixture tests reject failed/unpinned/fallback
+decoder receipts, another input/output, CRC/size/reference mismatch, changed or
+non-APFS plaintext, out-of-workspace paths and intervening destination files.
+The receipt records local execution provenance; it is not signed attestation.
+The additional SystemOS-only transport fixture verifies that its **288-request**
+budget cannot reserve/read OS bytes. **281 local Python tests** pass; a mutation
+removing the plaintext manifest comparison is caught. Actual reuse/acquisition
+is still next.
