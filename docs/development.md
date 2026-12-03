@@ -2530,6 +2530,24 @@ refusal; final acceptance retains every original complete-program predicate.
 See [native installer controls](evidence/2026-12-03-hfs-bootstrap-install-control.json).
 No actual-root preinstallation has run while the base population remains pending.
 
+`prepare-ios27-efi.py` is the separate matched EFI source preparer. It first uses
+the unchanged pinned kernel-only stager, preserves its receipt, then changes only
+the exact loader profile guard/bootstrap token and adds one diagnostic token.
+It reuses the already tested N104 DeviceTree transformation and shared explicit
+root-profile header. Every final source hash is in `matched-efi.json`; failures
+retain FAILED receipts. The old EFI preparer/source artifacts are unchanged.
+Use `python scripts/prepare-ios27-efi.py --port-source <clean-pinned-port>
+--output <fresh-B2LXnuPkg>`; this command neither builds nor flashes.
+Six focused tests, source-digest guard mutation and all400 Windows tests pass.
+The first native attempt stopped before preparation/compilation on its60-second
+full Basecore Git-status limit (8,132 tracked entries). No Git child remained;
+a separate64-entry stat sample took0.209s on this shared D:-backed tree.
+The failed work area is retained. A fresh attempt keeps the complete unchanged
+clean-source predicate with a bounded300-second check and native TERM/KILL
+timeout, reusing already accepted BaseTools/LLVM read-only. Source/compile,
+firmware and BOOT acceptance remain pending, not inferred from unit controls.
+See [matched EFI source controls](evidence/2026-12-03-matched-efi-source-control.json).
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

@@ -1452,6 +1452,12 @@ preserve every existing catalog/thread/attribute except required parent counters
 and independently recheck the complete original program, all payloads, allocation
 bitmap and journal plus exactly the five additions before derivative acceptance.
 
+The separate matched EFI source derivative must use the same explicit profile
+header, enable bootstrap and add exactly one diagnostic opt-in token. Preserve
+all other boot arguments, measured N104 traits and Samsung geometry; keep the
+old kernel-only EFI preparer and artifacts unchanged. Require exact-source and
+fresh-output tests, actual compilation and independent final firmware inspection.
+
 ## Essential-path steering and diagnosed native map repair
 
 The owner prioritizes completing the root and matched BOOT, not accessory checks
