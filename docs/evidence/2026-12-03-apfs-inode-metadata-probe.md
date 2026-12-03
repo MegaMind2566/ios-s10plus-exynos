@@ -35,3 +35,23 @@ The exact final formatted source now passed all four native Go tests and built a
 using unchanged module sums and proxy-disabled existing caches. The
 [source-bound receipt](2026-12-03-apfs-inode-probe-build.json) records every source/
 test hash. No upstream module was patched or system package installed.
+
+## Actual selected records, with a retained selector failure
+
+The first selection stopped **before native execution**: it assumed AppOS had
+a physical `/Applications` directory. Reverified inventories show AppOS contains
+`/System` instead. OS's requested paths and the SystemOS cache path were present.
+The failed selection and read-only diagnosis remain in private `local-01`
+records; no parser, guard, image or budget was changed to conceal it.
+
+A fresh source-**c7abc423c7ecde84b780ca9183c4705ccf5c5aa6** experiment changed
+only that AppOS directory selection. All eight selected inode records then
+returned UID/GID/POSIX mode: four OS, two SystemOS and two AppOS. Four sampled OS
+xattrs include **two stream-backed attributes left explicitly unread**; no
+attribute bytes were exported or applied. See
+[reviewed native sample](2026-12-03-apfs-inode-probe-local-02.json).
+
+This proves the second public API exposes the sampled metadata, not every inode/
+xattr, a faithful full copier, protection-policy semantics or a working root.
+The two unread streams and other required metadata remain real work, never
+replaced with zero/empty placeholders.

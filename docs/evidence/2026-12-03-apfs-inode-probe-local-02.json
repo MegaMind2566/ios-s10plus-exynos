@@ -1,0 +1,49 @@
+{
+  "scope": "first-native-typed-APFS-samples-after-diagnosed-AppOS-selector-correction",
+  "source_commit": "c7abc423c7ecde84b780ca9183c4705ccf5c5aa6",
+  "observed_at_utc": "2026-12-03T09:18:41.987517+00:00",
+  "status": "BOUNDED_TYPED_INODE_SAMPLES_OBSERVED_NOT_FULL_COPY_FIDELITY",
+  "helper_sha256": "6f2ed5b13222be4928b5de4cdf78240b1597271b7a281c8a240a380bd8519b39",
+  "only_selection_changed": "AppOS /Applications -> /System",
+  "prior_selection_failure_sha256": "2cc9ec7b1ec3de71a08b0f0496036536963ba3083be362e2699e149a98b960cb",
+  "probe_limits_changed": false,
+  "input_inventories_reverified": true,
+  "selected_counts": {"OS": 4, "SystemOS": 2, "AppOS": 2},
+  "components": [
+    {
+      "component": "OS",
+      "native_exit_status": 0,
+      "status": "BOUNDED_TYPED_INODE_METADATA_OBSERVED",
+      "sampled_inode_count": 4,
+      "sampled_xattr_count": 4,
+      "unread_stream_xattr_count": 2,
+      "all_sampled_inode_UID_GID_modes_available": true,
+      "private_report_sha256": "c3b28e1168dc3cb8458f6aa3c15a62cfc2344532abedba38dd31f41df2886c8d"
+    },
+    {
+      "component": "SystemOS",
+      "native_exit_status": 0,
+      "status": "BOUNDED_TYPED_INODE_METADATA_OBSERVED",
+      "sampled_inode_count": 2,
+      "sampled_xattr_count": 0,
+      "unread_stream_xattr_count": 0,
+      "all_sampled_inode_UID_GID_modes_available": true,
+      "private_report_sha256": "dd2c5bc8d9e78cbb8b6ea9c8d12bfe80def8c9e0ad03b074c34ff2db839005dc"
+    },
+    {
+      "component": "AppOS",
+      "native_exit_status": 0,
+      "status": "BOUNDED_TYPED_INODE_METADATA_OBSERVED",
+      "sampled_inode_count": 2,
+      "sampled_xattr_count": 0,
+      "unread_stream_xattr_count": 0,
+      "all_sampled_inode_UID_GID_modes_available": true,
+      "private_report_sha256": "4908afeeab8763fd47281cc1f127949d9d2b6380ef358e3429e5a12f33d66673"
+    }
+  ],
+  "raw_attribute_values_exported": false,
+  "copy_fidelity_verified": false,
+  "filesystem_mounted": false,
+  "phone_access": false,
+  "flash_clearance": "BLOCKED"
+}

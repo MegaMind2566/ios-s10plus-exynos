@@ -1294,6 +1294,14 @@ POSIX mode and xattr storage classes missing from the modern File interface.
 It hashes embedded attribute values, marks streams unread and keeps copy fidelity
 false. Four original typed/error/CLI fixtures pass; actual sampling remains next.
 
+Actual sampling now passed eight selected inodes via the unmodified public record
+API. The first selector assumed `/Applications` in AppOS and stopped before the
+native probe; a preserved diagnosis found its actual `/System` layout, and only
+that selection changed in a fresh attempt. Sampled UID/GID/mode fields are now
+observed, with two OS stream-backed xattrs still unread. See
+[actual bounded records](evidence/2026-12-03-apfs-inode-probe-local-02.json).
+Full all-node metadata/stream content and copy fidelity remain unverified.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

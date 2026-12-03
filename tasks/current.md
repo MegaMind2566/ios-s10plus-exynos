@@ -118,8 +118,12 @@ No subagents unless the owner explicitly requests them.
    Final-source native build/four typed tests passed without an upstream patch.
    New ELF SHA256:
    `6f2ed5b13222be4928b5de4cdf78240b1597271b7a281c8a240a380bd8519b39`.
-   Actual bounded sampled records are next; source scope is documented in
-   `docs/evidence/2026-12-03-apfs-inode-metadata-probe.md`.
+   Actual bounded sampling now passed 8 selected inodes (OS 4 / SystemOS 2 /
+   AppOS 2), with numeric UID/GID/POSIX modes observed. Two OS stream-backed
+   xattrs remain unread. The original selection failed before native execution
+   because AppOS has `/System`, not `/Applications`; only that selection changed
+   in fresh `ios27-apfs-inode-probe-local-02`. No background probe is active.
+   Scope/results: `docs/evidence/2026-12-03-apfs-inode-metadata-probe.md`.
 3. Resolve live raw layout/FRP-KG and restoration transport before any write.
 
 ## Relevant host/tool limits
