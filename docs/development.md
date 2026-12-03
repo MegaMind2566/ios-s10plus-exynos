@@ -1467,6 +1467,42 @@ Accepted blob/index names are inside the approved workspace's
 See [actual data-store result](evidence/2026-12-03-root-content-export-01.json).
 Ownership/xattrs, HFS construction/journal and runtime remain separate requirements.
 
+### Whole-input numeric inode stat sidecar — 2026-12-03
+
+The separate original `scripts/root-apfs-stat*.go` helper adds a bounded numeric
+projection; it does not extend or weaken the old eight-inode sampler.
+The actual offline build passed module verification, **11 original native Go
+tests**, formatting and a namespace-identity mutation control. All **316 Windows
+Python regression tests** pass separately. The 5,446,656-byte ELF is SHA256
+`26ec0d50416f52ecc895b5a146b24e06154528492a9f0b6ab696f2247800c5f8`.
+See [build/request evidence](evidence/2026-12-03-apfs-stat-helper-build.json);
+no complete image run is claimed at that build checkpoint.
+Requests were derived from the completed hash-bound inventories, without another
+image traversal: **491,798 unique (component, inode) identities**, comprising
+487,999 OS / 2,787 SystemOS / 1,012 AppOS.
+Physical directory-child and source-path counts are exact request fields.
+The largest directory has 3,195 children; eight regular OS inodes have over 250
+paths, with a maximum of 6,131. Those namespace references have separate
+inventory-bound counts; the 256 non-namespace-record / 64-attribute / 1-MiB
+embedded-attribute budgets remain unchanged.
+
+The versioned columnar JSONL keeps UID/GID/POSIX mode, raw flags/protection,
+parent/private IDs, four exact nanosecond integers, write generation, bounded
+FinderInfo and raw data-stream descriptors. It explicitly does **not** export
+xattr values or other xfield values; observed type/flag bits are not conversion
+semantics. Exact integers must never pass through a float64 decoder.
+
+```text
+root-apfs-inode-stats OS.dmg SystemOS.dmg APPOS.dmg REQUESTS.jsonl REQUESTS_SHA256 INODE-STATS.partial.jsonl
+```
+
+Native success remains `COMPLETE_INODE_STATS_PENDING_READBACK`. Before acceptance,
+independently reconcile every table/request identity, kind and child/link count;
+cross-check all regular-file permission bits against the original inventories;
+rehash the complete output and source images. Preserve failures and all content
+store files. A metadata sidecar is not a populated HFS root, full metadata copy,
+initialized journal, bootstrapped system or permission to flash the baseline TAR.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

@@ -1,0 +1,47 @@
+{
+  "scope": "native-complete-numeric-inode-stat-helper-build-and-inventory-requests",
+  "status": "WHOLE_INODE_STAT_HELPER_BUILT_NOT_EXECUTED_ON_IMAGES",
+  "source_commit_before_change": "a0d52732e3e1e0eaad14b10eb1e58ac6cd58bd26",
+  "apfs_source": "7276edc9498844cb9bc19708372f50b6af5983b8",
+  "module_sum_file_sha256": "ee3257f9a0fbc5691974748af6f7f1929b02246625ab7f709383f6373740cdb6",
+  "source_files_sha256": {
+    "root-apfs-inode-metadata.go": "1d29740a8b40710fff82e5f50e20bba489df418b1bc0403e05a33850a0da5a12",
+    "root-apfs-stat-main.go": "e1a4bde2fe6d21ede314df75390003e857470216420757f1b82b2d4cc5f4d8c3",
+    "root-apfs-stat-main_test.go": "cb78b665d744137d58572e02870a9a1edca93d12755091f113b420c14a12911a",
+    "root-apfs-stat.go": "d88dca8a4d9b4dbcfcbaee50dd82cb10f5b2ef8088c4da71b2cb578e74515a00",
+    "root-apfs-stat_test.go": "b18adf0487070d0732b802ef42fdbac941473a695abfb6f220a7bfe75d9f87fe"
+  },
+  "phases": {
+    "module_verify": 0,
+    "native_tests": 0,
+    "native_build": 0
+  },
+  "native_original_go_tests_passed": 11,
+  "windows_python_regression_tests_passed": 316,
+  "namespace_identity_mutation_detected": true,
+  "binary_bytes": 5446656,
+  "binary_sha256": "26ec0d50416f52ecc895b5a146b24e06154528492a9f0b6ab696f2247800c5f8",
+  "request_bytes": 38826590,
+  "request_sha256": "09188167ae7d31392d2acab61ce89b55a33b3d11e0d3b96c91661802acc7ae69",
+  "total_unique_inodes": 491798,
+  "component_request_counts": {
+    "OS": 487999,
+    "SystemOS": 2787,
+    "AppOS": 1012
+  },
+  "max_known_directory_children": 3195,
+  "max_known_source_paths_per_inode": 6131,
+  "namespace_references_bounded_by_inventory_counts": true,
+  "per_image_cache_nodes": 256,
+  "network_used_by_build": false,
+  "original_module_files_unchanged": true,
+  "original_sampler_unchanged": true,
+  "original_sampler_limits_unchanged": true,
+  "xattr_values_exported": false,
+  "other_xfield_values_exported": false,
+  "metadata_applied": false,
+  "copy_fidelity_verified": false,
+  "phone_access": false,
+  "flash_clearance": "BLOCKED",
+  "observed_at_utc": "2026-12-03T13:35:45.746422+00:00"
+}

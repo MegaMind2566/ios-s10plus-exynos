@@ -875,3 +875,37 @@ flags/xattr conversion, the deferred optional HFS copy smoke, real journal
 handling, full bootstrap and every matched-package/write gate stay separate.
 No mount, Apple-program execution, journal-flag modification, cloud binary
 transfer, additional spending or handset operation is added.
+
+## Whole-input numeric inode stat sidecar
+
+The verified ordinary-data store permits a separate read-only numeric metadata
+sidecar, keyed by source component and inode, for all identities in the three
+completed inventories. Preserve the existing eight-ID sampler and its limits
+unchanged. This new batch has at most 750,000 unique requests and 128-MiB request/
+table files, with no firmware path materialized on the host.
+
+Record lookups also return directory children and hardlink sibling references:
+bound these separately to the exact child/path counts already established by
+that physical inventory. Independently retain the 256 **non-namespace** record,
+64-attribute and 1-MiB embedded-attribute bounds. Check every object identity,
+inode type and physical child/link count. The measured OS has eight inodes with
+over 250 regular paths, reaching 6131; do not silently drop those references or
+increase the old sampler's cap to accommodate this separate whole-input adapter.
+Export exact numeric UID/GID/mode/flags/protection class, parent/private IDs, four
+raw nanosecond times, write generation, raw data-stream descriptors and bounded
+32-byte FinderInfo. Preserve xfield/record type observations and flags; duplicate
+xfield types or malformed FinderInfo/data-stream values fail. Other xfield
+semantics remain unconverted. Do not truncate timestamps through float64.
+
+Use the unchanged pinned typed record API and a versioned columnar JSONL header.
+Each separately opened image may have its own bounded 256-node public-API cache;
+never share a physical-block-address cache across source images.
+Attribute values and other extended-field values are explicitly not exported or
+converted by this sidecar; their counts/types and outstanding gaps must remain
+visible. This is not a full metadata interchange format or HFS conversion.
+Only fresh private partial output is allowed; native success, complete independent
+table/request reconciliation and unchanged source hashes are required for an
+accepted local name. Bound native execution to 3600 seconds, retain failures, and
+leave all original inventories, data-store files, images, journal flags and the
+handset unchanged. No repeated content export, mount, network, installer, extra
+spending, preference mutation or HFS/flash clearance belongs to this slice.

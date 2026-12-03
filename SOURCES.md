@@ -556,6 +556,17 @@ ownership/xattrs. Blob/index readback therefore does not imply metadata fidelity
 an APFS seal or a ready HFS image. The original module sum file and the pinned
 reader SHA256 remain unchanged in the accepted private helper build.
 
+The separate whole-inode numeric-stat adapter uses the same pin's
+[`types/btree.go`](https://github.com/blacktop/go-apfs/blob/7276edc9498844cb9bc19708372f50b6af5983b8/types/btree.go)
+`GetFSRecordsForOid` and per-image `EnableNodeCache(256)`, plus typed
+`JInodeVal`/`Xfield`/`JDstreamT` fields in `types/{j,xf,dstream}.go`.
+`pkg/disk/dev.go:Open` uses read-only `os.Open`. Directory-child and hardlink
+sibling records are separately bounded by the hash-bound physical inventories;
+the original eight-inode sampler remains unchanged. This projection exports
+selected numeric/FinderInfo/data-stream observations, not all xfield/xattr values
+or an HFS mapping. Context7 returned no indexed go-apfs API manual; the actual
+unchanged module source was inspected directly, not replaced with another reader.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party

@@ -5,7 +5,7 @@
 - Latest owner steering: **proceed through the flash**. This does not bypass the
   complete matched-package/live-layout/restoration gates. No partition write or
   phone mode change has occurred.
-- Latest source commit before this handoff: `c05a500`. New root namespace
+- Latest source commit before this continuation: `a0d5273`. New root namespace
   composer has eight original fixtures; full Windows and WSL suites now pass
   **316 tests**. Earlier 308-test macOS and native raw-stream/inventory/counter/
   inode/DeviceTree/identity results remain separate.
@@ -153,6 +153,21 @@
   no portable/native control has been compiled or run, and no journal readiness
   follows from source inspection. Do not clear the need-init flag to fake a
   clean journal. Genuine initialization/replay and HFS integration remain open.
+- Current numeric metadata slice: separate `root-apfs-stat*.go` helper built
+  offline against the unchanged pinned module; **11 native Go tests**, formatting,
+  module verification and a namespace-identity mutation control pass. All
+  **316 Windows Python tests** pass separately. ELF SHA256:
+  `26ec0d50416f52ecc895b5a146b24e06154528492a9f0b6ab696f2247800c5f8`.
+  Hash-bound requests cover **491,798 unique inodes** (487,999 OS / 2,787
+  SystemOS / 1,012 AppOS), including exact physical child/path counts. Maximum
+  directory children: 3,195; maximum regular hardlink paths: 6,131.
+  The original eight-inode sampler and all its limits remain unchanged.
+  Source build receipt: `docs/evidence/2026-12-03-apfs-stat-helper-build.json`.
+  Next: one bounded private image run plus independent full table/source readback
+  using reviewed `out/experiments/run-root-inode-stats.py`. This has NOT RUN at
+  the build checkpoint. Raw numeric stat/FinderInfo/data-stream coverage is not
+  all-xattr conversion or HFS copy acceptance. No image, content store or handset
+  has been modified by the helper build.
 - Detailed historical checkpoints follow.
 
 ## Goal and constraints
