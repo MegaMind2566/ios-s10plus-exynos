@@ -133,6 +133,21 @@
   exact accepted inputs, with fresh partial outputs and no HFS/metadata claim.
   Private reviewed runner: `out/experiments/run-root-content-export.py`.
   See `docs/evidence/2026-12-03-apfs-content-build-02.json`.
+- **Active:** source-`293de4f` complete ordinary-data export/readback is running
+  locally through that private runner, with a 3600-second native limit. It first
+  rehashes the three source images and checks the four measured first-process
+  references, then exports all canonical file IDs and independently rehashes
+  every file range/index/blob. No result or accepted content-store claim yet.
+  Do not start a duplicate batch or treat private partial outputs as accepted.
+  Expected receipt: `out/experiments/ios27-root-content-export-01/result.json`.
+  The original images, HFS writer/journal flags and handset are not written.
+- Independent journal source inspection found a possible real replay control:
+  the existing HFS pin's `lib_fsck_hfs/fsck_journal.c` exposes `journal_open`
+  with a byte-offset write callback, regular-file ioctl fallback and header/
+  transaction checksum handling. It depends on Darwin headers and C Blocks;
+  no portable/native control has been compiled or run, and no journal readiness
+  follows from source inspection. Do not clear the need-init flag to fake a
+  clean journal. Genuine initialization/replay and HFS integration remain open.
 - Detailed historical checkpoints follow.
 
 ## Goal and constraints
