@@ -1,0 +1,69 @@
+{
+  "scope": "complete-fixed-ios27-private-ordinary-content-export",
+  "source_commit": "293de4f0f1d4b41e7bebea4c33c93e2508d50932",
+  "status": "COMPLETE_ORDINARY_CONTENT_STORE_VERIFIED_METADATA_AND_HFS_PENDING",
+  "helper_sha256": "1c22df5b25ddaac36e756ec06ef81eb3bf27614a7d71b0f46e3fea893261003c",
+  "plan_sha256": "84af0fb2374756bc9b37efc20774455aeb255744bcd97e132978ea330dcf7185",
+  "inputs": {
+    "OS": {
+      "bytes": 9265217536,
+      "sha384": "bb23531277f5ce2cce19b17b75f3e1d66f3c6bb198bf102487ce0c1d3d413cf2c843d2aff2a3d123e5adabdacecf0f88",
+      "pre_export_readback_matched": true,
+      "post_export_readback_matched": true
+    },
+    "SystemOS": {
+      "bytes": 6178209792,
+      "sha384": "c1977c620af42bfe23ea5f6db5560c787a7d47d3daebbc21feeedba3ad3e6cf4d772d0bd3dde953df5d1b98ee829ffd4",
+      "pre_export_readback_matched": true,
+      "post_export_readback_matched": true
+    },
+    "AppOS": {
+      "bytes": 16777216,
+      "sha384": "2ba33eb6964dba7ac3a139ba8946e1ead45e1e4ae373bfcc2f27c72b3dc29bfe5a1ad5898cb2dc1ba90be40e063dc5e7",
+      "pre_export_readback_matched": true,
+      "post_export_readback_matched": true
+    }
+  },
+  "phases": {
+    "first-process-control": {
+      "exit_status": 0,
+      "status": "ORDINARY_CONTENT_PACKED_PENDING_INDEPENDENT_READBACK",
+      "summary": {
+        "files": 4,
+        "bytes": 4620713,
+        "sha256": "222cbf6903f459cb4a32b3b8d087f905cfd37ce3b562b93633874482f7b886a1"
+      },
+      "independent_all_file_hashes_matched": true,
+      "independent_blob_sha256": "222cbf6903f459cb4a32b3b8d087f905cfd37ce3b562b93633874482f7b886a1",
+      "index_bytes": 629,
+      "index_sha256": "60fb0c6d1646863bec232bce1599b6f226ae6c75adbba5e3054d45203a2063a9"
+    },
+    "complete": {
+      "exit_status": 0,
+      "status": "ORDINARY_CONTENT_PACKED_PENDING_INDEPENDENT_READBACK",
+      "summary": {
+        "files": 229736,
+        "bytes": 21493446736,
+        "sha256": "b149157472d87b21f4ff44315505f39bf7ea11b98fe22646357c1146b9e6089f"
+      },
+      "independent_all_file_hashes_matched": true,
+      "independent_blob_sha256": "b149157472d87b21f4ff44315505f39bf7ea11b98fe22646357c1146b9e6089f",
+      "index_bytes": 36869534,
+      "index_sha256": "c8a9d0a74b09d1467dd2e5cdac1ff2352e2f07f8e3610b2bbca6755f7b3984ee"
+    }
+  },
+  "first_process_reference_hashes_matched": true,
+  "ordinary_bytes_verified": 21493446736,
+  "unique_regular_files_verified": 229736,
+  "all_ordinary_file_contents_hashed": true,
+  "workspace_acl_reverified": true,
+  "metadata_applied": false,
+  "copy_fidelity_verified": false,
+  "populated_root_exists": false,
+  "filesystem_mounted": false,
+  "journal_flags_modified": false,
+  "no_Apple_program_executed": true,
+  "phone_access": false,
+  "flash_clearance": "BLOCKED",
+  "observed_at_utc": "2026-12-03T12:59:11.030384+00:00"
+}

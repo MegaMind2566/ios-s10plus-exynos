@@ -1453,6 +1453,20 @@ root-apfs-content-pack OS.dmg SystemOS.dmg APPOS.dmg PLAN.jsonl PLAN_SHA256 CONT
 Successful helper output remains `PENDING_INDEPENDENT_READBACK`, never HFS/root/
 journal acceptance. The optional HFS copier smoke remains deferred, not passed.
 
+The actual source-`293de4f` export now completed and passed independent readback.
+Its first-process control matched all four unchanged native-probe references.
+The complete blob contains **229,736 files / 21,493,446,736 ordinary bytes**;
+every index identity/contiguous range/size and each file hash was checked against
+the plan and independently reread from disk. Aggregate blob SHA256:
+`b149157472d87b21f4ff44315505f39bf7ea11b98fe22646357c1146b9e6089f`.
+The 36,869,534-byte index is SHA256
+`c8a9d0a74b09d1467dd2e5cdac1ff2352e2f07f8e3610b2bbca6755f7b3984ee`.
+All three source images passed complete SHA384 checks both before and after.
+Accepted blob/index names are inside the approved workspace's
+`root-content-export-01/complete`; no body, raw identifier or index is published.
+See [actual data-store result](evidence/2026-12-03-root-content-export-01.json).
+Ownership/xattrs, HFS construction/journal and runtime remain separate requirements.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

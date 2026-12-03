@@ -5,7 +5,7 @@
 - Latest owner steering: **proceed through the flash**. This does not bypass the
   complete matched-package/live-layout/restoration gates. No partition write or
   phone mode change has occurred.
-- Latest source commit before this handoff: `db41014`. New root namespace
+- Latest source commit before this handoff: `c05a500`. New root namespace
   composer has eight original fixtures; full Windows and WSL suites now pass
   **316 tests**. Earlier 308-test macOS and native raw-stream/inventory/counter/
   inode/DeviceTree/identity results remain separate.
@@ -116,7 +116,8 @@
   hardlink aliases**. Unique data remains **21,493,446,736 bytes**.
   The 96,356,024-byte private plan passed full hash readback and an independent
   every-node/parent/alias reconciliation; all source inventory hashes were
-  rechecked without another APFS traversal. No Apple content has been copied.
+  rechecked without another APFS traversal. At that namespace checkpoint no
+  Apple content had been copied; the later ordinary-data export is below.
   This is NOT a populated HFS root. Numeric owners/xattrs/content/journal remain
   open, and the new Cryptexes parent has explicitly unresolved metadata.
   Private files: approved workspace `root-layout-01/root-layout.jsonl`;
@@ -129,18 +130,22 @@
   unnecessary `go mod download all` added 40 entries; it is retained.
   Fresh offline `apfs-content-build-02` preserves both original module files,
   passes module verification/tests/build, and reuses the same pinned Reader.
-  Next: first-process reference check and whole-content export/readback from
-  exact accepted inputs, with fresh partial outputs and no HFS/metadata claim.
+  That helper subsequently supplied the completed first-process and whole-data
+  export/readback below, without an HFS/metadata claim.
   Private reviewed runner: `out/experiments/run-root-content-export.py`.
   See `docs/evidence/2026-12-03-apfs-content-build-02.json`.
-- **Active:** source-`293de4f` complete ordinary-data export/readback is running
-  locally through that private runner, with a 3600-second native limit. It first
-  rehashes the three source images and checks the four measured first-process
-  references, then exports all canonical file IDs and independently rehashes
-  every file range/index/blob. No result or accepted content-store claim yet.
-  Do not start a duplicate batch or treat private partial outputs as accepted.
-  Expected receipt: `out/experiments/ios27-root-content-export-01/result.json`.
-  The original images, HFS writer/journal flags and handset are not written.
+- **Completed:** source-`293de4f` ordinary-data export/readback passed for all
+  **229,736 unique regular files / 21,493,446,736 bytes**. Every content hash,
+  index range and identity was independently checked against the root plan;
+  all four first-process native references match. Source image SHA384s match
+  completely before and after export. Full blob SHA256:
+  `b149157472d87b21f4ff44315505f39bf7ea11b98fe22646357c1146b9e6089f`.
+  Accepted private store: `root-content-export-01/complete/{contents.bin,contents.jsonl}`.
+  This is NOT a populated HFS root or full metadata/copy acceptance.
+  No export job remains active. Do not duplicate the successful 21.49-GB export.
+  Actual receipt: `out/experiments/ios27-root-content-export-01/result.json`;
+  reviewed metadata: `docs/evidence/2026-12-03-root-content-export-01.json`.
+  Original images, HFS writer/journal flags and handset remain unchanged.
 - Independent journal source inspection found a possible real replay control:
   the existing HFS pin's `lib_fsck_hfs/fsck_journal.c` exposes `journal_open`
   with a byte-offset write callback, regular-file ioctl fallback and header/

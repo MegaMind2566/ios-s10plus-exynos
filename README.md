@@ -14,6 +14,11 @@ are now [privately verified](docs/evidence/2026-12-03-ios27-root-input-set.json)
 decryption and unchanged manifest references for OS/SystemOS. No populated HFS
 root, matched bootstrap-enabled BOOT, iOS runtime or flash clearance exists.
 
+All **229,736 unique regular files / 21,493,446,736 logical bytes** are now
+[exported and independently rehashed](docs/evidence/2026-12-03-root-content-export-01.json)
+in a private local content store. This is not yet a populated HFS root:
+full metadata, journal handling and system integration remain open.
+
 Measured N104 software traits now pass real DeviceTree host controls. The separate
 [read-only diagnostic](docs/evidence/2026-12-03-n104-source-integration.md) compiled,
 was ad-hoc signed and inspected natively; **308 Python tests** pass on the runner.
