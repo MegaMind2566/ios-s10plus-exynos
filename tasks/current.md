@@ -168,6 +168,17 @@
   the build checkpoint. Raw numeric stat/FinderInfo/data-stream coverage is not
   all-xattr conversion or HFS copy acceptance. No image, content store or handset
   has been modified by the helper build.
+- The source-`8f8a96d` whole-inode readback runner is now **in progress** in
+  shell `sh_23c200afc001VcdVKDeIKD7ZMm`; wait for its automatic completion notice,
+  do not start a duplicate batch or poll it. Private batch: `root-inode-stats-01`;
+  final local receipt: `out/experiments/ios27-root-inode-stats-01/result.json`.
+  Native execution is bounded to 3600 seconds. No full stat table has yet been
+  accepted at this checkpoint.
+  Independent HFS source findings are recorded in
+  `docs/evidence/2026-12-03-hfs-metadata-conversion-source.md`: explicit time/flag/
+  native-link/name/xattr conversion is required; the candidate importer does
+  not directly consume the concatenated content store. No new HFS write or
+  journal control was executed.
 - Detailed historical checkpoints follow.
 
 ## Goal and constraints

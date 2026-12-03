@@ -1503,6 +1503,12 @@ rehash the complete output and source images. Preserve failures and all content
 store files. A metadata sidecar is not a populated HFS root, full metadata copy,
 initialized journal, bootstrapped system or permission to flash the baseline TAR.
 
+The independent [HFS conversion source review](evidence/2026-12-03-hfs-metadata-conversion-source.md)
+records further representation/interface boundaries: nanosecond versus classic/
+expanded HFS times, flag-width semantics, native link topology, Unicode names,
+inline attributes and the candidate importer's host-tree requirement. No
+conversion or journal control is implemented or accepted by that source review.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the
