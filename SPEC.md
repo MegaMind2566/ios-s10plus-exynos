@@ -1041,3 +1041,28 @@ timeout, isolated environment, disabled cores and no-phone/no-mount/no-spending
 rules. No ResourceFork or ordinary-data stream is selected; the large-fork
 one-MiB refusal remains intact. Full values in this small class are not full
 xattr/HFS fidelity or permission to strip compression/forks.
+
+## Owner-approved separate full ResourceFork preservation
+
+On 2026-12-03 the owner selected the separate-profile option after the catalog
+measured 39,031 ResourceForks / 4,670,085,748 bytes, 765 above one MiB and a
+256,771,285-byte maximum. This explicitly approves **512 MiB per fork / 8 GiB
+aggregate** for a new raw-value preservation profile, not a raised limit or
+chunking bypass in `copyBoundedStream`.
+
+Select only exact ResourceFork component/inode/stream/size/zero-crypto facts from
+the unchanged accepted catalog. Retain 750,000 request, 128-MiB request/index,
+64-KiB line and 256-extent limits; require complete contiguous logical coverage,
+positive in-image physical ranges, no overlaps, unknown record/extent classes
+or encryption, and unchanged source images. Copy raw bytes with buffers no
+larger than one MiB, without interpreting a fork as disposable compressed data.
+
+Build a separate explicit-profile executable, preserving all old helper files,
+guards and tests. Require RED/GREEN exact/next per-value and aggregate controls,
+bounded-read/short-read/error/geometry controls and a detected mutation before
+one 3600-second native batch. Create only fresh private partial blob/index files;
+independently reconcile every catalog/request identity, range, length and
+per-value/aggregate hash plus complete source-image hashes before accepted names.
+Keep isolated tools/caches, source pins/licences, output ACL and no-phone/no-mount/
+no-install/no-additional-spending rules. Preserving raw forks applies no HFS
+metadata, changes no journal flag and grants no copier/bootstrap/flash clearance.

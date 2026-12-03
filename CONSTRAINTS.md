@@ -46,3 +46,18 @@ entry ceiling. Keep depth 64, 255-byte names, 4096-byte paths/link targets,
 JSONL output, 900-second per-component execution and every integrity/type/
 cycle/no-overwrite/privacy gate unchanged. Preserve failed/completed records;
 do not rerun SystemOS/AppOS or redownload images for the OS-only continuation.
+
+## Confirmed separate ResourceFork preservation profile
+
+On 2026-12-03, after the complete catalog measured 39,031 ResourceForks totaling
+4,670,085,748 bytes, including 765 over the old one-MiB copier cap and a
+256,771,285-byte maximum, the owner explicitly approved a **separate profile**
+with **512 MiB per fork / 8 GiB aggregate** limits.
+
+Keep the original one-MiB copier, sampler and every existing test unchanged.
+Do not split a too-large value into fake independent streams or discard forks
+from compression-header observations. The new profile must preserve complete
+raw values, retain 256-extent/crypto/identity/geometry/privacy bounds, stream with
+bounded buffers, require full independent per-value/index/source readback and
+fail closed above either new limit. No mount, HFS mutation, handset action or
+additional spending follows from this authorization.

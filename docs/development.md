@@ -1725,6 +1725,30 @@ the old one-MiB copier limit. Embedded values can instead be tested for exact
 reproduction from already verified content/header/link facts, accepting nothing
 unless both the original measured raw length and SHA256 match.
 
+The owner then explicitly approved a **separate full ResourceFork preservation
+profile: 512 MiB per fork / 8 GiB aggregate**, after the catalog measured 765
+values above the old cap. This does not change `copyBoundedStream`, its original
+tests, the old adapter or the small-decmpfs profile. The new copier streams raw
+forks with at most one-MiB buffers and retains all 256-extent/crypto/identity/
+overlap/source checks. It does not interpret or discard any resource data.
+
+```text
+root-apfs-resource-forks --profile resource-forks-512m OS.dmg SystemOS.dmg AppOS.dmg REQUESTS.jsonl REQUESTS_SHA256 FORKS.partial.bin FORKS.partial.jsonl
+```
+
+The explicit-profile build passes **12 native Go tests**, including real
+512-MiB synthetic streaming, exact/next 8-GiB request budgets, the unchanged old
+one-MiB refusal, geometry/short-read controls and an aggregate-bound mutation.
+All **321 Python tests** still pass. The 5,424,056-byte ELF is SHA256
+`874634782723d74673791e6a8166700bc2ae80b3883e0406e20b59b77372d873`.
+Hash-bound requests cover all 39,031 raw forks / 4,670,085,748 bytes, with zero
+declared stream crypto IDs. The 5,340,780-byte request file is SHA256
+`31b430498f2cb398f5e1c7a4efe4037b3f86ff64c0da44be9e323d597c5ddf32`.
+See [source/request build evidence](evidence/2026-12-03-apfs-resource-forks-build.json).
+The image run has NOT RUN at this build checkpoint. Full independent streamed
+value/index/source readback is still required. Raw-fork preservation does not
+apply HFS metadata or initialize/replay a journal.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

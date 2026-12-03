@@ -5,6 +5,13 @@
 - Latest owner steering: **proceed through the flash**. This does not bypass the
   complete matched-package/live-layout/restoration gates. No partition write or
   phone mode change has occurred.
+- Latest explicit budget decision: **separate ResourceFork preservation profile
+  approved**, 512 MiB per fork / 8 GiB aggregate. Measured full-fork footprint is
+  39,031 values / 4,670,085,748 bytes; 765 exceed the old one-MiB limit.
+  Keep the original small copier and all its tests unchanged; no chunking bypass,
+  inferred fork disposal, mount or phone action. Implement/test the new bounded
+  profile before a fresh private full-fork batch. Embedded exact-hash recovery,
+  HFS policy/copier and real journal work remain separate.
 - Latest completed source execution: `b31d73c`, numeric metadata collection
   **accepted** for all **491,798** source inodes; no job remains active.
   Exactly 3,775 tail inodes were newly read, preserving all 488,023 prefix rows.
@@ -331,6 +338,18 @@
   Next: exact hash-bound embedded-value recovery and explicit per-class HFS
   mapping. Do not infer fork disposal, bypass the old one-MiB stream guard or
   mark any metadata/copy/journal/flash policy accepted from this result alone.
+- Owner-approved full ResourceFork profile now builds offline: **12 native Go
+  tests**, module/format/build, aggregate-bound mutation and **321 Python tests**
+  pass. Actual 512-MiB synthetic streaming and exact/next 8-GiB budgets are tested;
+  the old one-MiB copier and all its tests remain byte-identical.
+  ELF SHA256:
+  `874634782723d74673791e6a8166700bc2ae80b3883e0406e20b59b77372d873`.
+  All 39,031 ResourceFork requests / 4,670,085,748 bytes are bound to the accepted
+  catalog, all declared stream crypto zero. Request SHA256:
+  `31b430498f2cb398f5e1c7a4efe4037b3f86ff64c0da44be9e323d597c5ddf32`.
+  Next: reviewed `out/experiments/run-resource-fork-values.py`, fresh private
+  `resource-fork-values-01`, bounded native export and full streamed readback.
+  This has NOT RUN at the build checkpoint. No background job remains active.
 - Detailed historical checkpoints follow.
 
 ## Goal and constraints
