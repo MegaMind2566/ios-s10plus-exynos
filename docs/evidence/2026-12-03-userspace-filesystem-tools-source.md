@@ -46,3 +46,22 @@ The next dependency step may investigate private tool/source staging without
 system installation. Any chosen copier must demonstrate numeric owner/mode,
 supported flags/xattrs, hardlink/symlink, expanded ordinary-data and content
 readback behavior on original fixtures before an actual populated image exists.
+
+The HFS candidate's pinned source is now privately staged, not built. Its full
+root/common/dmg/hdutil/hfs CMake graph has been read; no package script or
+install/clean target was run. Existing runtime crypto/JSON libraries were found.
+Private development-file staging first refused OpenSSL's legitimate copyright
+symlink: its real notice is in the exact matching `libssl3t64` package. That
+failure is preserved; fresh staging resolves only that known notice reference
+from its checksum-pinned companion, rather than dropping licence checks or
+overwriting the failed tree. The development packages themselves are reused
+from their retained verified archives. No system installation is enabled.
+
+The fresh [private development staging](2026-12-03-hfs-writer-private-dependencies.json)
+now completed with 19 JSON-C and 141 OpenSSL selected header/static-library/
+pkg-config/notice files. The exact runtime companion supplies only the full
+OpenSSL notice; its binaries were not installed. All staged file hashes were
+reverified before one isolated source-reviewed `hfsplus` target build.
+That build is now in background with ASan/UBSan, fatal recovery, one job and
+private build/log paths. No install/clean target, Apple image or phone operation
+is involved. Compilation/runtime/copy acceptance is not claimed before results.

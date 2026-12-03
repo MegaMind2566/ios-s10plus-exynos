@@ -23,11 +23,31 @@
 - Runtime libraries exist (`libcrypto.so.3`, `libjson-c.so.5`); development
   metadata is absent. Candidate private-only header/library package records:
   `out/experiments/ios27-hfs-writer-source-01/dependency-metadata.json`.
-  No dependency package was installed/downloaded yet. Do not install globally.
+  Development headers/static libraries are now privately staged, not installed.
+  Do not install globally.
 - Journal remains need-init in the original blank HFSX fixture; no initialized/
   replay/root-copy claim. N104/helper/bootstrap/BOOT integration remains open.
-- No background job is active at this handoff. Preserve every old failed batch/
-  partial. Detailed historical checkpoints follow.
+- Private development staging `hfs-writer-dependencies-01` failed safely on
+  OpenSSL's `usr/share/doc/libssl-dev/copyright` symlink to the matching runtime
+  package's notice, not on header/library integrity. The failed output and
+  diagnostic remain retained. Do not drop the notice requirement or redownload
+  either already hash-verified development package.
+- Fresh `hfs-writer-dependencies-02` staging completed, using
+  the two retained archives plus only the exact companion notice from
+  `libssl3t64 3.0.13-0ubuntu3.17`, SHA256
+  `39d433d97273dab1943ae15ad362d8c3dcd7c7f77135c67a15fd6a079dd7bc46`.
+  Both previous development archives were reused. Full notice/hash/file
+  inventories passed. Preserve every old failed batch/partial.
+- Source CMake graph (root/common/dmg/hdutil/hfs) was read: only the owned
+  `hfsplus` build target should be attempted next, never install/clean targets.
+  Supply private JSON-C/OpenSSL include/library paths, including the multiarch
+  OpenSSL include directory. Existing Zlib/Iconv runtime paths remain separate.
+  Keep fatal ASan/UBSan and no new blanket warning suppression. Native writer
+  compilation is now running in background: private
+  `hfs-writer-build-01`, record `out/experiments/ios27-hfs-writer-build-01/`.
+  Wait for automatic completion, do not poll. No install/clean target, Apple
+  image or phone operation is running. Runtime/copy-fidelity fixtures are NOT RUN.
+- Detailed historical checkpoints follow.
 
 ## Goal and constraints
 

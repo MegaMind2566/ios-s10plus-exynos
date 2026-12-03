@@ -1,0 +1,30 @@
+{
+  "scope": "fresh-private-host-development-staging-with-exact-companion-notice",
+  "status": "PRIVATE_HOST_DEVELOPMENT_FILES_AND_NOTICES_STAGED_NOT_BUILT",
+  "observed_at_utc": "2026-12-03T09:59:44.997440+00:00",
+  "prior_failed_staging_preserved": true,
+  "previous_packages_redownloaded": false,
+  "packages": [
+    {
+      "name": "libjson-c-dev",
+      "version": "0.17-1build1",
+      "package_sha256": "868dfc743f14612d676b801314eb0c296627ab6cb5e7c3271308f6b97a7b6507",
+      "selected_file_count": 19,
+      "inventory_sha256": "1e4a95f8e530ee6cdafb2897a0d7a10c8ea3fd1c7e074341cd52058cce377baf"
+    },
+    {
+      "name": "libssl-dev",
+      "version": "3.0.13-0ubuntu3.17",
+      "package_sha256": "35338417ebad0ac52c3d9feddb1fd57f135d54df09224e8dea6e9efe946d0ebc",
+      "selected_file_count": 141,
+      "inventory_sha256": "a60af79da0585aad11e819da687d095fc92b89dec009eb161c23e4b484bed11d"
+    }
+  ],
+  "notice_companion_package_sha256": "39d433d97273dab1943ae15ad362d8c3dcd7c7f77135c67a15fd6a079dd7bc46",
+  "resolved_notice_sha256": "6a7da622fe0637a334d2a8fc470852d2ffb77d9a2b2f930f854e32a41ad6ef35",
+  "package_or_upstream_scripts_executed": false,
+  "system_installed": false,
+  "global_configuration_changed": false,
+  "phone_access": false,
+  "flash_clearance": "BLOCKED"
+}
