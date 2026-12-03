@@ -633,3 +633,21 @@ accounted for. Continue over that connection with **no additional spending** on
 tools, subscriptions, runner/storage services or purchases. D: is existing local
 capacity, not a purchase. Unverified paid/large-artifact delivery paths remain
 blocked; this clarification does not authorize them.
+
+The first full OS ciphertext transfer passed the ZIP CRC and exact length but
+failed comparison with the manifest's `Digest`; independent disk readback and
+the pinned OS prefix agree with the transfer. Keep the failed batch/partial,
+unchanged expected digest and all acceptance checks. Do not redownload it or
+freeze its observed ciphertext hash as a replacement reference.
+
+A separate read-only-input diagnostic may use the same pinned ipsw source/
+version's hash-pinned Linux x86_64 release, privately staged without installation,
+to authenticate/decrypt this retained AEA and test the digest domain. Verify
+the canonical FCS URL from the pinned prefix; fetch only its exact approved
+one-hop key and pass explicit local PEM bytes, with embedded/online-key fallback
+excluded. Keep key material/logs private; never print `--key`/`--fcs-key` output.
+Use isolated configuration/home/temp, a fresh owned output, a 64-GiB per-file
+diagnostic ceiling and bounded execution time. No mount, Apple-program execution,
+root/module/driver change, phone operation or public binary upload. The manifest
+domain remains UNVERIFIED until complete authenticated plaintext hashing proves
+or rejects the hypothesis; a mismatch stays FAILED.

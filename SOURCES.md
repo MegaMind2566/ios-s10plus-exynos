@@ -459,6 +459,17 @@ It does not call `testzip`/`extractall` across the restore archive. Component
 offset/length/method and SHA384 come from the already inspected fixed manifest
 and ZIP metadata, not a new unpinned firmware locator.
 
+For the retained-ciphertext diagnostic, the same ipsw **v3.1.758** source pin's
+`cmd/ipsw/cmd/fw/aea.go` explicit PEM/decrypt flags and
+`pkg/aea/{aea,decrypt}.go` key selection, root/cluster/segment/padding HMAC and
+full-output-size checks were inspected. The Linux x86_64 release archive is
+46,506,187 bytes, SHA256
+`e093ace2423bfb1f3274915014c7042d2ed194b48e97dfbe60460bb10563386f`;
+its 137,090,040-byte ELF executable is SHA256
+`4a0c30a7c8124429d82a19e3a63277e6d0a5413607c67114d1bd2715f2a15268`.
+The original MIT notice is retained privately. Release digest/provenance checks
+are not a complete binary audit or image-signature/permission clearance.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party

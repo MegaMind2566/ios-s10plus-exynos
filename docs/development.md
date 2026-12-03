@@ -1154,6 +1154,14 @@ acceptance. AppOS is copied locally rather than downloaded again. Twelve
 original fixtures bring the Python suite to **272**, with no skips. This
 separate full-component mode changes no existing sparse-probe budget.
 
+The actual OS input batch failed closed after full length and ZIP CRC matched:
+ciphertext SHA384 differs from the retained manifest reference. Independent
+disk readback and pinned prefix agree with the transfer. No SystemOS transfer,
+accepted OS filename, redownload or weakened gate followed. See
+[retained failure](evidence/2026-12-03-ios27-root-inputs-failure-01.json).
+The digest-domain hypothesis now requires bounded authenticated decryption and
+full plaintext hashing, not a change to the expected hash.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

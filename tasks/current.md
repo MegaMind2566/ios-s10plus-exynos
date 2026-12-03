@@ -31,12 +31,11 @@ No subagents unless the owner explicitly requests them.
   workflow lint. Earlier 31 Go checks are separate, not recounted as native
   full-input tests.
 
-## Active background acquisition
+## Actual acquisition failure — no retry
 
 - Script: `scripts/ios27-root-inputs.py`, source **3bbfdb3**.
 - Private request/result location: `out/experiments/ios27-root-inputs-local-01/`.
-- The collector runs in this session's background shell; wait for its automatic
-  completion notification rather than polling.
+- The collector completed FAILED at OS manifest comparison, not in background.
 - Authorized D: workspace has about 250 GB free and verified owner-only ACL.
   Exact private path is only in
   `out/experiments/root-workspace-placement-01/report.json`.
@@ -46,15 +45,20 @@ No subagents unless the owner explicitly requests them.
 - Acceptance requires exact length, ZIP CRC, manifest SHA384 and independent
   disk readback. Partials stay unaccepted; no automatic retry or output reuse.
   No decryption, mount, Apple execution, phone write or cloud artifact upload.
+- OS's full 7,985,954,816-byte ciphertext passed CRC 394932163 and 952 body
+  requests. Transferred and independent disk SHA384 are both `f7483a9c...`;
+  the manifest reference is `bb235312...`. Pinned 2148-byte OS prefix matches.
+  SystemOS was not started; AppOS local copy passed. Do not redownload or
+  replace the manifest reference with the observed ciphertext digest.
 
 ## Next actions
 
-1. On acquisition completion, inspect the retained report, source receipt,
-   all three accepted files and independent readback evidence. Diagnose a
-   failure before retrying; retain the failed batch.
-2. Plan/implement bounded local decryption and filesystem/presentation
-   inspection only after input-byte acceptance. Preserve exact FCS rules and
-   keep key material private; never execute extracted Apple programs.
+1. Establish the manifest digest domain with bounded authenticated decryption
+   of the retained CRC/prefix-checked OS partial; hash the full plaintext and
+   compare the unchanged reference. Keep original failure, partial and guards.
+2. Stage only a pinned, source-reviewed Linux decoder privately; exact canonical
+   FCS rules and explicit local PEM, no embedded/online fallback or key output.
+   No mount/extracted Apple execution. Domain remains UNVERIFIED until measured.
 3. Then establish root-copy fidelity, coherent N104/helper/loader/bootstrap
    contracts, a real Journaled case-sensitive HFS+ image, private zero-spend
    delivery and complete matched packaging.
@@ -72,6 +76,12 @@ No subagents unless the owner explicitly requests them.
   `7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840`.
   Not yet downloaded or executed. Pinned AEA Reader `Size`/`ReadAt` interfaces
   were source-checked; do not assume a local decoder already exists.
+- Instead, the same ipsw 3.1.758 Linux release is now privately staged, hash/
+  ELF/license checked, and version invocation passed. It is not system-installed.
+  Exact pins: `docs/evidence/2026-12-03-ios27-linux-decoder-staging.json`.
+  An isolated authenticated diagnostic decryption is now in background, followed
+  by whole-output SHA384 against the unchanged manifest reference. Wait for its
+  automatic completion, do not poll or retry. Output remains unaccepted.
 - Baseline loader/helper presentation still refers to iPhone17,2/D94/23G90.
   Do not change only strings or infer N104 artwork/timing traits without input
   evidence.
