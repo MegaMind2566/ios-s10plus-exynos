@@ -549,6 +549,13 @@ executed. Their preference/activation mutations and host-mount assumptions are
 not adopted. All original OS/cryptex inventory references remain explicit;
 missing directory metadata and full copy/journal fidelity remain unverified.
 
+The ordinary-data packer uses that same unmodified go-apfs pin's `reader.go`
+`OpenReader`/`OpenFileID`/`File.ReaderAt` logical-data contract, including bounded
+decmpfs decoding. The public File API still does not expose complete numeric
+ownership/xattrs. Blob/index readback therefore does not imply metadata fidelity,
+an APFS seal or a ready HFS image. The original module sum file and the pinned
+reader SHA256 remain unchanged in the accepted private helper build.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party

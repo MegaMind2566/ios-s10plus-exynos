@@ -122,6 +122,17 @@
   Private files: approved workspace `root-layout-01/root-layout.jsonl`;
   receipts: `out/experiments/ios27-root-layout-01/`.
   See `docs/evidence/2026-12-03-root-layout-01.json`.
+- Ordinary-data exporter now implemented and source-bound natively built:
+  eight original Go tests pass; exact-read-length mutation is detected.
+  ELF SHA256 `1c22df5b25ddaac36e756ec06ef81eb3bf27614a7d71b0f46e3fea893261003c`.
+  First batch failed its checksum-file preservation post-check after an
+  unnecessary `go mod download all` added 40 entries; it is retained.
+  Fresh offline `apfs-content-build-02` preserves both original module files,
+  passes module verification/tests/build, and reuses the same pinned Reader.
+  Next: first-process reference check and whole-content export/readback from
+  exact accepted inputs, with fresh partial outputs and no HFS/metadata claim.
+  Private reviewed runner: `out/experiments/run-root-content-export.py`.
+  See `docs/evidence/2026-12-03-apfs-content-build-02.json`.
 - Detailed historical checkpoints follow.
 
 ## Goal and constraints

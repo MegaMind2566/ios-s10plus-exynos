@@ -846,3 +846,32 @@ bootstrap compatibility and flash clearance remain open. The deferred optional
 copy smoke stays NOT RUN. Preserve original inventories/images/failure records;
 no repeated APFS traversal, image download, mount, journal-flag modification,
 cloud transfer, new spending or phone operation belongs to this slice.
+
+## Private ordinary-data export for root assembly
+
+The completed namespace plan may drive a separate ordinary-data export from
+the same three authenticated local APFS inputs. Use only the unchanged pinned
+go-apfs Reader, which returns decompressed logical data, and the isolated
+official Go toolchain/module pins/notices. No new IPSW/image download or library
+patch is required. Reverify complete source-image references before execution.
+
+Select only canonical regular-file (component, inode) identities from the exact
+hash-bound plan; do not turn firmware names into host filesystem paths.
+Keep 750,000 records, 16-GiB files, 64-GiB total data, 128-MiB plan/index and
+bounded one-MiB reads, with at most 3600 seconds for native export. Reject
+duplicate identities, changed type/size, short/failed reads, short writes,
+out-of-range data or output/index errors. Preserve zero-length files and hash
+each file plus the aggregate stream. Create only fresh private partial blob/
+index files; never overwrite/reuse an output or operate on a device.
+
+First compare the fixed first-process input files with their previously measured
+native-probe hashes; a mismatch is a retained failure, not a new reference.
+Only after native export and independent complete disk/index/per-file hash
+readback may the blob/index acquire accepted local names. Keep decoded ordinary
+data, identifiers and raw logs private. Input file identities must remain
+unchanged. This is a content store, not an HFS root or all-metadata/copy proof.
+No APFS compression xattr is applied to decoded contents. Numeric ownership/
+flags/xattr conversion, the deferred optional HFS copy smoke, real journal
+handling, full bootstrap and every matched-package/write gate stay separate.
+No mount, Apple-program execution, journal-flag modification, cloud binary
+transfer, additional spending or handset operation is added.

@@ -1421,6 +1421,38 @@ journal initialization/replay remain requirements. No preferences, activation
 state, Apple executable, journal flag or phone partition was modified.
 See [reviewed plan metadata](evidence/2026-12-03-root-layout-01.json).
 
+### Private ordinary-data content packer
+
+The original `root-apfs-content*.go` helper consumes canonical regular-file IDs
+from an exact hash-bound plan. It uses the unchanged pinned Reader's decompressed
+`ReaderAt` data, creates only exclusive partial blob/index files, and hashes every
+file plus the concatenated stream. It never uses an image filename as a host
+output path or applies ownership/compression xattrs. Source and declared sizes,
+EOF/short/error reads, write/index failures and all current budgets fail closed.
+Partial output is not an accepted content store.
+
+Eight original native Go controls pass, including refusal before touching an
+existing output. Dropping exact read-length checking is detected by a mutation.
+The first build/test commands succeeded, but the post-check correctly refused
+the unnecessary `go mod download all` expansion of the checksum file (40 extra
+entries, none removed). The failed batch is retained. A fresh **offline** build
+reuses the verified cache with `GOFLAGS=-mod=readonly`, original unchanged module
+files and `go mod verify`; all three phases pass. The actual 5,311,648-byte ELF is
+SHA256 `1c22df5b25ddaac36e756ec06ef81eb3bf27614a7d71b0f46e3fea893261003c`.
+See [native build](evidence/2026-12-03-apfs-content-build-02.json).
+
+Before any whole-data export, rehash the three accepted plaintext references,
+compare the first-process files with their existing native-probe digests, then
+independently read back the full blob, contiguous index and each file hash before
+accepted names. The interface is explicit local inputs:
+
+```text
+root-apfs-content-pack OS.dmg SystemOS.dmg APPOS.dmg PLAN.jsonl PLAN_SHA256 CONTENTS.partial.bin INDEX.partial.jsonl
+```
+
+Successful helper output remains `PENDING_INDEPENDENT_READBACK`, never HFS/root/
+journal acceptance. The optional HFS copier smoke remains deferred, not passed.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the
