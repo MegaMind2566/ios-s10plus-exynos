@@ -1,0 +1,22 @@
+{
+  "scope": "private-bounded-typed-inode-probe-native-build",
+  "observed_at_utc": "2026-12-03T09:06:21.463936+00:00",
+  "status": "BOUNDED_TYPED_INODE_HELPER_BUILT",
+  "apfs_source": "7276edc9498844cb9bc19708372f50b6af5983b8",
+  "source_files_sha256": {
+    "root-apfs-inode-main.go": "30fc0c7bee8ae32ba8ff2251b5a5359620d8ae111a19635977acc44841df4ab6",
+    "root-apfs-inode-metadata.go": "1d29740a8b40710fff82e5f50e20bba489df418b1bc0403e05a33850a0da5a12",
+    "root-apfs-inode-metadata_test.go": "58d373a17a5331b40b4f72a63fd2ae6b59730298d3a850b1581ac484d4fd8e66"
+  },
+  "native_original_go_tests_passed": 4,
+  "native_test_exit_status": 0,
+  "native_build_exit_status": 0,
+  "binary_bytes": 5387792,
+  "binary_sha256": "6f2ed5b13222be4928b5de4cdf78240b1597271b7a281c8a240a380bd8519b39",
+  "module_sum_file_sha256": "ee3257f9a0fbc5691974748af6f7f1929b02246625ab7f709383f6373740cdb6",
+  "upstream_patched": false,
+  "system_installed": false,
+  "copy_fidelity_verified": false,
+  "phone_access": false,
+  "flash_clearance": "BLOCKED"
+}

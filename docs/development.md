@@ -1288,6 +1288,12 @@ cleared or initialized-journal claim made. See
 [actual host fixture](evidence/2026-12-03-hfsx-host-fixture-local-01.json).
 This establishes a local tool route, not a populated root or completed package.
 
+The next [bounded inode metadata probe](evidence/2026-12-03-apfs-inode-metadata-probe.md)
+uses the same pinned module's legacy public typed records to measure UID/GID/
+POSIX mode and xattr storage classes missing from the modern File interface.
+It hashes embedded attribute values, marks streams unread and keeps copy fidelity
+false. Four original typed/error/CLI fixtures pass; actual sampling remains next.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

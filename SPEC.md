@@ -722,3 +722,20 @@ that state honestly rather than treating it as an initialized clean journal or
 clearing flags to obtain acceptance. This original blank filesystem is not a
 populated iOS root, image-copy proof or flash candidate. No actual Apple userspace
 is copied/executed and no handset, driver or global configuration is changed.
+
+## Read-only typed inode metadata sampling
+
+The pinned go-apfs legacy public record APIs expose typed inode owner/group/mode/
+flags fields absent from its modern File interface. A separate original helper
+may sample at most eight explicitly selected physical inode IDs per accepted
+component, with at most 256 records, 64 attributes and 1 MiB embedded attribute
+data per inode. Hash embedded values rather than exporting their bytes; report
+stream-backed attributes as unread, preserve raw flags and unknown record-type
+observations without claiming conversion or dropping them.
+
+Use the unmodified pinned module and existing isolated tool/cache environment.
+Run original typed-record/error fixtures before a bounded actual probe. Read
+only accepted image files; private ID-to-path selections come from reverified
+inventories, never arbitrary host paths. Do not copy/apply metadata to the host,
+run an extracted program, infer unsupported protection semantics, or claim
+every-file/xattr/copy fidelity from this bounded sample.

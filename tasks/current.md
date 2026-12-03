@@ -114,6 +114,12 @@ No subagents unless the owner explicitly requests them.
    still needs initialization (flags 5). No driver/mount/escalation/phone write
    occurred. Full populated-root copying and journal initialization/replay still
    need separate proof; never clear flags or relabel the blank file as iOS.
+   A separate typed inode metadata sampler now has four original Go tests green.
+   Final-source native build/four typed tests passed without an upstream patch.
+   New ELF SHA256:
+   `6f2ed5b13222be4928b5de4cdf78240b1597271b7a281c8a240a380bd8519b39`.
+   Actual bounded sampled records are next; source scope is documented in
+   `docs/evidence/2026-12-03-apfs-inode-metadata-probe.md`.
 3. Resolve live raw layout/FRP-KG and restoration transport before any write.
 
 ## Relevant host/tool limits

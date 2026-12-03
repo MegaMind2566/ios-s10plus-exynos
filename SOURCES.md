@@ -524,6 +524,12 @@ masks, packed volume/JIB and catalog-header layouts. Its
 zeroes the fresh journal; do not treat that source observation as an actual
 initialized journal or change its flag to obtain readiness.
 
+The bounded inode projection separately source-checks the existing go-apfs pin's
+`types/{j,dstream,omap,btree}.go` public typed inode/xattr fields and exact-object
+record lookup. This is a second public API path, not a claim that the modern
+File interface acquired UID/GID support or that all stream/xfield data is copied.
+Raw protection/flag values remain observations, not an implemented policy mapping.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party
