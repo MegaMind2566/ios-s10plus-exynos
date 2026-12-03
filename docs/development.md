@@ -1959,6 +1959,37 @@ retains full byte comparisons, exact callback facts, negative receipts and
 failure partials. Do not retry its existing batch or turn these fixture limits
 into a root initializer without a separately tested integration.
 
+### Complete measured ASCII name projection
+
+The unchanged hash-bound namespace plan contains **517,661 leaf names, all
+ASCII**, maximum **157 UTF-16 units**, with exactly **one colon-bearing name**.
+`scripts/hfs-ascii-names.py` now projects that narrow class, refusing Unicode
+instead of silently choosing a modern normalization scheme. It preserves
+case/control/backslash bytes and distinguishes POSIX-presentation UTF-16 from
+the raw HFS catalog key's colon/slash exchange. Reuse the canonical root-layout
+path guards; do not resolve paths against the host or rewrite link targets.
+
+All **517,662 nodes** pass parent/type/path and per-parent projected-key checks
+with **zero collisions**. A separate complete scan assembles and reconciles every
+name byte independently. Full plan hash/identity remain unchanged, no image is
+read or modified, and no new host tree is created. Six focused tests, the colon
+mutation and **340 Windows / 340 WSL regressions** pass.
+See [complete measured-name evidence](evidence/2026-12-03-hfs-ascii-name-audit.json).
+
+This settles the measured namespace's name projection only, not the native
+importer's storage API or any non-ASCII format profile. HFS time precision,
+compression/fork semantics, generated-directory metadata, hardlink construction
+and whole-image copying still require explicit tested policies.
+
+The next time-policy decision is structural, not an arbitrary tool budget:
+the pinned HFS `hfs_vnop_getattr` explicitly returns zero subseconds. Preserving
+raw nanoseconds in a verified sidecar would preserve source evidence, but not
+give applications identical timestamp precision. The original full numeric
+table is already safe and unchanged; no truncation has been applied.
+See [source-backed precision decision](evidence/2026-12-03-hfs-time-precision-decision.md).
+Do not silently choose the seconds-only runtime interpretation or describe
+a sidecar alone as native fidelity.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

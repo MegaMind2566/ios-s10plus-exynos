@@ -660,6 +660,19 @@ compile-time assertions against the actual HFS header/JIB layout. The HFS root
 notices, and both those notices and the existing XNU APSL 2.0 text are retained
 privately. No blanket licence or Apple-input-use clearance is inferred.
 
+The complete root name audit is deliberately **ASCII-only**, matching every
+measured leaf name. Apple's archived
+[TN1150 Unicode subtleties](https://developer.apple.com/library/archive/technotes/tn/tn1150.html)
+describes HFSX decomposition and binary case-sensitive comparison; no general
+Unicode normalizer is implemented or claimed by this profile. Its privately
+retained 303,567-byte HTML is SHA256
+`fd1ca22de7ec38c044bcc726b5bc14b5b0ee63f1b242039f8bc4f3728e247cb5`.
+The existing XNU pin's `bsd/vfs/vfs_utfconv.c:583-589` and the private writer
+pin's `hfs/catalog.c:catalogKeyRead/catalogKeyWrite` distinguish POSIX colon
+from the disk catalog slash. The writer's `manifest.c:nodename` expects its
+in-memory presentation, not blindly copied raw disk key bytes. Source inspection
+and complete planning-byte reconciliation are not native copier acceptance.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party

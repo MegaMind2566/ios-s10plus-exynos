@@ -41,6 +41,20 @@
   remains active. Next: explicit HFS metadata/name/link/fork policy and native
   copier integration; the synthetic Cryptexes parent still needs a defined
   metadata policy, not an invented source owner.
+- Complete ASCII name projection now passes: **517,662 nodes / 517,661 leaf
+  names**, all ASCII, max **157 UTF-16 units**, one colon-bearing name, zero per-parent
+  key collisions. Every byte independently reconciles; the plan is unchanged.
+  Six focused controls, colon mutation and **340 Windows / 340 WSL tests** pass.
+  Evidence: `docs/evidence/2026-12-03-hfs-ascii-name-audit.json`.
+  This is planning-only, not native copying or general Unicode normalization.
+  No job remains active. Before adopting a time mapping, distinguish exact raw
+  timestamp preservation from HFS runtime's second precision; never silently
+  truncate or call a sidecar alone native timestamp fidelity. Root metadata/
+  native-link/fork/copy integration and all complete-package/restore gates remain.
+  Precision decision evidence:
+  `docs/evidence/2026-12-03-hfs-time-precision-decision.md`. Pinned
+  `hfs_vnop_getattr` explicitly returns zero `tv_nsec`; an exact sidecar does
+  not alter that runtime fact. No conversion policy is selected yet.
 - Latest explicit budget decision: **separate ResourceFork preservation profile
   approved**, 512 MiB per fork / 8 GiB aggregate. Measured full-fork footprint is
   39,031 values / 4,670,085,748 bytes; 765 exceed the old one-MiB limit.

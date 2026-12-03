@@ -1152,3 +1152,25 @@ Keep the profile bounded to 256-KiB–1-MiB journals, two 512-byte writes, one
 4096-byte block-list header and fresh private outputs. General wrapped/multiple
 transaction recovery, crash/power-loss durability, a root-sized journal,
 faithful all-node copying and actual XNU/device journaling remain unverified.
+
+## Measured ASCII-only HFSX name projection
+
+The preliminary hash-bound complete namespace scan measures only ASCII leaf
+names (maximum 157 UTF-16 units) and one colon-bearing name. Test a narrow original
+planning-only projection for that measured class, not a general Unicode
+normalizer. Reject all non-ASCII input rather than choosing a Unicode version
+or silently changing names.
+
+Keep POSIX presentation UTF-16 separate from actual HFS catalog-key UTF-16:
+the pinned XNU decoder's `altslash=':'` maps POSIX colon to catalog slash, and
+the candidate writer's catalog boundary implements the same exchange. Do not
+confuse these representations when preparing its native manifest.
+Preserve case, control/backslash bytes and ordering semantics without folding.
+Require 1–255 UTF-16 units and reject NUL, input slash, empty/dot/dot-dot names.
+
+Audit only the unchanged accepted root plan with its original path/parent/kind
+checks, 750,000-entry/128-MiB/64-KiB-line bounds and exact input hash. Detect
+duplicate paths and per-parent projected-key collisions, retain only sanitized
+counts, and independently reconcile every projected name byte. No output host
+tree, HFS mutation, symlink-target rewriting, ownership/time policy, new APFS
+traversal, native copier or flash acceptance follows from this planning slice.
