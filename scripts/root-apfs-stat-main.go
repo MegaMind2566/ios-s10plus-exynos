@@ -194,6 +194,10 @@ func runInodeStatsProfile(args []string, fileInfoProfile bool) (map[string]any, 
 			report["completed_records"] = completed
 			report["failed_record_count"] = len(records)
 			report["failed_record_type_counts"] = statRecordTypeCounts(records)
+			var descriptorError *statFileInfoDescriptorError
+			if errors.As(err, &descriptorError) {
+				report["file_info_descriptor_observation"] = descriptorError
+			}
 			return report, err
 		}
 		if err := write(observation.values(request.Component)); err != nil {

@@ -207,6 +207,27 @@
   control, tail-only observation and independent all-row/source readback into
   a clearly identified v1-prefix/v2-tail numeric collection. This has NOT RUN at
   the helper-build checkpoint. No background job is active.
+- The source-`5a67524` v2 **one-inode control FAILED** at
+  `stat_file_info_descriptor_refused`, with zero numeric rows; the 3,775-inode
+  tail was never started and no accepted collection exists. Preserve private
+  `root-inode-stats-02/one-inode-control` and the original 488,023-row prefix.
+  Evidence: `docs/evidence/2026-12-03-apfs-stat-fileinfo-refusal-02.json`.
+  The new scalar-error fixture was RED on its missing typed error. Fresh
+  `apfs-stat-build-06` plus one 60-second diagnostic completed: **18 native tests**
+  pass; subtype 1 / declared length 4 / hash size 32 are observed, with physical
+  block-span false and byte-span true. All three source SHA384s match afterward,
+  the old prefix is unchanged, and no tail ran. All descriptor predicates/error
+  strings remained unchanged for this diagnostic. No job remains active.
+  Receipt: `out/experiments/ios27-apfs-stat-build-06/result.json`;
+  reviewed evidence: `docs/evidence/2026-12-03-apfs-stat-descriptor-diagnostic.json`.
+  Source lead: existing APFS candidate `66c4eda` `apfs/seal.c` uses `off=lba`
+  as a file byte offset, not a physical block number, and multiplies only the
+  declared length by the block size. Next: reproduce/correct this unit assumption
+  with RED/GREEN tests and an actual one-file coverage/Fext control before any
+  fresh tail run; preserve both failed controls and every v1/sampler limit.
+  Review also detects a scalar-error mutation; all 316 Windows Python regressions
+  still pass. The physical-address v2 hypothesis is retained, not reinterpreted
+  silently as successful numeric coverage.
 - Detailed historical checkpoints follow.
 
 ## Goal and constraints

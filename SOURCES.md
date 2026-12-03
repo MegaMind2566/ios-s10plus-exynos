@@ -571,12 +571,22 @@ The FILE_INFO refusal diagnostic also inspected Apple's
 [APFS format reference](https://developer.apple.com/support/downloads/Apple-File-System-Reference.pdf),
 2020-06-22 edition, pages 155–158. The privately retained 532,193-byte PDF is
 SHA256 `74c3db584971aea2b11549ca25799ead824e1bd8994e94cd3f8665ce5aea79cc`.
-Its physical-address `info_and_lba` and block-count `hashed_len` must not be
-misread as file-relative byte offsets. The unchanged go-apfs pin's
+The PDF describes `info_and_lba` as a physical block address and `hashed_len` as
+a block count. Applying that address interpretation to the fixed 24B119 input
+has now failed a real control; the description must not override measured input
+evidence. The unchanged go-apfs pin's
 `types/sealed.go` exposes these unexported record types with exported scalar
 fields, but its hash array has zero length; `types/btree.go` reads that fixed
 descriptor, not the variable hash bytes. Descriptor geometry is not hash/seal
 verification. No PDF text, third-party source or file hash bytes are published.
+
+The already listed `NSSpiral/libdmg-apfs` pin's `apfs/seal.c`,
+`root_hash_adjust_file_info`, instead uses `off = lba` directly as a file/dstream
+**byte offset**, while multiplying the declared length by the container block
+size. This is a source lead for the unit mismatch, not accepted as a universal
+format rule or this project's native proof. Verify actual descriptor coverage
+against the inventoried file and separate Fext mapping before correcting the
+experimental projection. No candidate code was imported or executed.
 
 ## Decisions not yet made
 

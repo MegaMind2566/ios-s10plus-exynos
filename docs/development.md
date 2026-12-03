@@ -1554,6 +1554,24 @@ numeric-stat collection must identify both parts and state that descriptor
 geometry is checked only in the new tail. No image run or combined acceptance
 is claimed by this build/request result.
 
+The actual source-`5a67524` one-inode control then **FAILED** at
+`stat_file_info_descriptor_refused` before writing any numeric row. The tail
+phase never started, and no combined collection exists. All original prefix
+data remain preserved; the new profile's descriptor predicates are not relaxed.
+The next one-request diagnostic retains only subtype, declared length/hash size
+and in-image span booleans, not addresses or variable hashes, to distinguish a
+real newer representation from an incorrect field/unit assumption.
+See [second retained refusal](evidence/2026-12-03-apfs-stat-fileinfo-refusal-02.json).
+
+The 18-test scalar diagnostic reproduces that refusal with subtype **1**, declared
+length **4**, hash size **32**, a false physical-block-span predicate and a true
+byte-span predicate. All three source-image SHA384s match afterward; no tail ran.
+See [bounded observations](evidence/2026-12-03-apfs-stat-descriptor-diagnostic.json).
+The already pinned APFS candidate's `seal.c` treats the key address as a
+file-relative byte offset, unlike the physical-address assumption taken from the
+older PDF. That hypothesis requires actual coverage/Fext reconciliation and new
+RED/GREEN controls, not simply removing the failing image bound.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

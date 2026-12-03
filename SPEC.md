@@ -942,3 +942,9 @@ the independently reconciled failed prefix without repeating those APFS reads;
 any combined receipt must identify both parts and their distinct validation.
 Keep the 128-MiB table, source rehash, no-overwrite, execution/privacy and no-phone
 rules. Neither partial part nor native success alone accepts a complete table.
+
+The first v2 one-inode control refused descriptor validation before any tail
+run. A separate 60-second one-request diagnostic may retain only the rejected
+subtype, declared length/hash size and two in-image span booleans. Keep every
+descriptor predicate and original failure string unchanged; no address, digest
+bytes, metadata acceptance or automatic tail retry is added by this diagnostic.

@@ -2,6 +2,7 @@
 package main
 
 import (
+	"errors"
 	"testing"
 
 	"github.com/blacktop/go-apfs/types"
@@ -94,5 +95,18 @@ func TestStatFileInfoExactDescriptorBudgetThenNextRefuses(t *testing.T) {
 	records = append(records, statFileInfoFixture(19, 100+65536, 1, 32))
 	if _, _, err := projectInodeStatWithFileInfo(request, records, 1<<30, 65537*4096); err == nil {
 		t.Fatal("next descriptor above its separate budget accepted")
+	}
+}
+
+func TestStatFileInfoRefusalPreservesOnlyBoundedScalarDiagnostics(t *testing.T) {
+	records := types.FSRecords{statInodeFixture(19, false, 1),
+		statFileInfoFixture(19, 100, 4, 20)}
+	_, _, err := projectInodeStatWithFileInfo(statRequest{"SystemOS", 19, 8, 0, 1},
+		records, 1<<20, 16384)
+	var refused *statFileInfoDescriptorError
+	if !errors.As(err, &refused) || refused.Subtype != 1 || refused.Length != 4 ||
+		refused.HashSize != 20 || !refused.BlockSpanWithinImage ||
+		err.Error() != "stat_file_info_descriptor_refused" {
+		t.Fatal("descriptor refusal lost its bounded scalar observations", err)
 	}
 }

@@ -15,6 +15,18 @@ type statFileInfoObservation struct {
 	HashSize     uint8  `json:"declared_hash_size"`
 }
 
+type statFileInfoDescriptorError struct {
+	Subtype              uint8  `json:"subtype"`
+	Length               uint16 `json:"declared_hashed_length"`
+	HashSize             uint8  `json:"declared_hash_size"`
+	BlockSpanWithinImage bool   `json:"block_span_within_image"`
+	ByteSpanWithinImage  bool   `json:"byte_span_within_image"`
+}
+
+func (*statFileInfoDescriptorError) Error() string {
+	return "stat_file_info_descriptor_refused"
+}
+
 func projectInodeStatWithFileInfo(request statRequest, records types.FSRecords,
 	imageBytes, fileBytes uint64) (statProjection, statFileInfoObservation, error) {
 	var result statProjection
@@ -52,7 +64,11 @@ func projectInodeStatWithFileInfo(request statRequest, records types.FSRecords,
 		if info>>56 != 1 || length == 0 || first >= imageBytes/4096 ||
 			length > imageBytes/4096-first || (size != 32 && size != 48 && size != 64) ||
 			(observation.Records != 0 && size != observation.HashSize) {
-			return result, observation, errors.New("stat_file_info_descriptor_refused")
+			return result, observation, &statFileInfoDescriptorError{
+				Subtype: uint8(info >> 56), Length: uint16(length), HashSize: size,
+				BlockSpanWithinImage: first < imageBytes/4096 && length <= imageBytes/4096-first,
+				ByteSpanWithinImage:  first < imageBytes && length <= imageBytes-first,
+			}
 		}
 		observation.Records++
 		observation.HashedBlocks += length

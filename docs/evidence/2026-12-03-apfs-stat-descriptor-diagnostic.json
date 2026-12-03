@@ -1,0 +1,32 @@
+{
+  "scope": "file-info-descriptor-scalar-diagnostic-build-and-one-request-control",
+  "status": "EXPECTED_DESCRIPTOR_REFUSAL_DIAGNOSED_NO_ACCEPTANCE",
+  "binary_bytes": 5530520,
+  "binary_sha256": "9cd9bad4bfaba3744c9703f8ec07cc9de30e7bf85427d763c18c4573875e0d79",
+  "native_original_go_tests_passed": 18,
+  "scalar_error_mutation_detected": true,
+  "windows_python_regression_tests_passed": 316,
+  "original_module_files_unchanged": true,
+  "v1_stat_projection_unchanged": true,
+  "descriptor_acceptance_predicates_unchanged": true,
+  "native_error": "stat_file_info_descriptor_refused",
+  "descriptor_observation": {
+    "subtype": 1,
+    "declared_hashed_length": 4,
+    "declared_hash_size": 32,
+    "block_span_within_image": false,
+    "byte_span_within_image": true
+  },
+  "post_diagnostic_image_sha384_matched": {
+    "OS": true,
+    "SystemOS": true,
+    "AppOS": true
+  },
+  "original_prefix_preserved": true,
+  "tail_run_started": false,
+  "full_numeric_metadata_accepted": false,
+  "metadata_applied": false,
+  "phone_access": false,
+  "flash_clearance": "BLOCKED",
+  "observed_at_utc": "2026-12-03T14:14:36.386165+00:00"
+}
