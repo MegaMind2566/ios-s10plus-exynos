@@ -1,0 +1,109 @@
+"""Producer boundary fixtures are not real kernels, helpers or cryptography."""
+import contextlib
+import importlib.util
+import io
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest import mock
+
+ROOT = Path(__file__).resolve().parents[1]
+SPEC = importlib.util.spec_from_file_location("root_delivery", ROOT / "scripts/ios27-root-delivery.py")
+delivery = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(delivery)
+
+
+class RootDeliveryTests(unittest.TestCase):
+    def report(self):
+        helper = {"bytes": 69200, "sha256": "ab"*32}
+        return {
+            "status": "COMPLETED", "kernel_build": "BUILT_LOADER_PARSE_CHECKED",
+            "profile": delivery.build.profile.PROFILE, "baseline_inputs_unchanged": True,
+            "source_revisions": {name: pin for name, (_, pin) in delivery.build.base.SOURCES.items()},
+            "kernel_candidate": {"bytes": 4096, "sha256": "cd"*32},
+            "diagnostic": {"status": "OWNED_IOS27_DIAGNOSTIC_COMPILED_SIGNED_INSPECTED_NOT_EXECUTED",
+                           "loading_contract": helper},
+            "root_bootstrap": {"helper": helper, "cache_sha256": delivery.build.profile.CACHE_SHA256,
+                               "job_sha256": delivery.build.profile.JOB_SHA256},
+        }
+
+    def test_only_completed_matched_profile_can_reach_encryption(self):
+        work = ROOT / "out/producer-unit-fixture"
+        report = self.report()
+        with mock.patch.object(delivery.build.base, "kernel_output",
+                               return_value=(work / "fixture", report["kernel_candidate"])), \
+                mock.patch.object(delivery.build.profile, "helper_metadata",
+                                  return_value=report["root_bootstrap"]["helper"]):
+            selected = delivery.validated_candidates(work, report)
+        self.assertEqual(selected[1], report["kernel_candidate"])
+        self.assertEqual(selected[3], report["root_bootstrap"]["helper"])
+        for field, value in (("profile", "kernel-only"), ("status", "FAILED"),
+                             ("kernel_build", "MAKE_SUCCEEDED_INSPECTION_PENDING"),
+                             ("baseline_inputs_unchanged", False)):
+            changed = {**report, field: value}
+            with self.subTest(field=field), mock.patch.object(delivery.build.base, "kernel_output") as locate:
+                with self.assertRaises(delivery.build.base.ProbeError):
+                    delivery.validated_candidates(work, changed)
+                locate.assert_not_called()
+
+    def test_mismatched_helper_or_cache_receipt_cannot_be_a_matched_pair(self):
+        report = self.report()
+        work = ROOT / "out/producer-unit-fixture"
+        for bad in ("helper", "cache"):
+            altered = self.report()
+            if bad == "cache":
+                altered["root_bootstrap"]["cache_sha256"] = "0"*64
+            with self.subTest(bad=bad), \
+                    mock.patch.object(delivery.build.base, "kernel_output",
+                                      return_value=(work / "fixture", report["kernel_candidate"])), \
+                    mock.patch.object(delivery.build.profile, "helper_metadata",
+                                      return_value={"bytes": 99} if bad == "helper" else report["root_bootstrap"]["helper"]):
+                with self.assertRaises(delivery.build.base.ProbeError):
+                    delivery.validated_candidates(work, altered)
+
+    def test_failed_build_never_reaches_either_encryption(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "out") as temporary, \
+                mock.patch.object(delivery.build.base.host, "collect", return_value={"metadata_checks_passed": True}), \
+                mock.patch.object(delivery.old, "prepare_age", return_value=Path(temporary) / "age"), \
+                mock.patch.object(delivery.old, "verify_recipient"), \
+                mock.patch.object(delivery.build.base, "collect", return_value={"status": "FAILED"}), \
+                mock.patch.object(delivery.old.transfer, "encrypt") as encrypt, \
+                mock.patch.object(delivery.old.transfer, "run_age") as run:
+            result = delivery.collect(Path(temporary) / "new", "age1pq1"+"q"*1952)
+        self.assertEqual(result["status"], "BUILD_FAILED")
+        encrypt.assert_not_called()
+        run.assert_not_called()
+
+    def test_age_staging_error_remains_sanitized_nonzero_and_never_builds(self):
+        output = io.StringIO()
+        with tempfile.TemporaryDirectory(dir=ROOT / "out") as temporary, \
+                mock.patch.dict(delivery.os.environ, {"AGE_RECIPIENT": "age1pq1"+"q"*1952}), \
+                mock.patch.object(delivery.build.base.host, "collect", return_value={"metadata_checks_passed": True}), \
+                mock.patch.object(delivery.old, "prepare_age", side_effect=delivery.old.probe.ProbeError("stage_failed")), \
+                mock.patch.object(delivery.build.base, "collect") as build, contextlib.redirect_stdout(output):
+            status = delivery.main(["--output", str(Path(temporary) / "new")])
+        self.assertEqual(status, 1)
+        self.assertEqual(json.loads(output.getvalue())["error"], "matched_delivery_refused")
+        build.assert_not_called()
+
+    def test_workflow_uploads_only_two_ciphertexts_on_existing_free_manual_route(self):
+        workflow = json.loads((ROOT / ".github/workflows/ios27-root-delivery.yml").read_text())
+        self.assertEqual(workflow["permissions"], {"contents": "read"})
+        self.assertEqual(set(workflow["on"]), {"workflow_dispatch"})
+        job = workflow["jobs"]["deliver"]
+        self.assertEqual(job["runs-on"], "xcode-27")
+        self.assertIn("visibility == 'public'", job["if"])
+        uploads = [step for step in job["steps"] if "upload-artifact@" in step.get("uses", "")]
+        self.assertEqual(len(uploads), 1)
+        self.assertEqual(uploads[0]["with"]["path"].splitlines(),
+                         ["out/ios27-root-delivery-01/sealed/kernel.age",
+                          "out/ios27-root-delivery-01/sealed/diagnostic.age"])
+        self.assertEqual(uploads[0]["with"]["retention-days"], 1)
+        self.assertFalse(uploads[0]["with"]["overwrite"])
+        self.assertNotIn("continue-on-error", json.dumps(workflow))
+        self.assertNotIn("secrets.", json.dumps(workflow))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -2,6 +2,13 @@
 
 ## Latest execution handoff
 
+- Matched source profile and read-only VFS adapter are now published in `6ba24dc`;
+  actual-body host controls are PASS, not actual XNU. The new producer/workflow
+  retain the guarded builder and original age tooling, encrypt only kernel plus
+  original diagnostic, and upload exactly their two ciphertext paths. No Apple
+  cache upload or old-profile/workflow change. Full Windows suite387 and lint
+  pass; actual native dispatch/receipt and strict two-file receiver are next.
+  HFS repair is published in `6cc3acf`; full root batch02 remains in background.
 - Latest owner steering again requests HFS correction and complete root after
   briefly pausing that work. Extra native diagnostic remains deferred/NOT RUN;
   no sanitizer or complete-root acceptance gate is removed. Focus root + BOOT,

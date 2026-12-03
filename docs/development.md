@@ -2470,6 +2470,19 @@ remain untouched. This is the existing gated development admission with updated
 exact inputs, not Apple signature authentication or a broader trust bypass.
 See [host/profile evidence](evidence/2026-12-03-ios27-root-profile-host.json).
 
+`ios27-root-build.py` reuses the unchanged guarded builder's actual source and
+native host controls once, compiles/signs/inspects the diagnostic, then applies
+the matched profile before the original XNU build/parser checks.
+`ios27-root-delivery.py` requires matching actual kernel/helper/cache receipts,
+retains the established pinned age/PQ-recipient checks, and encrypts exactly
+`kernel.age` plus `diagnostic.age`. The separate manual standard-runner workflow
+uploads only those two ciphertexts with one-day retention; no Apple userspace
+cache, plaintext component, private key or raw log is uploaded.
+Old workflows and the single-kernel transfer remain unchanged.
+Local full suite387 PASS and actionlint PASS. The producer's actual native run,
+strict two-file receiver and local component acceptance remain pending; a green
+upload alone will not accept a matched package or the still-unaccepted root.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

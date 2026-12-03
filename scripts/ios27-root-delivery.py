@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""Build and encrypt exactly the matched kernel and original diagnostic helper."""
+import json
+import os
+from pathlib import Path
+
+import importlib.util
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def load(name, filename):
+    spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / filename)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+build = load("matched_root_build", "ios27-root-build.py")
+old = load("existing_private_delivery", "private-kernel-delivery.py")
+
+
+def validated_candidates(work, report):
+    revisions = {name: pin for name, (_, pin) in build.base.SOURCES.items()}
+    if (report.get("status") != "COMPLETED" or report.get("kernel_build") != "BUILT_LOADER_PARSE_CHECKED"
+            or report.get("profile") != build.profile.PROFILE
+            or report.get("baseline_inputs_unchanged") is not True
+            or report.get("source_revisions") != revisions):
+        raise build.base.ProbeError("matched_root_build_not_accepted")
+    kernel, metadata = build.base.kernel_output(work)
+    if metadata != report.get("kernel_candidate"):
+        raise build.base.ProbeError("matched_kernel_receipt_mismatch")
+    diagnostic = report.get("diagnostic", {})
+    if diagnostic.get("status") != "OWNED_IOS27_DIAGNOSTIC_COMPILED_SIGNED_INSPECTED_NOT_EXECUTED":
+        raise build.base.ProbeError("matched_diagnostic_not_accepted")
+    helper = work / "diagnostic/b2l-ios27-runtime-diagnostic"
+    expected = diagnostic.get("loading_contract", {}).get("sha256")
+    actual = build.profile.helper_metadata(helper, expected)
+    bootstrap = report.get("root_bootstrap", {})
+    if (actual != diagnostic.get("loading_contract") or actual != bootstrap.get("helper")
+            or bootstrap.get("cache_sha256") != build.profile.CACHE_SHA256
+            or bootstrap.get("job_sha256") != build.profile.JOB_SHA256):
+        raise build.base.ProbeError("matched_helper_or_cache_receipt_mismatch")
+    return kernel, metadata, helper, actual
+
+
+def collect(output, public_recipient):
+    transfer = old.transfer
+    transfer.recipient(public_recipient)
+    if not build.base.host.collect()["metadata_checks_passed"]:
+        return {"status": "FAILED", "error": "host_preflight_failed", "plaintext_exported": False}
+    output = Path(output)
+    if output.is_symlink() or output.exists() or output.resolve() == ROOT / "out" \
+            or not output.resolve().is_relative_to(ROOT / "out"):
+        raise build.base.ProbeError("invalid_or_existing_output")
+    output.mkdir(parents=True, mode=0o700)
+    age = old.prepare_age(output / "age-tool")
+    old.verify_recipient(age, public_recipient, output)
+    report = build.base.collect(output / "probe", build.RootExperiment)
+    if report["status"] != "COMPLETED":
+        return {"status": "BUILD_FAILED", "build": report, "plaintext_exported": False}
+    kernel, metadata, helper, helper_metadata = validated_candidates(output / "probe", report)
+    if transfer.digest(age) != old.AGE_BINARY_SHA256:
+        raise build.base.ProbeError("age_binary_changed")
+    sealed = output / "sealed"
+    encrypted_kernel = transfer.encrypt(kernel, metadata["sha256"], public_recipient, age, sealed)
+    helper_cipher = sealed / "diagnostic.age"
+    transfer.run_age(age, ["-e", "-r", public_recipient, "-o", str(helper_cipher), str(helper)],
+                     sealed, "age_diagnostic_encrypt")
+    transfer.checked_ciphertext(helper_cipher)
+    if not helper_metadata["bytes"] < helper_cipher.stat().st_size <= helper_metadata["bytes"]+1048576:
+        raise build.base.ProbeError("diagnostic_ciphertext_bounds_refused")
+    transfer.checked_kernel(kernel, metadata["sha256"], metadata["bytes"])
+    if build.profile.helper_metadata(helper, helper_metadata["sha256"]) != helper_metadata:
+        raise build.base.ProbeError("diagnostic_source_changed")
+    if transfer.digest(age) != old.AGE_BINARY_SHA256:
+        raise build.base.ProbeError("age_binary_changed")
+    result = {
+        "status": "ENCRYPTED_MATCHED_ROOT_COMPONENTS_READY", "build": report,
+        "kernel_encryption": encrypted_kernel,
+        "diagnostic_encryption": {
+            "plaintext_bytes": helper_metadata["bytes"], "plaintext_sha256": helper_metadata["sha256"],
+            "ciphertext_bytes": helper_cipher.stat().st_size, "ciphertext_sha256": transfer.digest(helper_cipher),
+        },
+        "plaintext_exported": False, "private_identity_in_runner": False,
+        "Apple_userspace_cache_uploaded": False, "phone_access": False,
+        "ios_runtime": "NOT_RUN", "flash_clearance": "BLOCKED",
+    }
+    (output / "delivery.json").write_text(json.dumps(result, indent=2, sort_keys=True)+"\n",
+                                        encoding="utf-8", newline="\n")
+    return result
+
+
+def main(argv=None):
+    parser = build.base.Parser(description=__doc__)
+    parser.add_argument("--output", required=True, type=Path)
+    try:
+        result = collect(parser.parse_args(argv).output, os.environ.get("AGE_RECIPIENT", ""))
+    except (build.base.ProbeError, old.probe.ProbeError, old.transfer.TransferError, OSError, ValueError):
+        result = {"status": "FAILED", "error": "matched_delivery_refused", "plaintext_exported": False}
+    print(json.dumps(result, sort_keys=True))
+    return 0 if result["status"] == "ENCRYPTED_MATCHED_ROOT_COMPONENTS_READY" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
