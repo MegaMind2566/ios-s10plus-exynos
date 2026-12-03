@@ -17,6 +17,12 @@
   Exactly 1,771 unread decmpfs streams are at most 2,065 bytes; large ResourceForks
   remain unread and the original one-MiB stream guard is unchanged.
   Evidence: `docs/evidence/2026-12-03-root-xattr-catalog-01.json`.
+- Latest small-value execution `5990a3e` passed: all 1,771 raw decmpfs values /
+  1,605,851 bytes have independently reconciled full hashes/ranges/headers;
+  every header is type 9. All source hashes and catalog/content identities match.
+  No job remains active. Large ResourceForks are still unread and cannot be
+  deemed disposable from compression headers alone.
+  Evidence: `docs/evidence/2026-12-03-small-compression-values-01.json`.
 - Earlier source commit before the root continuation: `a0d5273`. New root namespace
   composer has eight original fixtures; full Windows and WSL suites now pass
   **316 tests**. Earlier 308-test macOS and native raw-stream/inventory/counter/
@@ -314,6 +320,17 @@
   Next: reviewed `out/experiments/run-small-compression-values.py`, fresh private
   `small-compression-values-01`, full value/index/source readback. This has NOT
   RUN at the build checkpoint. No background job remains active.
+- Source-`5990a3e` small-value observation/readback **completed successfully**.
+  Accepted private pair: `small-compression-values-01/complete/{values.bin,values.jsonl}`.
+  Blob **1,605,851 bytes**, SHA256
+  `6206e70c56be1dbb5d08c1518a6fb1fab9d808b337ba0f3ffb624878699fe154`;
+  index **416,548 bytes**, SHA256
+  `4555fe247f56fd7d0374a9550c64e3081f72d0642cfd73340b4409ce33b3c3fb`.
+  All 1,771 headers are type 9; complete source/catalog/content preservation
+  checks pass. No value was decoded/applied and no ResourceFork was read.
+  Next: exact hash-bound embedded-value recovery and explicit per-class HFS
+  mapping. Do not infer fork disposal, bypass the old one-MiB stream guard or
+  mark any metadata/copy/journal/flash policy accepted from this result alone.
 - Detailed historical checkpoints follow.
 
 ## Goal and constraints

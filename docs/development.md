@@ -1706,6 +1706,25 @@ range/header/hash and source readback must precede an accepted private pair.
 Even success in this small raw-value class does not accept a codec, declare
 large forks exported or establish the HFS compression/fork conversion policy.
 
+The source-`5990a3e` small-value run now **passes**: all **1,771 values /
+1,605,851 bytes** have independently checked index identities/ranges, full value
+hashes and fixed-header/logical-size agreement. Every observed header is type 9.
+Accepted private pair: `small-compression-values-01/complete/{values.bin,values.jsonl}`.
+Blob SHA256:
+`6206e70c56be1dbb5d08c1518a6fb1fab9d808b337ba0f3ffb624878699fe154`;
+416,548-byte index SHA256:
+`4555fe247f56fd7d0374a9550c64e3081f72d0642cfd73340b4409ce33b3c3fb`.
+All three source SHA384s match before/after; catalog and content files are unchanged.
+No ResourceFork was read by this batch and no value was decoded/applied.
+See [actual small-value evidence](evidence/2026-12-03-small-compression-values-01.json).
+
+The compression header alone does **not** establish that every byte in a
+ResourceFork is disposable compressed storage. Preserve that distinction before
+choosing a root conversion policy; do not silently drop large forks or bypass
+the old one-MiB copier limit. Embedded values can instead be tested for exact
+reproduction from already verified content/header/link facts, accepting nothing
+unless both the original measured raw length and SHA256 match.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the
