@@ -34,6 +34,14 @@ func statRecordTypeCounts(records types.FSRecords) [16]uint64 {
 }
 
 func runInodeStats(args []string) (map[string]any, error) {
+	return runInodeStatsProfile(args, false)
+}
+
+func runInodeStatsFileInfo(args []string) (map[string]any, error) {
+	return runInodeStatsProfile(args, true)
+}
+
+func runInodeStatsProfile(args []string, fileInfoProfile bool) (map[string]any, error) {
 	if len(args) != 6 {
 		return nil, errors.New("stat_arguments_refused")
 	}
@@ -57,6 +65,7 @@ func runInodeStats(args []string) (map[string]any, error) {
 	scanner := bufio.NewScanner(io.TeeReader(io.LimitReader(input, (128<<20)+1), hash))
 	scanner.Buffer(make([]byte, 4096), 65536)
 	var requests []statRequest
+	var fileSizes []uint64
 	type identity struct {
 		component string
 		inode     uint64
@@ -72,8 +81,20 @@ func runInodeStats(args []string) (map[string]any, error) {
 			(request.Kind != 4 && request.Children != 0) || seen[identity{request.Component, request.Inode}] {
 			return nil, errors.New("stat_request_record_refused")
 		}
+		var fileBytes uint64
+		if fileInfoProfile {
+			var extra struct {
+				Bytes *uint64 `json:"file_bytes"`
+			}
+			if json.Unmarshal(scanner.Bytes(), &extra) != nil || extra.Bytes == nil ||
+				*extra.Bytes > 16<<30 || (request.Kind != 8 && *extra.Bytes != 0) {
+				return nil, errors.New("stat_request_record_refused")
+			}
+			fileBytes = *extra.Bytes
+		}
 		seen[identity{request.Component, request.Inode}] = true
 		requests = append(requests, request)
+		fileSizes = append(fileSizes, fileBytes)
 	}
 	after, statErr := input.Stat()
 	if scanner.Err() != nil || len(requests) == 0 || statErr != nil || !os.SameFile(info, after) ||
@@ -99,6 +120,9 @@ func runInodeStats(args []string) (map[string]any, error) {
 		image, err := apfs.NewAPFS(device)
 		if err != nil || image == nil || image.Volume == nil || image.Volume.OMap == nil {
 			return nil, errors.New("stat_volume_refused")
+		}
+		if fileInfoProfile && (image.Container == nil || image.Container.BlockSize != 4096) {
+			return nil, errors.New("stat_file_info_container_refused")
 		}
 		omap, ok := image.Volume.OMap.Body.(types.OMap)
 		if !ok || omap.Tree == nil {
@@ -131,17 +155,24 @@ func runInodeStats(args []string) (map[string]any, error) {
 		written += int64(count)
 		return err
 	}
-	if err := write(map[string]any{"schema": "b2l-inode-stat-v1", "columns": statColumns,
+	header := map[string]any{"schema": "b2l-inode-stat-v1", "columns": statColumns,
 		"integers_require_exact_parsing": true, "xattr_values_exported": false,
-		"other_xfield_values_exported": false, "copy_fidelity_verified": false}); err != nil {
+		"other_xfield_values_exported": false, "copy_fidelity_verified": false}
+	if fileInfoProfile {
+		header["schema"] = "b2l-inode-stat-v2"
+		header["file_info_hash_bytes_exported"], header["apfs_seal_verified"] = false, false
+		header["file_info_descriptor_budget"] = 65536
+	}
+	if err := write(header); err != nil {
 		return nil, err
 	}
 	counts, completed := map[string]int{}, 0
 	finders, streams, crypto, compressed := 0, 0, 0, 0
+	var fileInfoRecords, fileInfoBlocks uint64
 	report := map[string]any{"status": "FAILED", "phone_access": false, "flash_clearance": "BLOCKED",
 		"filesystem_mounted": false, "metadata_applied": false, "copy_fidelity_verified": false,
 		"xattr_values_exported": false, "other_xfield_values_exported": false}
-	for _, request := range requests {
+	for index, request := range requests {
 		source := sources[request.Component]
 		records, err := source.tree.GetFSRecordsForOid(source.device, source.root,
 			types.OidT(request.Inode), types.XidT(^uint64(0)))
@@ -149,7 +180,16 @@ func runInodeStats(args []string) (map[string]any, error) {
 			report["completed_records"] = completed
 			return report, errors.New("stat_inode_lookup_failed")
 		}
-		observation, err := projectInodeStat(request, records)
+		var observation statProjection
+		if fileInfoProfile {
+			var descriptors statFileInfoObservation
+			observation, descriptors, err = projectInodeStatWithFileInfo(request, records,
+				uint64(source.before.Size()), fileSizes[index])
+			fileInfoRecords += uint64(descriptors.Records)
+			fileInfoBlocks += descriptors.HashedBlocks
+		} else {
+			observation, err = projectInodeStat(request, records)
+		}
 		if err != nil {
 			report["completed_records"] = completed
 			report["failed_record_count"] = len(records)
@@ -190,11 +230,22 @@ func runInodeStats(args []string) (map[string]any, error) {
 	report["finder_info_records"], report["stream_xattrs_observed"] = finders, streams
 	report["nonzero_dstream_crypto_records"], report["compressed_flag_records"] = crypto, compressed
 	report["table_bytes"], report["table_sha256"] = written, hex.EncodeToString(digestOut.Sum(nil))
+	if fileInfoProfile {
+		report["stat_profile"] = "file-info-descriptors-v2"
+		report["file_info_descriptors"], report["file_info_hashed_blocks"] = fileInfoRecords, fileInfoBlocks
+		report["file_info_hash_bytes_exported"], report["apfs_seal_verified"] = false, false
+	}
 	return report, nil
 }
 
 func main() {
-	report, err := runInodeStats(os.Args[1:])
+	var report map[string]any
+	var err error
+	if len(os.Args) > 1 && os.Args[1] == "--file-info-descriptors" {
+		report, err = runInodeStatsFileInfo(os.Args[2:])
+	} else {
+		report, err = runInodeStats(os.Args[1:])
+	}
 	if report == nil {
 		report = map[string]any{"status": "FAILED"}
 	}

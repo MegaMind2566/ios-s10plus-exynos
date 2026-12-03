@@ -83,3 +83,31 @@ func TestStatFailureCountsRetainOnlyBoundedRecordTypeNumbers(t *testing.T) {
 		t.Fatal("empty record counts are not empty")
 	}
 }
+
+func TestStatFileInfoCommandRequiresAnExplicitInventoriedFileSize(t *testing.T) {
+	for _, control := range []struct {
+		data, expected string
+	}{
+		{"{\"component\":\"OS\",\"inode\":19,\"kind\":8,\"children\":0,\"paths\":1}\n",
+			"stat_request_record_refused"},
+		{"{\"component\":\"OS\",\"inode\":19,\"kind\":8,\"children\":0,\"paths\":1,\"file_bytes\":16384}\n",
+			"stat_image_refused"},
+		{"{\"component\":\"OS\",\"inode\":19,\"kind\":8,\"children\":0,\"paths\":1,\"file_bytes\":17179869185}\n",
+			"stat_request_record_refused"},
+	} {
+		directory := t.TempDir()
+		request, output := filepath.Join(directory, "requests"), filepath.Join(directory, "output")
+		if err := os.WriteFile(request, []byte(control.data), 0600); err != nil {
+			t.Fatal(err)
+		}
+		digest := sha256.Sum256([]byte(control.data))
+		_, err := runInodeStatsFileInfo([]string{"missing-OS", "missing-SystemOS", "missing-AppOS",
+			request, hex.EncodeToString(digest[:]), output})
+		if err == nil || err.Error() != control.expected {
+			t.Fatal("wrong explicit file-data profile boundary", err)
+		}
+		if _, err := os.Lstat(output); !os.IsNotExist(err) {
+			t.Fatal("file-data profile refusal created output")
+		}
+	}
+}

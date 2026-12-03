@@ -194,6 +194,19 @@
   native-link/name/xattr conversion is required; the candidate importer does
   not directly consume the concatenated content store. No new HFS write or
   journal control was executed.
+- The separate explicit FILE_INFO profile now passes **17 native Go tests**,
+  module verification/build/formatting and a physical-end-bound mutation control.
+  The original `root-apfs-stat.go` and sampler are byte-identical; their
+  metadata/namespace guards and tests remain intact. New ELF SHA256:
+  `0033df2592f9e6cf510c089572c81aa53cf787187f56c68c8922b7c279b11b4f`.
+  Only subtype-1 fixed descriptors have a separate 65,536-record geometry budget;
+  variable hash bytes remain unexported and no APFS seal is verified.
+  Exactly **3,775 tail requests** now carry inventory-bound file sizes; the
+  completed 488,023-row prefix is not queried again.
+  Next: reviewed `out/experiments/run-root-inode-stat-tail.py` performs one-inode
+  control, tail-only observation and independent all-row/source readback into
+  a clearly identified v1-prefix/v2-tail numeric collection. This has NOT RUN at
+  the helper-build checkpoint. No background job is active.
 - Detailed historical checkpoints follow.
 
 ## Goal and constraints

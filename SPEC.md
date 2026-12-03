@@ -916,3 +916,29 @@ file. Add fixed 16-bin record-type counts to failure output without changing
 any projection guard. Run this one-request observation with a 60-second native
 timeout, unchanged private-output/source-hash rules, and no accepted table name.
 An expected refusal plus counters is diagnosis, not retry/metadata acceptance.
+
+## Separate file-data integrity descriptor projection
+
+The measured refusal is 8,029 FILE_INFO records, not an excess of inode/xattr
+metadata. Keep the existing v1 projection, sampler and every existing test
+unchanged. A distinct explicit profile may classify only FILE_INFO subtype 1
+(file-data hash descriptors) before calling that same v1 projection for all
+remaining records. Unknown subtypes and malformed descriptors still refuse.
+
+Bound this separate class to 65,536 descriptors per inode (720,896 serialized
+key/scalar-value bytes), additionally bounded by source image blocks and the
+inventoried file size. Require 4096-byte container blocks, exact object identity,
+positive in-image physical block spans, no overlap, supported consistent hash
+sizes and an aggregate hashed length no larger than the rounded file size.
+Read the pinned API's fixed descriptors only; its absent variable hash bytes
+remain explicitly unexported/unverified. This profile does not validate APFS
+hashes/seals, convert protection semantics or increase the 256-record budget for
+the remaining non-namespace metadata.
+
+Test descriptor bounds/unknown subtypes/overlaps and preserved v1 refusals before
+a one-inode control and a fresh tail-only run. Derive tail requests and exact file
+sizes from the original hash-bound request/inventory files. Preserve and reuse
+the independently reconciled failed prefix without repeating those APFS reads;
+any combined receipt must identify both parts and their distinct validation.
+Keep the 128-MiB table, source rehash, no-overwrite, execution/privacy and no-phone
+rules. Neither partial part nor native success alone accepts a complete table.

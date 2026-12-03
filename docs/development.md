@@ -1530,6 +1530,30 @@ integrity records, not an unexplained ownership/xattr or directory failure.
 See [diagnosis](evidence/2026-12-03-apfs-stat-record-diagnostic.json).
 No raised limit, ignored record class or complete metadata acceptance follows.
 
+A separate explicit `--file-info-descriptors` profile now has 17 passing native
+controls, including unchanged v1 refusals, exact/next descriptor limits, unknown
+subtypes, physical overlap, inventoried-size and remaining-metadata checks.
+Dropping its physical-end bound is detected by a mutation. It classifies only
+fixed subtype-1 descriptors under their own 65,536-record budget, then calls the
+unchanged v1 projection for everything else. Variable hash bytes remain absent
+from the pinned API and unverified; this is not seal validation or a larger
+general metadata cap.
+
+```text
+root-apfs-inode-stats --file-info-descriptors OS.dmg SystemOS.dmg APPOS.dmg TAIL-REQUESTS.jsonl TAIL_SHA256 STATS.partial.jsonl
+```
+
+The new profile requires an explicit inventoried `file_bytes` field and emits
+`b2l-inode-stat-v2` with the same numeric columns and additional integrity gaps.
+The [source-bound build](evidence/2026-12-03-apfs-stat-fileinfo-build.json) is a
+5,493,168-byte ELF, SHA256
+`0033df2592f9e6cf510c089572c81aa53cf787187f56c68c8922b7c279b11b4f`.
+Fresh tail requests cover only the uncompleted **3,775 inodes** (2,763 SystemOS /
+1,012 AppOS). The old failed prefix must remain preserved; a future combined
+numeric-stat collection must identify both parts and state that descriptor
+geometry is checked only in the new tail. No image run or combined acceptance
+is claimed by this build/request result.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the
