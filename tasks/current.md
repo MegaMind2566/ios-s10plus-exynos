@@ -5,7 +5,7 @@
 - Latest owner steering: **proceed through the flash**. This does not bypass the
   complete matched-package/live-layout/restoration gates. No partition write or
   phone mode change has occurred.
-- Latest source commit before this handoff: `47bbd06`. Working code: **308 Python
+- Latest source commit before this handoff: `615546e`. Working code: **308 Python
   tests** on Windows, WSL and the actual macOS runner. Native raw-stream/inventory/counter/inode and
   DeviceTree/identity C test sets remain separate.
 - Actual two raw ResourceFork streams (1552 / 263751 bytes) passed independent
@@ -94,9 +94,21 @@
   actual compilation/ad-hoc signing/inspection: 69,200-byte arm64e diagnostic,
   SDK 27.1/minimum iOS 27.0. Binary not exported, delivered or executed;
   migration/bootstrap remain disabled. No background job is active.
-  Next: actual N104 loader staging/build without enabling userspace.
-  Old Basecore/MIPI directories also resolve to the enclosing project rather
-  than independent Git roots; do not trust them as clean pinned checkouts.
+  Actual local N104 loader staging/build now also passed: 36,864-byte
+  PE32+/ARM64/EFI, SHA256
+  `e52ab459f09ce16b8d35dfb7194db3757dbbfb9782449be9b2227ef726b37bad`.
+  BootSurvey is byte-identical to baseline. Bootstrap and diagnostic opt-in stay
+  off; no FD/BOOT/kernel rebuild or EFI execution. Raw optional-PDB/clock-skew
+  diagnostics are retained. The final derivative receipt is
+  `n104-preparation.json`, not its preserved baseline `preparation.json`.
+  See `docs/evidence/2026-12-03-n104-efi-build-01.json`.
+  Fresh clean pinned Basecore/MIPI checkouts replaced the obsolete Git identities
+  only in a new private workspace; old directories were left untouched.
+  LLVM 18.1.3 was privately restaged from the twelve retained/rehashed packages,
+  without installation or a package redownload. No background job is active.
+  Next: complete root-copy/journal and coherent bootstrap/kernel integration,
+  then matched FD/BOOT/root and live restoration/layout gates; do not flash the
+  new standalone EFI or old baseline TAR.
   See `docs/evidence/2026-12-03-n104-source-integration.md`.
 - Detailed historical checkpoints follow.
 

@@ -28,7 +28,40 @@ port repository. A fresh private checkout at the unchanged audited port revision
 Private report: `out/experiments/ios27-n104-source-integration-01/result.json`.
 Derived source SHA256:
 `a4516dca123021cf81ee8cbbeb14d0c0281fcdd21483a0ab2d7fec6502f4c3ba`.
-No EFI/FD/BOOT has been rebuilt with this source yet.
+At that host-control checkpoint, no EFI/FD/BOOT had been rebuilt with this source.
+
+## Actual local N104 EFI build
+
+The local experiment using source `615546ec167f989e312d4b69b4ee0e481759b257`
+staged the real EFI sources with the unchanged `prepare-efi.py` and its explicit
+`kernel-only` profile, then applied only the tested DeviceTree transformer and
+shared header in a fresh private derivative.
+The original baseline `preparation.json` is retained unchanged; the separate
+`n104-preparation.json` hashes the **final** derivative files. Do not validate
+the changed DeviceTree against the earlier baseline receipt or silently rewrite it.
+
+The old Basecore/MIPI directories also lacked independent Git roots. Fresh
+checkouts at the unchanged Basecore `762a65dad79e2934cddbefa467b7e2c7b5ee4bc0` and
+MIPI `370b5944c046bab043dd8b133727b2135af7747a` supplied the build inputs.
+All original source trees remain untouched. LLVM 18.1.3 and dependencies were
+restaged from the twelve retained, rehashed Ubuntu packages, with notices and
+without downloading/installing packages or executing maintainer/setup scripts.
+
+The reviewed native Common/GenFw targets and actual
+`AARCH64 / RELEASE / CLANGPDB` EFI compilation returned zero. Independent binary
+inspection and `llvm-readobj` confirm a **36,864-byte PE32+ ARM64 EFI application**
+containing the measured N104/model/product and sRGB transport. Its bootstrap-off
+token remains present; bootstrap-on and the diagnostic opt-in token are absent.
+The 11,264-byte BootSurvey hash is identical to the original build.
+The new loader SHA256 is
+`e52ab459f09ce16b8d35dfb7194db3757dbbfb9782449be9b2227ef726b37bad`.
+
+Two ignored optional PDB-copy errors and clock-skew warnings remain in the private
+build log; this was not a diagnostic-free build. No new warning suppression was
+added. Source and artifact readback hashes passed. These files remain private;
+no firmware FD, BOOT or kernel was rebuilt, and no EFI was executed.
+See `2026-12-03-n104-efi-build-01.json` and the private
+`out/experiments/ios27-n104-efi-build-01/` reports.
 
 ## Diagnostic is not the legacy migrator
 

@@ -1375,6 +1375,26 @@ The native ad-hoc signature check passed. The file stayed on the ephemeral runne
 no delivery, execution, migration, bootstrap enablement or Apple trust follows.
 See [native result](evidence/2026-12-03-diagnostic-native-02.json).
 
+The local N104 loader now also **actually compiles**, not just its host
+DeviceTree control. Fresh pinned Basecore/MIPI checkouts and the same twelve
+rehashed/extracted LLVM 18.1.3 packages supply an isolated build workspace.
+No global installation or original-source mutation is involved. Staging order:
+
+1. Run the unchanged `prepare-efi.py --profile kernel-only` against the fresh,
+   clean pinned port and an absent `B2LXnuPkg` output.
+2. Verify its receipt, then apply `transform_device_tree` and `profile_header`
+   from `ios27-n104-integration.py` in that owned derivative. Preserve the baseline
+   receipt and write a separate final-file `n104-preparation.json`.
+3. Use the same BaseTools Conf templates, native Common/GenFw build, isolated
+   LLVM tool paths and `build -a AARCH64 -t CLANGPDB -b RELEASE -n 2` boundary.
+4. Inspect the new PE32+/ARM64/EFI application, exact N104/software/transport
+   strings and bootstrap-off policy; independently read back its complete hash.
+
+The **36,864-byte** loader has a new hash; BootSurvey remains byte-identical.
+Two ignored optional PDB-copy errors and clock-skew warnings are retained.
+The final receipt and [actual metadata](evidence/2026-12-03-n104-efi-build-01.json)
+do not grant firmware/BOOT, bootstrap, helper/runtime or flashing acceptance.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the
