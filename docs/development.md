@@ -1684,6 +1684,28 @@ file. Classification of all compression/fork relationships and explicit HFS
 conversion remain separate from descriptor acceptance.
 See [actual catalog evidence](evidence/2026-12-03-root-xattr-catalog-01.json).
 
+The separate small-decmpfs batch reader now passes **nine native Go tests**,
+module/format/build and logical-size mutation checks; all **321 Python tests**
+still pass. The original `copyBoundedStream`, its three tests, the sampler and
+old single-stream adapter are unchanged. New build:
+**5,503,040 bytes**, SHA256
+`525e1a37a5d23acae60382d3094d1da1ec893b939c641fe5b2f7bc83b424c980`.
+
+```text
+root-apfs-small-compression OS.dmg SystemOS.dmg AppOS.dmg REQUESTS.jsonl REQUESTS_SHA256 VALUES.partial.bin VALUES.partial.jsonl
+```
+
+Exactly 1,771 catalog-selected **OS decmpfs streams**, all declared crypto ID
+zero, request **1,605,851 raw bytes** in total. The 265,300-byte request file is
+SHA256 `e83b66bb33691d36f6cea3727cd86010efd4339781c072b3a023ef1d1364d9b1`;
+logical-size references were cross-checked against the accepted content index.
+No ResourceFork, main file or full numeric traversal is selected.
+See [source/request build evidence](evidence/2026-12-03-apfs-small-compression-build.json).
+The image run has NOT RUN at this build checkpoint. Full independent per-value/
+range/header/hash and source readback must precede an accepted private pair.
+Even success in this small raw-value class does not accept a codec, declare
+large forks exported or establish the HFS compression/fork conversion policy.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

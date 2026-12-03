@@ -1016,3 +1016,28 @@ embedded symlink reference to reconcile, with source hashes unchanged.
 An accepted descriptor catalog is not full-value export, compression conversion,
 resource-fork disposal permission, metadata application or copier/journal/flash
 clearance. Preserve previous accepted files and all failures.
+
+## Small stream-backed decmpfs values
+
+The accepted catalog measures exactly 1,771 unread decmpfs streams, all at most
+2,065 bytes. A separate local batch may recover only those raw values, selecting
+component/inode/stream ID/size from that unchanged catalog and logical size from
+the accepted content index. Reuse `copyBoundedStream` unchanged: one MiB per
+stream, 256 extents, contiguous logical coverage, positive in-image physical
+ranges, no overlap, unknown extent flags or encryption.
+
+Bound the batch separately to 4,096 unique inode requests, 8-MiB request/index
+files and 16-MiB aggregate raw values. Require exact decmpfs name, zero declared
+stream crypto, regular accepted inputs, 4096-byte container blocks and exact
+stream identities in filesystem/Fext extent records. Refuse unknown record
+classes rather than discarding them. Preserve all old sampler/stream tests.
+
+Retain full raw values privately in a fresh partial blob plus versioned index.
+Validate only the fixed compression header's magic and logical size; record the
+type without claiming codec or HFS conversion support. Require per-value and
+aggregate independent disk/hash/header/catalog reconciliation, full source
+rehashing and no overwrite before accepted names. Keep 3600-second native
+timeout, isolated environment, disabled cores and no-phone/no-mount/no-spending
+rules. No ResourceFork or ordinary-data stream is selected; the large-fork
+one-MiB refusal remains intact. Full values in this small class are not full
+xattr/HFS fidelity or permission to strip compression/forks.

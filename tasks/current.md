@@ -302,6 +302,18 @@
   Next: recover only small decmpfs streams under unchanged one-MiB/256-extent
   data-copy guards, then prove per-inode compression/fork policy; no large-fork
   exception or inferred full-value/HFS/copy acceptance.
+- Small-decmpfs-only batch reader now builds with **nine native Go tests**,
+  module/format/build, logical-size mutation and **321 Python regressions**.
+  Original one-MiB/256-extent copier, its tests and old single-value adapter are
+  unchanged. ELF SHA256:
+  `525e1a37a5d23acae60382d3094d1da1ec893b939c641fe5b2f7bc83b424c980`.
+  Exactly 1,771 OS streams / 1,605,851 raw bytes are requested from accepted
+  catalog/content-index references, all declared crypto ID zero, max 2,065 bytes.
+  Request SHA256:
+  `e83b66bb33691d36f6cea3727cd86010efd4339781c072b3a023ef1d1364d9b1`.
+  Next: reviewed `out/experiments/run-small-compression-values.py`, fresh private
+  `small-compression-values-01`, full value/index/source readback. This has NOT
+  RUN at the build checkpoint. No background job remains active.
 - Detailed historical checkpoints follow.
 
 ## Goal and constraints
