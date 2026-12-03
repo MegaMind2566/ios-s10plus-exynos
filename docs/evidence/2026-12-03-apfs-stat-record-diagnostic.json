@@ -1,0 +1,33 @@
+{
+  "scope": "one-exact-failed-inode-record-count-diagnostic",
+  "status": "EXPECTED_REFUSAL_DIAGNOSED_NO_METADATA_ACCEPTANCE",
+  "helper_sha256": "6e40b2f2b6e0c788fad3efa0e089a36b60bf3e71f44c0610cfa7b4790a5ad7d0",
+  "helper_bytes": 5446848,
+  "native_original_go_tests_passed": 12,
+  "windows_python_regression_tests_passed": 316,
+  "original_module_files_unchanged": true,
+  "projection_guards_unchanged": true,
+  "one_request_sha256": "1b8b095c5a9ff6edbea5afaf2c39bf32160dcdb136b78aa996db5f22d79fbd49",
+  "native_exit_status": 1,
+  "native_error": "stat_request_or_record_budget_refused",
+  "completed_records": 0,
+  "failed_record_count": 8031,
+  "failed_record_type_counts": {
+    "APFS_TYPE_INODE": 1,
+    "APFS_TYPE_DSTREAM_ID": 1,
+    "APFS_TYPE_FILE_INFO": 8029
+  },
+  "post_diagnostic_image_sha384_matched": {
+    "OS": true,
+    "SystemOS": true,
+    "AppOS": true
+  },
+  "original_partial_preserved": true,
+  "accepted_table_name_exists": false,
+  "full_numeric_metadata_accepted": false,
+  "metadata_applied": false,
+  "filesystem_mounted": false,
+  "phone_access": false,
+  "flash_clearance": "BLOCKED",
+  "observed_at_utc": "2026-12-03T13:50:46.116094+00:00"
+}

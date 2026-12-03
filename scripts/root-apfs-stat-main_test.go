@@ -7,6 +7,8 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+
+	"github.com/blacktop/go-apfs/types"
 )
 
 func TestStatCommandMissingArgumentsRefuses(t *testing.T) {
@@ -64,5 +66,20 @@ func TestStatCommandChecksRequestBeforeOpeningAnyImage(t *testing.T) {
 				t.Fatal("refusal created an output")
 			}
 		})
+	}
+}
+
+func TestStatFailureCountsRetainOnlyBoundedRecordTypeNumbers(t *testing.T) {
+	records := types.FSRecords{statInodeFixture(19, false, 1)}
+	for range 300 {
+		records = append(records, types.NodeEntry{
+			Hdr: types.JKeyT{ObjIDAndType: uint64(types.APFS_TYPE_FILE_EXTENT)<<60 | 19}})
+	}
+	counts := statRecordTypeCounts(records)
+	if len(counts) != 16 || counts[3] != 1 || counts[8] != 300 {
+		t.Fatal("failure lost record type counts or exported unbounded data")
+	}
+	if counts := statRecordTypeCounts(nil); counts != [16]uint64{} {
+		t.Fatal("empty record counts are not empty")
 	}
 }

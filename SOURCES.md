@@ -567,6 +567,17 @@ selected numeric/FinderInfo/data-stream observations, not all xfield/xattr value
 or an HFS mapping. Context7 returned no indexed go-apfs API manual; the actual
 unchanged module source was inspected directly, not replaced with another reader.
 
+The FILE_INFO refusal diagnostic also inspected Apple's
+[APFS format reference](https://developer.apple.com/support/downloads/Apple-File-System-Reference.pdf),
+2020-06-22 edition, pages 155–158. The privately retained 532,193-byte PDF is
+SHA256 `74c3db584971aea2b11549ca25799ead824e1bd8994e94cd3f8665ce5aea79cc`.
+Its physical-address `info_and_lba` and block-count `hashed_len` must not be
+misread as file-relative byte offsets. The unchanged go-apfs pin's
+`types/sealed.go` exposes these unexported record types with exported scalar
+fields, but its hash array has zero length; `types/btree.go` reads that fixed
+descriptor, not the variable hash bytes. Descriptor geometry is not hash/seal
+verification. No PDF text, third-party source or file hash bytes are published.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party

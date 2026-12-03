@@ -168,12 +168,27 @@
   the build checkpoint. Raw numeric stat/FinderInfo/data-stream coverage is not
   all-xattr conversion or HFS copy acceptance. No image, content store or handset
   has been modified by the helper build.
-- The source-`8f8a96d` whole-inode readback runner is now **in progress** in
-  shell `sh_23c200afc001VcdVKDeIKD7ZMm`; wait for its automatic completion notice,
-  do not start a duplicate batch or poll it. Private batch: `root-inode-stats-01`;
-  final local receipt: `out/experiments/ios27-root-inode-stats-01/result.json`.
-  Native execution is bounded to 3600 seconds. No full stat table has yet been
-  accepted at this checkpoint.
+- The source-`8f8a96d` whole-inode runner completed **FAILED**, not in background:
+  `stat_request_or_record_budget_refused` after **488,023 rows** (487,999 OS /
+  24 SystemOS). The next request is a one-path regular SystemOS inode.
+  Private batch: `root-inode-stats-01`; receipt:
+  `out/experiments/ios27-root-inode-stats-01/result.json`. Preserve its
+  101,605,937-byte partial and do not rerun the completed prefix. Independent
+  prefix reconciliation checked all completed identities/kinds/counts and
+  226,995 regular permission rows; **no complete table is accepted**.
+  The current diagnostic adds fixed numeric record-type failure counters only;
+  its RED test failed on the missing function. The fresh offline build passed
+  **12 native tests**; all **316 Windows Python tests** still pass. The one-request
+  diagnostic reproduces the unchanged refusal with **8,031 records: one inode,
+  one DSTREAM_ID and 8,029 FILE_INFO records**. All three complete image SHA384s
+  match afterward; the original request and failed partial hashes are unchanged.
+  No job remains active. Next: separately bounded FILE_INFO descriptor handling,
+  retaining every existing v1 projection/sampler guard and explicit unexported
+  hash/seal limitations; do not raise a blanket record cap or repeat the prefix.
+  The pinned public API retains only a three-byte hash descriptor, not variable
+  hash bytes; inspect physical-address/block-count semantics before coding.
+  See `docs/evidence/2026-12-03-apfs-stat-refusal-01.json`.
+  Diagnosis: `docs/evidence/2026-12-03-apfs-stat-record-diagnostic.json`.
   Independent HFS source findings are recorded in
   `docs/evidence/2026-12-03-hfs-metadata-conversion-source.md`: explicit time/flag/
   native-link/name/xattr conversion is required; the candidate importer does

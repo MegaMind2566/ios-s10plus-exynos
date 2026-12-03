@@ -23,6 +23,16 @@ type statImage struct {
 	path   string
 }
 
+// Record types occupy four bits in the on-disk key. Failure reports retain
+// only these fixed numeric counters, never inode IDs, names or values.
+func statRecordTypeCounts(records types.FSRecords) [16]uint64 {
+	var counts [16]uint64
+	for _, record := range records {
+		counts[uint8(record.Hdr.GetType())&15]++
+	}
+	return counts
+}
+
 func runInodeStats(args []string) (map[string]any, error) {
 	if len(args) != 6 {
 		return nil, errors.New("stat_arguments_refused")
@@ -142,6 +152,8 @@ func runInodeStats(args []string) (map[string]any, error) {
 		observation, err := projectInodeStat(request, records)
 		if err != nil {
 			report["completed_records"] = completed
+			report["failed_record_count"] = len(records)
+			report["failed_record_type_counts"] = statRecordTypeCounts(records)
 			return report, err
 		}
 		if err := write(observation.values(request.Component)); err != nil {

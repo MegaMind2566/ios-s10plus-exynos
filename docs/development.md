@@ -1509,6 +1509,27 @@ expanded HFS times, flag-width semantics, native link topology, Unicode names,
 inline attributes and the candidate importer's host-tree requirement. No
 conversion or journal control is implemented or accepted by that source review.
 
+The actual source-`8f8a96d` whole-input run then **FAILED** at
+`stat_request_or_record_budget_refused` after 488,023 rows (all 487,999 OS
+requests and 24 SystemOS requests). Its next request is a regular SystemOS inode
+with one physical source path, not a directory with uncounted children.
+The 101,605,937-byte partial remains unaccepted and unchanged. Independent
+prefix readback reconciled all completed identities/kinds/child-link counts and
+226,995 regular permission rows; this does not accept a complete table.
+The failed receipt did not record the rejected record-type counts, so the next
+diagnostic adds only fixed numeric failure counters and examines that one
+hash-bound request, without raising a budget or repeating the completed prefix.
+See [retained refusal](evidence/2026-12-03-apfs-stat-refusal-01.json).
+
+That one-request diagnostic now reproduces the unchanged refusal and counts
+**8,031 records: one inode, one data-stream ID and 8,029 FILE_INFO records**.
+The instrumented helper passes 12 native tests and keeps the projection byte-
+identical. All three complete image SHA384s match afterward, and the original
+partial/request hashes are unchanged. This diagnoses additional file-data
+integrity records, not an unexplained ownership/xattr or directory failure.
+See [diagnosis](evidence/2026-12-03-apfs-stat-record-diagnostic.json).
+No raised limit, ignored record class or complete metadata acceptance follows.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

@@ -909,3 +909,10 @@ accepted local name. Bound native execution to 3600 seconds, retain failures, an
 leave all original inventories, data-store files, images, journal flags and the
 handset unchanged. No repeated content export, mount, network, installer, extra
 spending, preference mutation or HFS/flash clearance belongs to this slice.
+
+After the first whole-stat refusal, one separately recorded diagnostic may
+reselect only its exact failed request from the unchanged hash-bound request
+file. Add fixed 16-bin record-type counts to failure output without changing
+any projection guard. Run this one-request observation with a 60-second native
+timeout, unchanged private-output/source-hash rules, and no accepted table name.
+An expected refusal plus counters is diagnosis, not retry/metadata acceptance.
