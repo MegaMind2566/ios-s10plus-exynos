@@ -1089,3 +1089,29 @@ failed-value control under 60 seconds succeeds with independent raw readback,
 run only the 2,434-value tail under the original 3600-second timeout. Preserve the
 old failure/prefix and distinguish inherited prefix validation from new tail
 validation in any accepted collection. No APFS hash/seal validation is inferred.
+
+## Exact original-hash embedded-value recovery
+
+The accepted catalog measures 215,324 embedded attributes / 70,851,552 bytes,
+with a 2,065-byte maximum. Recover supported fixed-header/type-9/symlink encodings
+from the already accepted header/content/link facts only when the complete
+candidate has the original raw length **and SHA256** from that catalog.
+Never accept a format-plausible candidate, guess another marker or normalize
+metadata after a mismatch.
+
+Support only type-4/type-14 exact 16-byte decmpfs headers, type-9 header plus the
+observed `0xcc` byte plus accepted logical data, and inventory symlink UTF-8 bytes
+with only the single optional trailing NUL indicated by the measured raw length.
+Unknown classes, extra padding, boolean/scalar errors and all hash mismatches
+refuse. The `0xcc` profile is measured in all 1,771 fully recovered stream-backed
+type-9 values, not assumed to be a universal format rule.
+
+Keep the 65,535-byte value / one-MiB embedded-per-inode / 750,000-value bounds and
+128-MiB fresh private blob/index outputs. Rehash catalog/index/inventory sources,
+check selected ordinary-file ranges against their accepted per-file digests and
+retain original file identities; explicitly disclose that the unselected
+21.49-GB content blob is not rehashed in full by this slice. Require original
+RED/GREEN tests, hash-mutation detection and complete independent output/catalog
+readback before accepted names. No APFS query, ResourceFork read, metadata
+application, image mount, journal change, extra spending or phone operation.
+Exact raw-value recovery is not HFS conversion or copy-fidelity acceptance.

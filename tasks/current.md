@@ -405,6 +405,15 @@
   Full source SHA384s match before/after; no repeated OS fork exports or content
   export. Failed batch and all original partials are unchanged. No job active.
   Next: finish exact-hash embedded values, then explicit HFS policy/copy/journal.
+- Exact embedded-value recovery source is now staged for publication:
+  `scripts/ios27-embedded-recovery.py`, six focused controls and raw-hash mutation
+  pass (including refusal of an unobserved marker and Python boolean lengths).
+  No format-plausible candidate is accepted without the original raw length/SHA.
+  Expected demand: 215,324 values / 70,851,552 bytes, under unchanged embedded
+  per-value/per-inode bounds. Reviewed runner:
+  `out/experiments/run-embedded-recovery.py`. Actual batch NOT RUN.
+  Full Windows suite passes **327 tests**; source-control receipt:
+  `docs/evidence/2026-12-03-embedded-recovery-controls.json`.
 - Detailed historical checkpoints follow.
 
 ## Goal and constraints

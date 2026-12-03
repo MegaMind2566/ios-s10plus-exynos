@@ -1825,6 +1825,30 @@ See [complete raw-fork evidence](evidence/2026-12-03-resource-fork-values-02.jso
 This accepts raw-value preservation, not HFS mapping, APFS seals, journal
 initialization/replay, bootstrap integration or a complete flash package.
 
+The original `scripts/ios27-embedded-recovery.py` now has six focused RED/GREEN
+controls and a detected raw-hash mutation. This is deliberately not a generic
+metadata generator: a candidate is returned only when both the measured original
+length and full SHA256 match. A known hash with an unobserved payload marker
+still refuses; no alternate encoding is guessed. Type-4/type-14 header-only and
+single-optional-NUL symlink cases are likewise exact-hash bound.
+
+This recovers raw embedded values from accepted content/header/link facts without
+another APFS lookup. The private runner rehashes every selected ordinary-data
+range against the accepted content index and later every output against the
+original attribute catalog. It does not rehash the unselected 21.49-GB content
+blob in full. Source file identities and all relevant catalog/index/inventory
+hashes must remain unchanged, and output limits remain 65,535 bytes per value,
+one MiB embedded per inode and 128 MiB per blob/index.
+
+The source is SHA256
+`e19551b6d06fa4c8677fe21c247809ed266733db74216198bba582c46988b9c2`.
+The full Windows suite now passes **327 tests**.
+See [source controls](evidence/2026-12-03-embedded-recovery-controls.json).
+Expected complete embedded demand is **215,324 values / 70,851,552 bytes**.
+Actual full embedded recovery has NOT RUN at this source checkpoint and supplies
+no HFS or copy-fidelity clearance. The earlier exact raw-fork and small-stream
+results are separate value classes, not substitutes for this full readback.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

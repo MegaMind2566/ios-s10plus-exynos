@@ -620,6 +620,15 @@ filesystem-record count before querying Fext. The actual failed request returns
 export/verify variable hash bytes or any APFS seal. A tested namespace correction
 must keep every per-tree count, identity, flag, crypto and geometry bound.
 
+For exact embedded-value recovery, the unchanged reader's `decodeInline` path
+skips one leading payload byte for compression type 9; the legacy decoder notes
+that this byte's general meaning is unconfirmed. This project measures `0xcc`
+in all 1,771 fully read type-9 stream values. The original recovery function
+supports that candidate only when the complete original embedded length and
+SHA256 match; no alternate marker or metadata guess is accepted. Type-4/type-14
+header and symlink candidates are likewise bound to the previously measured raw
+value hashes. No third-party decoder or firmware bytes are published.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party
