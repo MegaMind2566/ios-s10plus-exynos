@@ -2376,6 +2376,47 @@ Actual complete-program population has started in fresh `root-native-population-
 it must reconcile every node/range/native chain/allocation bit and the complete
 journal before accepting any root. No phone flash has occurred.
 
+### Matched 24B119 bootstrap inputs, not the legacy migration helper
+
+The next integration cannot reuse the original generator's fixed iOS26 image or
+old model/build helper. Four actual cache/signature values (2,653,467 bytes total)
+are selected from the accepted program's ordinary-data ranges, individually
+rehashed and privately read back without another APFS query/export. The real
+launch cache matches the previous probe: 2,534,094 bytes, 86,930 objects and
+732 daemons. Its 763,375-byte compressed size also rules out a single bounded
+workflow input as a private-payload transfer.
+
+The original pure `ios27-bootstrap-cache.py` instead adds only the opt-in
+read-only diagnostic job locally, preserves every original entry and the exact
+source handoff length, and fixes the real binary-plist offset-table position.
+Six Windows/WSL tests, an owned-job mutation and complete actual-input dictionary/
+length/trailer/readback reconciliation pass. Accepted private cache/job pair:
+`root-bootstrap-cache-01/complete/{diagnostic-cache.plist,diagnostic-job.plist}`.
+The derived cache has 733 daemons, SHA256
+`ec0c259f4ab010b662efac29a6bde7902b13a6164af9db21987a4fbd65631670`.
+It is not yet installed in an HFS image or handed to launchd.
+
+The separate original `b2l-bootstrap27-core.h` verifies three actual read-only
+streams against fixed role budgets, root-owner/mode/link/size/identity metadata
+and complete hashes, requiring matching before/after timestamps and checked
+closure even after errors. Its real-file host control uses the unchanged pinned
+port hash provider; synthetic metadata is explicitly **not XNU vnode runtime**.
+Actual reads/tails, metadata/open/short-read/read/end/change/digest refusals and a
+digest-guard mutation pass with fatal ASan/UBSan/LSan. The kernel VFS adapter,
+profile preparation and matched XNU build remain NOT RUN; there is no ready stub.
+The first builder failed on the historical source checkout's missing Git refs;
+the fresh checked pinned port from the earlier geometry workspace is reused,
+with an explicit repository-root/HEAD guard. The original checkout is unchanged.
+
+Actual detached-signature framing also measures a 980-byte SHA256 CodeDirectory
+covering the 98,192-byte extension cache in 24 pages. Its size fits the legacy
+allowlist, but both data/CodeDirectory digests differ. Any matched derivative
+must address those exact measured pins explicitly, preserving all old profiles
+and admission predicates; size alone grants no signature/trust compatibility.
+No kernel admission was changed by this observation.
+See [bootstrap input/core evidence](evidence/2026-12-03-ios27-bootstrap-inputs.json).
+Windows full regression suite is now 366 PASS.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

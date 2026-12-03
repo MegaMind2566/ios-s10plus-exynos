@@ -760,6 +760,18 @@ unchanged. Actual cache/ABI/error/mutation controls, paired byte-identical root
 programs and a fresh full-sized template now pass. This does not establish a
 populated root, kernel crash durability or any handset write clearance.
 
+The matched-bootstrap cache derivation uses Python's documented
+[`plistlib` binary loads/dumps](https://docs.python.org/3.14/library/plistlib.html),
+the existing bounded cache inspector and the pinned port's
+`scripts/b2l_launch_cache.py` shared-handoff layout as a format reference.
+Only original derivation code and reviewed hashes are published; source/derived
+Apple caches and signatures remain private. The read-only admission host core
+links the unchanged port pin's `common/cache/{CacheCore.h,CacheSha.c}` privately,
+retaining its BSD notice. Real host byte/hash controls and synthetic metadata
+tests are not the future XNU vnode adapter or a changed trust/signature policy.
+The actual 24B119 extension CodeDirectory has the old admitted 980-byte size but
+different exact data/directory hashes; no kernel admission change is inferred.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party

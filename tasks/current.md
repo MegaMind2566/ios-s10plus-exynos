@@ -2,6 +2,35 @@
 
 ## Latest execution handoff
 
+- Matched-bootstrap input/core slice now passes: four actual cache/signature
+  values selected from the existing accepted program/store, 2,653,467 bytes,
+  no APFS query/export or whole content rehash. Actual source launch cache is
+  unchanged 2,534,094 bytes / 86,930 objects / 732 daemons.
+  Original `ios27-bootstrap-cache.py` preserves every source entry and exact
+  handoff length, adds only the read-only diagnostic job (733 daemons), and
+  passes six Windows/WSL tests plus a detected job mutation.
+  Accepted private pair `root-bootstrap-cache-01/complete/{diagnostic-cache.plist,diagnostic-job.plist}`.
+  Cache SHA256 `ec0c259f4ab010b662efac29a6bde7902b13a6164af9db21987a4fbd65631670`,
+  job761 bytes SHA256 `38222fb2f034d6cac65135c7c001823953e045e599a54edd676f41d7f78c62c9`.
+  New bounded read-only `b2l-bootstrap27-core.h` passes native real-file/error/
+  metadata-fixture controls and digest mutation using the unchanged pinned
+  CacheSha provider. No XNU VFS adapter/profile/build or bootstrap enablement yet.
+  Build-01 failed because historical upstream port .git lacks refs and Git fell
+  through to parent repo. Reused the clean pinned port already present at
+  `ios27-geometry-source-01/inputs-attempt-02/port`, with explicit repo-root/HEAD
+  guard; build-02 genuine missing-header RED, build-03 GREEN, control-01 PASS.
+  Actual extension data remains98192 bytes, SHA256
+  `0156ba24e4a16f82d56d57f1bcc0554ee2f6b6adb5fe689fe4024d0c74c87cdd`.
+  Its actual980-byte SHA256 CodeDirectory has24 slots, codeLimit98192/pageShift12,
+  SHA256 `c0b7e06ef5aca0ba94c9b2d97f8a84ea77c2815744770fd5f982778555ee082f`.
+  Old size guards fit, but old exact digests DO NOT. Matched profile must address
+  these explicitly without changing old profiles or claiming signature trust.
+  Evidence: `docs/evidence/2026-12-03-ios27-bootstrap-inputs.json`.
+  Windows suite366 PASS; WSL focused6 PASS. Root population remains in background.
+  Proposed matched route in SPEC uses preinstalled hash-bound helper/job/cache
+  and existing opt-in handoff, avoiding any Apple cache cloud upload; compile
+  helper with kernel and deliver only the two small encrypted outputs through
+  the established age/private-PC-identity route. This is not yet implemented.
 - Host I/O blocker resolved for the formatter: bounded sixteen-page/one-MiB
   writeback cache passes actual LRU/boundary/error controls and lost-writeback
   mutation. Five combined native cached images are byte-identical to prior

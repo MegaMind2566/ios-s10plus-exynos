@@ -1,0 +1,76 @@
+{
+  "scope": "essential-matched-ios27-bootstrap-inputs-and-readonly-host-core",
+  "status": "ACTUAL_CACHE_DERIVATION_AND_NATIVE_HOST_CORE_PASSED_NOT_KERNEL_INTEGRATED",
+  "observed_at_utc": "2026-12-03T21:30:10.408985+00:00",
+  "selected_existing_store_values": {
+    "launchd.plist": {
+      "bytes": 2534094,
+      "sha256": "7e241a31f72fdd6026c156180b9c43fc415a8fcd897c6b9399b75844fbeb42c6"
+    },
+    "launchd.plist.sig": {
+      "bytes": 20109,
+      "sha256": "4641790e9579cd220bf47e1fa322555314d766aecaeea6c26f6b8e9c6ef7ce9f"
+    },
+    "extensions.plist": {
+      "bytes": 98192,
+      "sha256": "0156ba24e4a16f82d56d57f1bcc0554ee2f6b6adb5fe689fe4024d0c74c87cdd"
+    },
+    "extensions.plist.sig": {
+      "bytes": 1072,
+      "sha256": "7a6cb1ed3291368abaaf0fffc62aff6ad213cb6bfb5357c2dc12f98c14d5c64a"
+    }
+  },
+  "selected_source_bytes": 2653467,
+  "existing_program_and_content_store_unchanged": true,
+  "APFS_queries": 0,
+  "whole_content_export_or_rehash": "NOT_REPEATED",
+  "diagnostic_cache_derivation": {
+    "source_sha256": "71d7937eed2a3746a88610670b6c6d4190f4c530e47c02fa7fdb5fbefb450e27",
+    "derived_cache_bytes": 2534094,
+    "derived_cache_sha256": "ec0c259f4ab010b662efac29a6bde7902b13a6164af9db21987a4fbd65631670",
+    "job_bytes": 761,
+    "job_sha256": "38222fb2f034d6cac65135c7c001823953e045e599a54edd676f41d7f78c62c9",
+    "all_732_original_daemons_and_other_entries_preserved": true,
+    "derived_daemons": 733,
+    "exact_original_handoff_length_and_real_trailer_checked": true,
+    "focused_Windows_tests_passed": 6,
+    "focused_WSL_tests_passed": 6,
+    "helper_job_mutation": "DETECTED",
+    "native_migration_invoked": false
+  },
+  "readonly_admission_host_core": {
+    "source_sha256": "fe2e58bbb96d965faf5a2da1c346bd8e545259a57d693af9c8604d2514756779",
+    "native_control_sha256": "b30665da97b350b0a8cbaa640fc923662b86b6c733261b964b19ee646ea8ac8e",
+    "hash_provider_revision": "9c6bae4dab4345ff537b1fc2c9de90ae01362c4b",
+    "actual_regular_file_bytes_read_independently_unchanged": true,
+    "bounded_4096_byte_reads_and_tails_checked": true,
+    "metadata_fixture_and_open_read_short_end_change_digest_refusals": true,
+    "every_successfully_opened_test_handle_closed": true,
+    "digest_guard_mutation": "DETECTED",
+    "fatal_asan_ubsan_lsan_kept": true,
+    "metadata_is_host_fixture_not_actual_XNU_vnode_result": true,
+    "kernel_adapter_and_XNU_build": "NOT_RUN"
+  },
+  "actual_extension_CodeDirectory": {
+    "bytes": 980,
+    "sha256": "c0b7e06ef5aca0ba94c9b2d97f8a84ea77c2815744770fd5f982778555ee082f",
+    "version": 132352,
+    "code_slots": 24,
+    "code_limit": 98192,
+    "hash_bytes": 32,
+    "hash_type": 2,
+    "page_shift": 12,
+    "legacy_size_allowlist_fit": true,
+    "legacy_exact_digests_match": false,
+    "signature_or_trust_authentication": "NOT_CLAIMED",
+    "kernel_admission_changed": false
+  },
+  "Windows_full_regression_tests_passed": 366,
+  "original_migration_helper_and_all_old_profiles_unchanged": true,
+  "Apple_cache_or_image_uploaded": false,
+  "HFS_image_modified_by_this_slice": false,
+  "kernel_bootstrap_enabled": false,
+  "phone_access": false,
+  "ios_runtime": "NOT_RUN",
+  "flash_clearance": "BLOCKED"
+}

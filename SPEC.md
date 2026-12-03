@@ -1404,3 +1404,37 @@ rather than accepting formatter exit alone. Never preload a flasher or arbitrary
 program, alter global configuration, mount storage or execute external setup.
 Measure the same bounded native/formatter work before and after; retain batching
 only with exact independent-byte/fsck agreement and a material measured speedup.
+
+## Matched first-test bootstrap without a private-payload cloud upload
+
+The continuing matched-package work must not reuse the generator's fixed
+`ios26-userdata.hfs.img` or retarget its old migration helper. The accepted
+24B119 launch cache is 2,534,094 bytes; even compressed it does not fit a single
+bounded workflow input. Avoid a new large/private-input delivery service.
+
+Use a separate, explicitly named experimental-root profile: preinstall an
+original read-only diagnostic, its original launch job and a locally derived
+launch cache on a fresh derivative root. Preserve every original daemon entry,
+the original launch-cache length/shared handoff, source signature files and
+all source counterparts. Refuse existing owned destination paths. Do not invoke
+SystemAppMigrator, fabricate activation/setup state or change the old helper.
+
+The matched kernel may validate those three preinstalled regular files read-only
+before enabling the existing opt-in cache-loader argument handoff. Require
+explicit bootstrap/diagnostic arguments, the existing development-mode/HFS root
+guards, root ownership, exact modes/link counts/sizes and full SHA256 of actual
+vnode bytes. Missing, changed, short/error or mismatched data never marks ready.
+Use bounded buffers and the already pinned hash provider, with original native
+host positive/error/mutation tests and actual XNU compilation. An unconditional
+ready stub, signature bypass or claim of 24B119 migration compatibility is not
+an implementation. Preserve the baseline and both kernel-only derivatives.
+
+The helper may be compiled with the matched kernel on the existing free standard
+runner and delivered as a second small **encrypted-only** file beside the kernel,
+using the established age tool/recipient/private-PC-identity boundary. Keep the
+old single-kernel transfer untouched. Require exact two-file archive allowlisting,
+independent complete decryption/hash/type checks and fresh private outputs before
+local acceptance; no Apple cache/input is uploaded to the runner. Preserve all
+artifact size/privacy/no-additional-cost limits and delete only that new temporary
+artifact after verified delivery. Compiled/hash-bound components do not establish
+runtime, modern spawn-policy/signature compatibility or flash clearance.
