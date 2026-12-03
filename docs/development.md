@@ -2246,6 +2246,39 @@ Removing the observed type-9 marker predicate is detected by the unchanged
 native control; 348 Windows regressions pass. The unchanged WSL Python suite
 was not redundantly rerun.
 
+### Complete native root program
+
+`scripts/hfs-root-program.py` now joins the complete accepted namespace, numeric
+metadata and all five value-store indexes. Its explicit policy maps decoded
+ordinary data to uncompressed HFS data forks, preserves complete raw forks and
+inactive source attributes, retains original BSD flags and clears only the
+compression representation bit in the runtime field. Unknown flag/protection/
+FinderInfo/crypto/class/count/source/range/alias facts refuse. Source IDs remain
+separate from later HFS CNIDs; the old importer and 256-MiB JSON cap are untouched.
+
+The sole generated `/private/preboot/Cryptexes` now has a declared policy:
+inherit its measured OS parent's UID/GID/mode/four seconds and explicitly mark
+the record as generated. This does not invent an APFS counterpart or owner.
+The existing nanosecond sidecar remains authoritative; classic-second native
+metadata still has reduced runtime precision.
+
+Actual private compilation and independent full readback now pass for all
+**517,662 nodes / 491,798 source inodes / 485,862 ranges / 256,126 raw values**.
+The **76,004,859-byte** program references the already accepted
+**21,493,446,736 ordinary / 4,670,085,748 raw-fork bytes**, all 5,275 native
+hardlink groups and 25,857 aliases. Every original timestamp reconciles with the
+already accepted 41-byte exact-reconstruction projection. Eight focused tests
+and a runtime-compression-bit mutation pass.
+
+Private accepted pair: `root-native-program-01/complete/{program.bin,inputs.private.json}`.
+The descriptor has explicit host blob paths and stays private. Reviewed recipes:
+`out/experiments/compile-hfs-root-program.py` and `mutate-hfs-root-program.py`.
+See [native program evidence](evidence/2026-12-03-hfs-root-program.json) and the
+exact binary contract in SPEC.md. No source payload re-export/full-blob rehash,
+APFS query, HFS mutation or phone operation occurred. Next is native execution,
+complete populated-root readback and root-sized journal/matched boot/restore gates.
+All 356 Windows and 356 WSL Python regressions pass.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

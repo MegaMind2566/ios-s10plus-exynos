@@ -30,6 +30,9 @@ The separate [ResourceFork bridge](docs/evidence/2026-12-03-hfs-resource-fork-in
 now preserves a raw fork on the same backing inode without changing ordinary data.
 The [source-attribute bridge](docs/evidence/2026-12-03-hfs-inactive-source-attributes.json)
 preserves raw compression/symlink values under explicit inactive native names.
+The [complete native root program](docs/evidence/2026-12-03-hfs-root-program.json)
+now reconciles every planned node and stored value in 76 MB; execution into an
+HFS image is the next step, not an already completed root.
 
 The [numeric inode sidecar](docs/evidence/2026-12-03-root-inode-stats-03.json)
 now covers all **491,798 source inodes**, with every regular-file mode

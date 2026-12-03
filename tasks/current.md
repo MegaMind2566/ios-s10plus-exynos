@@ -2,6 +2,25 @@
 
 ## Latest execution handoff
 
+- Owner requests continuous progress through flash without milestone stops;
+  preserve all complete-package/live-layout/restoration gates and no-spend rules.
+  Complete native program now compiled and independently reconciled against
+  every plan/stat/value/time row: 517,662 nodes, 491,798 source inodes, 485,862
+  ranges, 256,126 raw attrs, 5,275 hardlink groups / 25,857 aliases.
+  Program 76,004,859 bytes, SHA256
+  `a57808faf5688e33ba9a7f715858918ecfc7290dc3946e20cb2c07777b567a63`.
+  Accepted private pair: `root-native-program-01/complete/{program.bin,inputs.private.json}`.
+  Compiler SHA256 `f40ed5edecf4b5a4cb730e8de51bcd80bc631b0706e051e0f668a4ec2553016b`.
+  Explicit decoded/native-fork/inactive-attr policy keeps source BSD flags and
+  clears only runtime compression bit; generated Cryptexes inherits measured
+  OS parent metadata, explicitly not an APFS record. All seconds match the
+  accepted exact-sidecar projection. Original sources/blob identities unchanged;
+  no repeated payload export/whole blob hash/APFS query/HFS or phone write.
+  Evidence: `docs/evidence/2026-12-03-hfs-root-program.json`; 8 focused tests and
+  compression-bit mutation pass; 356 Windows / 356 WSL regressions pass.
+  No background job remains active. Next: actual native program execution into
+  a fresh owned root image, full catalog/payload readback/root-sized journal,
+  matched bootstrap/kernel/loader/FD/BOOT and all live layout/locks/restore gates.
 - Native source-attribute layer PASS: 14 actual-library cases, five positive
   64-MiB images, exact native/raw value readback and all five read-only fsck/
   verifier checks. Raw decmpfs and symlink values use explicit inert project

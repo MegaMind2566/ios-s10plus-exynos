@@ -1312,3 +1312,50 @@ only the native has-attributes flag on the owning file/backing inode; leave
 ownership, dates, hardlink fields and both forks untouched. Refuse native stubs,
 wrong kinds, unobserved classes, active compression and malformed payloads.
 Check actual catalog/attribute records independently and retain the old importer.
+
+## Complete native root program, separate from the legacy importer
+
+The owner now explicitly requests continuous progress through the flash, without
+stopping at individual implementation milestones. Continue the existing sequence;
+only an indispensable owner action or a failed package/layout/restoration gate
+may block it. This does not authorize an incomplete kernel-only substitute,
+new spending, driver replacement, or weakening existing tests and integrity gates.
+
+Compile the accepted plan, numeric sidecar and five accepted value-store indexes
+into an original bounded native program. Keep all original inputs unchanged,
+750,000 nodes, 128-MiB input/output files, 16-GiB ordinary files, 64-GiB ordinary
+data, 512-MiB/8-GiB ResourceForks and one-MiB native read buffers. Bind every source
+identity as (component,inode); allocate HFS CNIDs later, never reuse those numbers.
+Require every node, regular alias, stat row, value range, expected attribute count,
+source-blob coverage and projected second to reconcile. Unknown kinds/names,
+extra/missing values, unsupported protection/flags/FinderInfo and crypto refuse.
+
+The explicit representation policy is
+`decoded-native-forks-inactive-attrs-parent-directory-v1`: clear only the source
+`UF_COMPRESSED` runtime representation bit after decoded content is selected;
+retain the original BSD flags in the program and authoritative sidecar. Preserve
+all raw values with the tested native fork/inactive-attribute APIs. Other flags
+are not silently cleared. For the sole generated `/private/preboot/Cryptexes`,
+deliberately inherit measured parent UID/GID/mode/four seconds and mark it as
+generated, not an APFS record. This is a declared construction policy, not a
+claim that the source contained that directory or that runtime metadata is exact
+to nanoseconds. Refuse any other unresolved generated path.
+
+Native program v1 is big-endian: 72-byte `>8s6I5Q` header (`B2LHFS01`, node/range
+widths 80/56, node/range/string counts, policy version 1 and five blob lengths);
+then 80-byte `>IIQBBH3I4I3IHH4I` nodes, 56-byte `>IIQQ32s` ranges and a bounded
+string arena. Blob IDs 0–4 are ordinary data, RF prefix, RF tail, embedded values,
+small decmpfs values. Nodes carry parent/canonical program indices, source inode/
+component/kind/mode/UID/GID/original BSD flags/four seconds/runtime flags, name/
+target offsets and lengths, data/RF/inactive-attribute range indices and generated
+policy marker. UINT32_MAX means absent; it is not an HFS CNID. ASCII leaf names
+are NUL-terminated in POSIX presentation; symlink target bytes are exact/no NUL.
+Ranges carry blob ID, zero reserved word, offset/length and complete SHA256.
+
+The compiler emits no HFS/host tree or source payload. Require focused RED/GREEN,
+mutation and complete independent program/input readback before accepted private
+names. Then feed the program to the actual native node/fork/attribute writer on
+fresh owned regular images, independently reconcile the populated root and
+root-sized journal, and build matched bootstrap/kernel/loader/FD/BOOT. All live
+identity/layout/capacity/locks and a concrete working restoration route remain
+mandatory before the conditionally authorized handset flash.
