@@ -1279,6 +1279,15 @@ No image body was downloaded again, no completed cryptex traversal repeated and
 no original failure/partial overwritten. Full ownership/xattr/content-copy
 fidelity and actual Journaled HFS+ construction still need separate evidence.
 
+The next host-only original fixture now succeeded: privately staged Ubuntu
+`mkfs.hfsplus` created HFSX on a fresh **64-MiB regular file**, and read-only
+fsck returned zero while preserving its full hash. The original inspector
+independently checked geometry and binary catalog comparison. Its **512-KiB**
+internal journal explicitly still **needs initialization**; no flags were
+cleared or initialized-journal claim made. See
+[actual host fixture](evidence/2026-12-03-hfsx-host-fixture-local-01.json).
+This establishes a local tool route, not a populated root or completed package.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

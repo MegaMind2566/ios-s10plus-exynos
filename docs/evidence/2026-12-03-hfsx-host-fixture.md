@@ -52,3 +52,23 @@ to leave the entire fixture hash unchanged; failures/partials remain private.
 
 Private package staging record:
 `out/experiments/ios27-userspace-filesystem-tooling-source-01/hfsprogs-private-staging.json`.
+
+## Actual host-only fixture
+
+The source-**1ccbcc3bf380da924aad5ed9dfcc1e43df623b0d** experiment now formatted
+only the new **67,108,864-byte regular file**, after ACL/containment/exclusive-
+identity and tool-hash checks. The host formatter returned zero without a mount
+or driver. The independent inspector observed matching primary/alternate HFSX
+headers, 4096-byte blocks/catalog nodes and actual binary catalog comparison.
+
+The fresh internal journal is **524,288 bytes**, not an assumed manual-default
+size, with **flags 5 (internal + need-init)** and a zero first sector. Read-only
+`fsck.hfsplus -f -n` returned zero with its known clean-output class and left the
+entire 64-MiB hash unchanged. See
+[reviewed native evidence](2026-12-03-hfsx-host-fixture-local-01.json).
+
+This demonstrates a local userspace formatting/checking route without global
+installation. It does **not** prove journal initialization/replay, a populated
+root, metadata/content copying, iOS execution or flash readiness. No journal
+flag or byte was modified to convert the need-init state into a false clean
+journal. All original Apple inputs and the handset remain unchanged.

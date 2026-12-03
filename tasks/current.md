@@ -108,10 +108,12 @@ No subagents unless the owner explicitly requests them.
    exist; json-c/OpenSSL development metadata is not advertised. Do not infer
    all runtime libraries absent or install globally. No root image exists yet.
    The official noble hfsprogs package is now privately checksum/ELF/notice
-   staged, not installed or executed. Seven original Python geometry fixtures
-   pass for `inspect-hfsx-fixture.py`; a real fresh 64-MiB host-only format/fsck
-   experiment is next. Newfs source explicitly leaves a journal needing init;
-   never claim an initialized clean journal from the header flag alone.
+   staged without installation. The original 64-MiB regular-file host fixture
+   now formatted as HFSX and passed read-only fsck with the entire hash unchanged.
+   Independent geometry/binary-catalog checks pass; the 512-KiB internal journal
+   still needs initialization (flags 5). No driver/mount/escalation/phone write
+   occurred. Full populated-root copying and journal initialization/replay still
+   need separate proof; never clear flags or relabel the blank file as iOS.
 3. Resolve live raw layout/FRP-KG and restoration transport before any write.
 
 ## Relevant host/tool limits
