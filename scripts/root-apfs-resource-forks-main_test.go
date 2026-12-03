@@ -5,9 +5,13 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
+
+	"github.com/blacktop/go-apfs/types"
 )
 
 func TestResourceForkCommandRequiresExactExplicitProfileAndFreshOutputs(t *testing.T) {
@@ -59,5 +63,24 @@ func TestResourceForkCommandBindsCatalogRequestsBeforeImageAccess(t *testing.T) 
 		if _, err := os.Lstat(path); !os.IsNotExist(err) {
 			t.Fatal("image refusal created output")
 		}
+	}
+}
+
+func TestResourceForkLookupRefusalRetainsOnlyBoundedScalarObservations(t *testing.T) {
+	records := types.FSRecords{
+		{Hdr: types.JKeyT{ObjIDAndType: uint64(types.APFS_TYPE_DSTREAM_ID)<<60 | 77}},
+		{Hdr: types.JKeyT{ObjIDAndType: uint64(types.APFS_TYPE_FILE_INFO)<<60 | 77}},
+		{Hdr: types.JKeyT{ObjIDAndType: uint64(types.APFS_TYPE_FILE_INFO)<<60 | 77}},
+	}
+	observation := forkLookupRefusal(records, errors.New("private lookup text"), true)
+	if !observation.LookupFailed || !observation.FextPresent || observation.RecordCount != 3 ||
+		observation.RecordTypes[6] != 1 || observation.RecordTypes[13] != 2 ||
+		observation.Error() != "resource_fork_extent_lookup_refused" {
+		t.Fatal("lookup refusal lost bounded scalar observations")
+	}
+	data, err := json.Marshal(observation)
+	if err != nil || strings.Contains(string(data), "private lookup text") ||
+		strings.Contains(string(data), "stream_id") || strings.Contains(string(data), "inode") {
+		t.Fatal("diagnostic exposed request identity or library error text", err)
 	}
 }

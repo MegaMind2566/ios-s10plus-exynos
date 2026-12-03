@@ -24,11 +24,31 @@ type forkImage struct {
 	path   string
 }
 
+type resourceForkLookupObservation struct {
+	LookupFailed bool       `json:"lookup_failed"`
+	RecordCount  int        `json:"record_count"`
+	RecordTypes  [16]uint64 `json:"record_type_counts"`
+	FextPresent  bool       `json:"fext_tree_present"`
+}
+
+func (*resourceForkLookupObservation) Error() string {
+	return "resource_fork_extent_lookup_refused"
+}
+
+func forkLookupRefusal(records types.FSRecords, lookupErr error, fextPresent bool) *resourceForkLookupObservation {
+	observation := &resourceForkLookupObservation{
+		LookupFailed: lookupErr != nil, RecordCount: len(records), FextPresent: fextPresent}
+	for _, record := range records {
+		observation.RecordTypes[uint8(record.Hdr.GetType())&15]++
+	}
+	return observation
+}
+
 func (source *forkImage) extents(streamID uint64) ([]streamExtent, error) {
 	records, err := source.tree.GetFSRecordsForOid(source.device, source.root,
 		types.OidT(streamID), types.XidT(^uint64(0)))
 	if err != nil || len(records) > 256 {
-		return nil, errors.New("resource_fork_extent_lookup_refused")
+		return nil, forkLookupRefusal(records, err, source.fext != nil)
 	}
 	hasExtents := false
 	for _, record := range records {
@@ -166,6 +186,10 @@ func runResourceForks(args []string) (map[string]any, error) {
 		extents, err := source.extents(request.StreamID)
 		if err != nil {
 			report["completed_records"] = number
+			var observation *resourceForkLookupObservation
+			if errors.As(err, &observation) {
+				report["extent_lookup_observation"] = observation
+			}
 			return report, err
 		}
 		digest, err := copyResourceForkStream(source.device, io.MultiWriter(blob, blobHash),

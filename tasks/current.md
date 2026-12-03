@@ -18,6 +18,14 @@
   Exactly 2,434 requests remain. Do not reread/re-export OS forks. Next: one exact
   failed-request lookup/count/Fext-presence diagnostic, with every guard intact.
   Evidence: `docs/evidence/2026-12-03-resource-fork-refusal-01.json`.
+- Exact failed-request diagnosis completed with unchanged predicates:
+  **2,067 FILE_INFO / zero filesystem extents**, lookup-error false, Fext present.
+  **13 native tests** and scalar mutation pass; zero value bytes were written.
+  All source and prefix/request hashes match. No background job remains active.
+  Receipt: `out/experiments/ios27-apfs-resource-forks-build-02/result.json`;
+  evidence: `docs/evidence/2026-12-03-resource-fork-lookup-diagnostic.json`.
+  Next: RED/GREEN Fext namespace selection with missing/error/count/identity
+  refusals intact, one exact-value control, then only the 2,434-value tail.
 - Numeric source execution: `b31d73c`, metadata collection
   **accepted** for all **491,798** source inodes; no job remains active.
   Exactly 3,775 tail inodes were newly read, preserving all 488,023 prefix rows.

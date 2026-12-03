@@ -1773,6 +1773,19 @@ This is a concrete namespace/API lead, not permission to increase the 256-record
 cap or ignore a record class. First retain bounded scalar observations of only
 the failed request and distinguish an API error from a record-count refusal.
 
+The unchanged-predicate one-request diagnostic now reproduces the failure with
+**2,067 FILE_INFO records, zero filesystem extent records, no lookup API error,
+and a present Fext tree**. No value byte was written. All source SHA384s and
+original prefix/request hashes still match. The instrumented build passes
+13 native controls and a scalar-observation mutation.
+See [actual bounded diagnosis](evidence/2026-12-03-resource-fork-lookup-diagnostic.json).
+
+The next correction must select the actual extent namespace, not raise the
+metadata count or filter away FILE_INFO. Test Fext preference and fail-closed
+missing/error/foreign/over-budget mappings, preserving the filesystem branch's
+original 256-record guard. Validate the exact failed value before a tail-only
+continuation and a clearly identified prefix/tail collection.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

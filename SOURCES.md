@@ -611,6 +611,15 @@ symlink hash uses that same rule, preserving the original raw embedded digest
 separately. The header's declared compression type is an observation, not an
 accepted codec or permission to discard a ResourceFork.
 
+For the full-fork refusal, the same pin's `reader.go:531` selects the physical
+extent tree whenever `extentRoot` is present. Its legacy
+`apfs.go:resourceForkExtents` also permits Fext fallback after a filesystem lookup
+error. This project's first large-fork adapter instead stopped on the wrong
+filesystem-record count before querying Fext. The actual failed request returns
+2,067 FILE_INFO and no filesystem extents, with Fext present; counts do not
+export/verify variable hash bytes or any APFS seal. A tested namespace correction
+must keep every per-tree count, identity, flag, crypto and geometry bound.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party
