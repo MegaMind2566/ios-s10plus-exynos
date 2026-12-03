@@ -5,8 +5,8 @@
 - Latest owner steering: **proceed through the flash**. This does not bypass the
   complete matched-package/live-layout/restoration gates. No partition write or
   phone mode change has occurred.
-- Latest source commit before this handoff: `070868b`. Working code: **308 Python
-  tests** on Windows and WSL. Native raw-stream/inventory/counter/inode and
+- Latest source commit before this handoff: `47bbd06`. Working code: **308 Python
+  tests** on Windows, WSL and the actual macOS runner. Native raw-stream/inventory/counter/inode and
   DeviceTree/identity C test sets remain separate.
 - Actual two raw ResourceFork streams (1552 / 263751 bytes) passed independent
   output hash/length readback in `ios27-apfs-attribute-streams-local-01`. They
@@ -90,8 +90,13 @@
   guards on macOS; WSL reproduced this. Tests now isolate those boundaries and
   add host-refusal/drive controls; the decoder's operating guards are unchanged.
   Full **308-test** suites pass on Windows and WSL; host-gate mutation is caught.
-  Next: source-identified manual native compile/sign/inspection follow-up,
-  without binary export/execution.
+  Follow-up **47097112495**, source `47bbd06`, passed 308 native tests and
+  actual compilation/ad-hoc signing/inspection: 69,200-byte arm64e diagnostic,
+  SDK 27.1/minimum iOS 27.0. Binary not exported, delivered or executed;
+  migration/bootstrap remain disabled. No background job is active.
+  Next: actual N104 loader staging/build without enabling userspace.
+  Old Basecore/MIPI directories also resolve to the enclosing project rather
+  than independent Git roots; do not trust them as clean pinned checkouts.
   See `docs/evidence/2026-12-03-n104-source-integration.md`.
 - Detailed historical checkpoints follow.
 

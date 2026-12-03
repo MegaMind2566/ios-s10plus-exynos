@@ -1,0 +1,51 @@
+{
+  "scope": "owned-read-only-ios27-diagnostic-native-build",
+  "workflow_run_id": 47097112495,
+  "source_commit": "47bbd06711c39d2a0131ae0242f24fae250ec4c0",
+  "conclusion": "success",
+  "native_python_tests_passed": 308,
+  "status": "OWNED_IOS27_DIAGNOSTIC_COMPILED_SIGNED_INSPECTED_NOT_EXECUTED",
+  "commands": [
+    {"phase": "diagnostic_compile", "exit_status": 0},
+    {"phase": "diagnostic_sign", "exit_status": 0},
+    {"phase": "diagnostic_verify", "exit_status": 0}
+  ],
+  "source_sha256": {
+    "b2l-ios27-profile.h": "8fe3226e55a8e8843d86a692e65b36e9b149583a027ce9b08f0c55b4feeb487c",
+    "b2l-ios27-runtime-identity.h": "a2828efd9aaa4315be811bb5dd4043d18b1cf9d6643351de97e497c779ef3dfc",
+    "ios27-runtime-diagnostic.m": "e32ee42d5cb8a54f084933c4962bd55e09a1a2212c124346320f3532e5b8c499"
+  },
+  "loading_contract": {
+    "bytes": 69200,
+    "sha256": "70dd6dd0f12140981f129b8be9b2a66df70de24dd91befdb915d0ed3f83a6c7e",
+    "file_type": 2,
+    "cpu_subtype": "ARM64E",
+    "load_command_count": 22,
+    "load_command_bytes": 1952,
+    "segment_count": 5,
+    "platform": 2,
+    "minimum_os": "27.0.0",
+    "sdk": "27.1.0",
+    "loads_expected_dyld": true,
+    "dylib_load_count": 4,
+    "links_libSystem": true,
+    "chained_fixups_present": true,
+    "code_signature_bytes": 416,
+    "signature_verified": false,
+    "unixthread_command_count": 0,
+    "thread_state_decoded": false,
+    "execution": "NOT_RUN",
+    "abi_compatibility": "NOT_CHECKED",
+    "flash_clearance": "BLOCKED"
+  },
+  "arm64e_subtype_including_ABI_bits": 2147483650,
+  "ad_hoc_codesign_verify_exit_status": 0,
+  "Apple_signature_authentication_claimed": false,
+  "executed": false,
+  "native_migration_invoked": false,
+  "binary_exported": false,
+  "bootstrap_enabled": false,
+  "phone_access": false,
+  "flash_clearance": "BLOCKED",
+  "observed_at_utc": "2026-12-03T11:35:38.316436+00:00"
+}

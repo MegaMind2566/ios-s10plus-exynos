@@ -56,8 +56,20 @@ No tests or assertions were removed/skipped. Added real non-Windows refusal and
 drive/UNC controls bring the full suite to **308**, passing on Windows and WSL.
 Removing the host gate in an in-memory mutation is caught by the new test.
 Raw failure/reproduction logs remain private. Native compilation is still NOT RUN
-pending a source-identified follow-up; see the separate
+at that checkpoint, pending a source-identified follow-up; see the separate
 `2026-12-03-diagnostic-native-01.json` failure record.
+
+The follow-up **47097112495**, source
+`47bbd06711c39d2a0131ae0242f24fae250ec4c0`, passed all **308 native Python tests**,
+actual iPhoneOS SDK 27.1 compilation, ad-hoc signing and native signature
+verification. Its 69,200-byte owned Mach-O has arm64e subtype/ABI bits
+`0x80000002`, iOS minimum 27.0, five segments and 22 load commands, expected dyld/
+libSystem linkage and a 416-byte signature. SHA256:
+`70dd6dd0f12140981f129b8be9b2a66df70de24dd91befdb915d0ed3f83a6c7e`.
+The parser's `signature_verified: false` is retained: it does not authenticate
+signatures. The separate native command verified an **ad-hoc**, not Apple, signature.
+The binary was neither exported nor executed; it is not locally delivered or
+an accepted runtime helper. See `2026-12-03-diagnostic-native-02.json`.
 
 Full root copying, journal handling, private API compatibility, matched kernel/
 loader/root packaging and hardware restoration/write gates remain open.

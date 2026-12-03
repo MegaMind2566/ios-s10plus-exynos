@@ -1368,6 +1368,13 @@ Reproduce with `python -m unittest discover -s tests`; no fixtures fetch keys or
 execute a decoder. The manual `ios27-diagnostic-build.yml` follow-up must still
 compile/sign/inspect the actual arm64e diagnostic without execution or export.
 
+That follow-up, **47097112495**, source `47bbd06`, has now passed all 308 tests
+on the actual macOS runner and compiled/signed/inspected the real **69,200-byte
+arm64e** diagnostic. The iPhoneOS SDK is 27.1; deployment minimum is 27.0.
+The native ad-hoc signature check passed. The file stayed on the ephemeral runner:
+no delivery, execution, migration, bootstrap enablement or Apple trust follows.
+See [native result](evidence/2026-12-03-diagnostic-native-02.json).
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

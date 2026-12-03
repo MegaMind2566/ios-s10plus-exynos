@@ -14,6 +14,11 @@ are now [privately verified](docs/evidence/2026-12-03-ios27-root-input-set.json)
 decryption and unchanged manifest references for OS/SystemOS. No populated HFS
 root, matched bootstrap-enabled BOOT, iOS runtime or flash clearance exists.
 
+Measured N104 software traits now pass real DeviceTree host controls. The separate
+[read-only diagnostic](docs/evidence/2026-12-03-n104-source-integration.md) compiled,
+was ad-hoc signed and inspected natively; **308 Python tests** pass on the runner.
+Neither it nor iOS has been executed, and no new matched BOOT/root exists.
+
 The owner reports stock firmware, an unlocked bootloader and **Download/Odin
 mode**, correcting the earlier recovery description. The initial Windows query
 found Samsung USB interfaces and ADB found no transport. A later
