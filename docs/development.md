@@ -2210,6 +2210,42 @@ Removing the scan-failure poisoning is caught by the unchanged native control;
 348 Windows Python regressions pass. The unchanged WSL Python suite was not
 redundantly repeated for this native-only slice.
 
+### Inactive source attributes, not active compression
+
+The measured attribute conversion now has a native primitive,
+`scripts/hfs-source-attrs.{c,h}`. It hashes complete raw values before insertion,
+refuses overwrites/active compression/unknown classes and checks actual inline
+B-tree capacity. It preserves the exact raw decmpfs value under
+`org.beyond2lte.source.decmpfs`, and the exact APFS symlink value (including its
+optional terminal NUL) under `org.beyond2lte.source.symlink`. Original names,
+flags and hashes stay in the authoritative private source sidecars. These are
+**deliberately renamed inactive attributes**, not original runtime names or
+active compression. ResourceForks use their separate native-fork bridge.
+
+The root compiler must explicitly convert only `UF_COMPRESSED` to decoded-data
+representation, retain the original flags in those sidecars and reject unknown
+flags/classes. This helper itself does not clear source flags. It verifies
+raw header magic/type/decoded length, and directly matches type-9 ordinary bytes
+or symlink target bytes against the already written native data fork. Types
+4/14 retain only their exact raw headers; no type-14 decoder is added or claimed.
+
+All **14 actual-library controls** pass, including five positive 64-MiB images
+(4/9/14, symlink without/with terminal NUL). Independent raw attribute-record
+checks match every value; only the native has-attributes catalog flag changes.
+Both forks' physical payloads, ownership/dates, hardlink fields/threads and
+JIB/journal remain unchanged. All five positives pass read-only fsck/repaired
+verification with unchanged hashes. Wrong hash/header/type/size/marker/data,
+native stub/wrong kind/active compression/name/overwrite and capacity cases
+refuse. No Apple input or existing content store was accessed.
+Evidence: [inactive source attributes](evidence/2026-12-03-hfs-inactive-source-attributes.json).
+Private recipes are `out/experiments/{build,run,mutate}-hfs-source-attrs.py`;
+accepted positives are under `hfs-source-attrs-control-01/complete/`. Full input
+joining, generated Cryptexes parent metadata, whole-root copying, root-sized
+journaling, matched bootstrap and all live layout/restoration gates remain.
+Removing the observed type-9 marker predicate is detected by the unchanged
+native control; 348 Windows regressions pass. The unchanged WSL Python suite
+was not redundantly rerun.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

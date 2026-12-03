@@ -1296,3 +1296,19 @@ unchanged ordinary data/metadata, wrong-fork/compression/overwrite refusals and
 digest/sink failure. Check serialized resource extents and actual bytes with an
 independent reader, then read-only fsck/verifier. Do not silently apply decmpfs
 metadata to decoded data or treat this bridge as a complete compression policy.
+
+For the measured attribute classes, preserve raw decmpfs/symlink bytes in native
+HFS inline attributes under explicit inert names
+`org.beyond2lte.source.decmpfs` / `org.beyond2lte.source.symlink`. Original names,
+flags and hashes remain in the authoritative private source sidecars; this is a
+reversible representation mapping, not unchanged native xattr names. ResourceForks
+remain native complete forks. Never install active `com.apple.decmpfs` metadata
+on decoded ordinary data or enable `UF_COMPRESSED`; the eventual root compiler
+must record that representation conversion explicitly and reject unknown classes.
+Require source SHA256 before attribute insertion, no overwrite, actual B-tree
+inline-record capacity, matching decoded file length/known raw header, and
+byte-exact native symlink/type-9 payload agreement. Attribute insertion may set
+only the native has-attributes flag on the owning file/backing inode; leave
+ownership, dates, hardlink fields and both forks untouched. Refuse native stubs,
+wrong kinds, unobserved classes, active compression and malformed payloads.
+Check actual catalog/attribute records independently and retain the old importer.

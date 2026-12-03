@@ -2,6 +2,20 @@
 
 ## Latest execution handoff
 
+- Native source-attribute layer PASS: 14 actual-library cases, five positive
+  64-MiB images, exact native/raw value readback and all five read-only fsck/
+  verifier checks. Raw decmpfs and symlink values use explicit inert project
+  names, not original runtime xattr names; original names/flags remain in source
+  sidecars. No compression enabled, no type-14 codec support claimed.
+  Source/hash/type/decoded-length/type-9/symlink-byte/inline-capacity guards hold;
+  only native has-attributes catalog flag changes. Both physical forks, source
+  metadata, hardlink fields/threads/JIB/journal stay unchanged.
+  Accepted private images: `hfs-source-attrs-control-01/complete/`.
+  Evidence: `docs/evidence/2026-12-03-hfs-inactive-source-attributes.json`.
+  Type-9 marker mutation detected; 348 Windows regressions pass. No redundant
+  full WSL Python repeat. No background job remains active.
+  Next is complete-root index/metadata joining and compact driver input, explicit
+  generated-parent policy, then actual root writing/journal/matched boot/restore.
 - Essential native ResourceFork bridge now PASS: independent raw catalog/
   physical bytes, actual write/reopen/both hardlink paths and read-only fsck/
   verifier agree for a 2,097,183-byte generated raw value. Full ordinary data,

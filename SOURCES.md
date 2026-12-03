@@ -727,6 +727,15 @@ confirms the `openRawFile`/`allocate` ownership API; the selected fork's actual
 resource/data selection and serialization were inspected directly and exercised
 with independent physical readback. This is not a full-image compression policy.
 
+The inactive source-attribute bridge uses the same pin's `xattr.c:setAttribute`
+inline-record API and `hfsplus.h` attribute key/data layouts. Attribute values
+remain exact, while the two explicitly renamed native keys are original project
+policy, **not** Apple-defined aliases or unchanged runtime names. `kHFSHasAttributesMask`
+is the native catalog-presence flag, not `UF_COMPRESSED`; the latter and the
+active `com.apple.decmpfs` name are refused. Type-4/type-14 fixed headers are
+preserved, not decoded. Actual native/raw/fsck controls do not establish type-14
+decoder support, whole-root source reconciliation or runtime compatibility.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party
