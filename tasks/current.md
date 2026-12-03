@@ -11,6 +11,12 @@
   All 229,736 regular permission records and complete source hashes reconcile.
   Values of 256,126 xattrs and HFS conversion/journal/integration remain pending.
   Evidence: `docs/evidence/2026-12-03-root-inode-stats-03.json`.
+- Latest attribute execution `47d2476` also passed: **217,095 inodes / 256,126
+  descriptors**, only decmpfs/ResourceFork/symlink names; all 2,715 link references
+  and complete source hashes reconcile. No job remains active.
+  Exactly 1,771 unread decmpfs streams are at most 2,065 bytes; large ResourceForks
+  remain unread and the original one-MiB stream guard is unchanged.
+  Evidence: `docs/evidence/2026-12-03-root-xattr-catalog-01.json`.
 - Earlier source commit before the root continuation: `a0d5273`. New root namespace
   composer has eight original fixtures; full Windows and WSL suites now pass
   **316 tests**. Earlier 308-test macOS and native raw-stream/inventory/counter/
@@ -285,6 +291,17 @@
   `root-xattr-catalog-01`, bounded image observation and independent all-row/
   symlink/source readback. This has NOT RUN at the build checkpoint; no job is
   active. Stream values and conversion policy remain unaccepted.
+- Source-`47d2476` catalog image observation/readback **completed successfully**.
+  Accepted private `root-xattr-catalog-01/catalog.jsonl`: **69,333,005 bytes**,
+  SHA256 `f33b04e5a8ee48bd88a0b93d17e0dceff736b29f90d8064716fabb9e57a50f91`.
+  The only names are 214,380 decmpfs / 39,031 ResourceFork / 2,715 symlink;
+  no other attribute names. Embedded compression types are 4:36,597 / 9:173,578 /
+  14:2,434. Remaining 1,771 decmpfs streams have max size 2,065 bytes; ResourceFork
+  max is 256,771,285 bytes and those large values remain unread. All original
+  source/numeric/content identities remain unchanged. No background job is active.
+  Next: recover only small decmpfs streams under unchanged one-MiB/256-extent
+  data-copy guards, then prove per-inode compression/fork policy; no large-fork
+  exception or inferred full-value/HFS/copy acceptance.
 - Detailed historical checkpoints follow.
 
 ## Goal and constraints

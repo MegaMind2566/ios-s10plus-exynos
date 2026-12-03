@@ -1664,6 +1664,26 @@ reference and rehash all source images before accepting a catalog name.
 This image run has NOT RUN at the build checkpoint. Full values, compression/
 fork policy, HFS writer/journal and complete bootstrap integration remain open.
 
+The source-`47d2476` image run now **passes** every catalog/request/link check.
+Accepted private `root-xattr-catalog-01/catalog.jsonl` is **69,333,005 bytes**,
+SHA256 `f33b04e5a8ee48bd88a0b93d17e0dceff736b29f90d8064716fabb9e57a50f91`.
+All 256,126 names classify as decmpfs (214,380), ResourceFork (39,031) or symlink
+(2,715), with **zero other names**. All embedded link hashes match the inventories.
+All complete source SHA384s match before/after; accepted numeric/content files
+remain unchanged.
+
+Of the compression headers, **212,609 embedded** observations are type 4 (36,597),
+type 9 (173,578) and type 14 (2,434). The remaining **1,771** decmpfs values are
+stream-backed, with a measured maximum of **2,065 bytes**. Their headers/values
+are still unread; the catalog does not infer a codec for them. The largest
+ResourceFork is **256,771,285 bytes**, well above the old one-MiB stream copier's
+limit; that guard is unchanged and no such large fork was read here.
+Next a separately bounded small-decmpfs-value batch can reuse the existing
+one-MiB/256-extent copier unchanged, selecting no ResourceFork and no ordinary
+file. Classification of all compression/fork relationships and explicit HFS
+conversion remain separate from descriptor acceptance.
+See [actual catalog evidence](evidence/2026-12-03-root-xattr-catalog-01.json).
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the
