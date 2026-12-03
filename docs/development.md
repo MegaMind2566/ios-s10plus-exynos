@@ -1617,6 +1617,27 @@ conversion, faithful HFS copying, real journal initialization/replay or bootstra
 readiness. Both earlier failed batches remain retained.
 See [complete numeric evidence](evidence/2026-12-03-root-inode-stats-03.json).
 
+The original streaming `scripts/ios27-root-metadata-audit.py` now examines only
+that accepted table, without another APFS query. Five RED/GREEN controls, an
+exact-integer mutation and the full **321-test** Windows suite pass. Complete
+table hash/readback and identity checks pass.
+
+The actual conversion demand is narrower than a generic APFS importer:
+**217,095 inodes bear 256,126 xattrs**, with 214,380 compression observations,
+39,031 ResourceFork observations and 2,715 remaining attributes. Counts alone
+do not establish those remaining names or any value/storage policy.
+Observed BSD flags are only zero and `0x20`; protection-class fields are all
+zero, and selected xfield types are only name/data-stream. These are observations,
+not permission to discard APFS semantics. No FinderInfo field was present.
+
+All observed timestamps fit classic HFS's structural seconds range, but
+subseconds occur in 2,959 create, 43,539 modification, 487,999 change and
+2,959 access values. A later mapping must explicitly account for that precision
+loss and preserve this original table; the audit performs no conversion.
+See [count-only demand evidence](evidence/2026-12-03-numeric-conversion-demand.json).
+Next inspect names/value descriptors only for the 217,095 xattr-bearing inodes,
+binding counts to the accepted table and namespace facts to the original requests.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

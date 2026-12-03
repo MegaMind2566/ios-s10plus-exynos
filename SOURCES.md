@@ -596,6 +596,13 @@ preserved. This is measured descriptor/mapping agreement, not independent
 verification of variable digests or a universal newer APFS format rule.
 See [actual numeric collection](docs/evidence/2026-12-03-root-inode-stats-03.json).
 
+The same unchanged `types/j.go` names internal bits 14/15/18 as has-resource-fork,
+no-resource-fork and has-uncompressed-size, and BSD bit 5 as compression. Those
+are the only measured internal/BSD bits in the accepted numeric collection.
+`types/xf.go` identifies the observed xfield types 4/8 as name/data-stream.
+These source names guide an explicit conversion policy; they do not prove
+unexported xattr contents or authorize silently stripping metadata.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party

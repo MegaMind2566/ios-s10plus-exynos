@@ -973,3 +973,20 @@ and full source hashes. Only a successful control may precede the already
 specified tail-only run in a fresh batch. Keep the 128-MiB outputs, source and
 prefix preservation, privacy and no-phone rules. Emit an explicit v3 schema;
 geometry/Fext agreement does not export digest bytes or verify any APFS seal.
+
+## Conversion-demand audit of accepted numeric rows
+
+Before deciding HFS flag/time/xfield policies or value-export requests, inspect
+only the accepted hash-bound numeric collection, not the APFS prefix again.
+An original streaming audit may retain aggregate component/kind/xattr counts,
+bounded raw flag/protection/type histograms, set-bit frequencies and raw-time
+precision/range observations. Keep exact integer parsing, 750,000 rows,
+128-MiB input and 64-KiB line bounds; limit each histogram to 1,024 distinct
+values. Detect duplicate identities and malformed/inconsistent rows.
+
+The HFS 8-bit owner/8-bit admin storage mask and classic 1904-second date range
+are structural observations, not permission to discard bits/subseconds or adopt
+a conversion mode. Expose unsupported bits explicitly. Keep identifiers,
+FinderInfo and original timestamps private. Require original RED/GREEN tests and
+full input-hash/readback before a sanitized count-only receipt. This audit applies
+no metadata, reads no Apple data file and grants no HFS/flash clearance.

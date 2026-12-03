@@ -263,6 +263,16 @@
   this accepted table, then bounded value export and explicit HFS policy/journal
   and copier acceptance. Do not query the full numeric prefix again.
   Receipt: `out/experiments/ios27-root-inode-stats-03/result.json`.
+- Accepted-table-only conversion-demand audit now passes five focused tests,
+  exact-integer mutation and all **321 Windows Python tests**, with zero APFS
+  queries. Source/table readback is verified. Actual flags are BSD 0/0x20,
+  internal bits 14/15/18; raw protection fields are all zero, xfields are only
+  name/data-stream, and no FinderInfo was present. All seconds fit classic HFS,
+  but subsecond loss would affect 2,959 create / 43,539 mod / 487,999 change /
+  2,959 access observations. No conversion policy is accepted by this audit.
+  Exactly **217,095 xattr-bearing inodes** need a name/value-descriptor catalog.
+  Counts alone do not classify the 2,715 attributes beyond decmpfs/ResourceFork.
+  Evidence: `docs/evidence/2026-12-03-numeric-conversion-demand.json`.
 - Detailed historical checkpoints follow.
 
 ## Goal and constraints
