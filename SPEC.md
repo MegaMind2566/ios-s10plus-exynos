@@ -1359,3 +1359,28 @@ fresh owned regular images, independently reconcile the populated root and
 root-sized journal, and build matched bootstrap/kernel/loader/FD/BOOT. All live
 identity/layout/capacity/locks and a concrete working restoration route remain
 mandatory before the conditionally authorized handset flash.
+
+The native executor must validate program framing and complete SHA256 before
+mutating only a fresh exclusively created regular-file image. Retain all earlier
+node/fork/attribute checks. Emit a separate private per-node native CNID map for
+independent catalog/thread/chain/metadata/payload reconciliation. Refusal or scan
+failure never accepts a partial or resumes it. Require preallocated catalog and
+attribute capacity before population, rather than relying on unverified metadata
+tree expansion; preserve the old library and legacy importer.
+
+The next complete-root template is a fresh **32-GiB local regular file**, not a
+device capacity or flash claim. Use the already pinned private formatter,
+case-sensitive HFSX, 4096-byte blocks/nodes, initial catalog/attribute clumps of
+512 MiB each, 32-MiB extent metadata and a 16-MiB internal journal. The actual
+540.1 formatter refuses the newer manual's `-I`; its checked `-c`/`-N` path
+reports the required initial sizes. Keep that refusal and verify actual geometry
+before population; do not lower the writer's preallocation guard.
+
+A separate fixed 16-MiB empty-root journal header profile may reuse only the
+tested checksum algorithm; do not expand the original 64-MiB inert fixture
+profile. Require a fully zero original ring and exact in-volume JIB/journal file
+mapping, durable 512-byte header write/readback and complete zero-tail checking
+before changing need-init to initialized. Bind the nonzero 24-bit sequence
+separately because the pinned checksum excludes it. Read-only fsck/repaired
+verification must accept the empty initialized template with unchanged full hash.
+No general/wrapped transaction replay or kernel crash-durability claim follows.

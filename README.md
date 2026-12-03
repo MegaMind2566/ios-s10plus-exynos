@@ -33,6 +33,9 @@ preserves raw compression/symlink values under explicit inactive native names.
 The [complete native root program](docs/evidence/2026-12-03-hfs-root-program.json)
 now reconciles every planned node and stored value in 76 MB; execution into an
 HFS image is the next step, not an already completed root.
+The [native executor](docs/evidence/2026-12-03-hfs-root-writer.json) now passes
+six combined inert-image controls. The 32-GiB formatter attempt timed out;
+that partial is retained and is not an accepted root.
 
 The [numeric inode sidecar](docs/evidence/2026-12-03-root-inode-stats-03.json)
 now covers all **491,798 source inodes**, with every regular-file mode

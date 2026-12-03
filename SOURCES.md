@@ -736,6 +736,19 @@ active `com.apple.decmpfs` name are refused. Type-4/type-14 fixed headers are
 preserved, not decoded. Actual native/raw/fsck controls do not establish type-14
 decoder support, whole-root source reconciliation or runtime compatibility.
 
+Native complete-program execution reuses those same inspected HFS APIs and exact
+endian-fixed private archive. The independent raw HFSX reader uses the pinned
+format layouts, not that archive's readback, and reconciles every allocation bit
+and native thread/chain on six inert programs. This still is not full-root proof.
+
+The pinned Apple `newfs_hfs/newfs_hfs.8` describes separate `-I` initial sizes,
+but the actual private Ubuntu 540.1 formatter **refuses that newer option**.
+Its own allowlisted `-c`/`-N` execution reports the required initial clumps.
+The first actual 32-GiB format timed out and is unaccepted; no newer-manual
+assumption is substituted for native geometry. The separate 16-MiB empty-header
+profile reuses the already tested checksum, explicitly binding its excluded
+sequence field. It supplies no general/wrapped replay or kernel durability proof.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party

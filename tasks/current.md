@@ -2,6 +2,29 @@
 
 ## Latest execution handoff
 
+- Native root executor now PASS on six actual 64-MiB inert programs: combined
+  paths/threads/metadata/data/RF/inactive attrs, cross-component IDs, generated
+  directory policy, empty data, >one-MiB payloads and largest 2,065-byte tag split.
+  Complete independent raw readback includes all payloads, native chains,
+  nonoverlapping extents, full allocation bitmap and parent/volume counters.
+  All six read-only fsck/verifier checks pass with unchanged image hashes.
+  Ten malformed/digest refusals and existing-output refusal hold. Preallocation
+  guard refuses before mutation and its weakening mutation is detected.
+  Native build `hfs-root-writer-build-02`, binary SHA256
+  `525d3fd0c835851454e5170400995cc94b5fea8e02a990d19c89f8cda2a7d8ee`.
+  Evidence: `docs/evidence/2026-12-03-hfs-root-writer.json`.
+  Full 32-GiB template attempt `root-native-template-01` FAILED at formatter
+  timeout 300s/exit124; no journal init or full population ran. Retain the
+  partial/logs; do not retry unchanged or weaken metadata capacity requirements.
+  No-create `root-formatter-plan-01` refused unsupported `-I`; plan-02 using
+  supported `-c` verifies 512-MiB cat/attr, 32-MiB extents and 16-MiB journal.
+  Fixed root-journal header helper passes four tests; Windows suite now360.
+  WSL native virtual free space is NOT backed by enough C: free capacity (~8.7GB).
+  Direct D: small I/O is a measured bottleneck (360-directory upper timing ~39.6s).
+  Next: bounded original regular-file writeback I/O batching, instrumented
+  before/after controls, then fresh template/root population without a root
+  filesystem move, new mount, paid service, old partial reuse or phone write.
+  No background job remains active.
 - Owner requests continuous progress through flash without milestone stops;
   preserve all complete-package/live-layout/restoration gates and no-spend rules.
   Complete native program now compiled and independently reconciled against

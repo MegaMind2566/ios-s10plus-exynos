@@ -2279,6 +2279,51 @@ APFS query, HFS mutation or phone operation occurred. Next is native execution,
 complete populated-root readback and root-sized journal/matched boot/restore gates.
 All 356 Windows and 356 WSL Python regressions pass.
 
+### Native complete-program execution and the real formatting timeout
+
+The actual native program executor now exists in `hfs-root-writer.{c,h}`, with
+the host-only `hfs-root-copy.c` entry point. It checks the complete program
+digest before mutation, preserves all tested primitive guards, preflights
+metadata-tree capacity, writes only fresh O_EXCL regular outputs and emits a
+private `B2LCNID1` map (12-byte header plus big-endian per-node native IDs).
+Source/blob paths are explicit caller arguments, never firmware-derived host
+paths. A successful exit remains READBACK_PENDING, never a flashable-image claim.
+
+Six real 64-MiB inert programs now pass combined native construction, independent
+raw node/thread/metadata/data/RF/inactive-xattr hashes, genuine hardlink chains,
+the **entire allocation bitmap** and nonoverlapping extents, every parent/volume
+count and unchanged complete journal. All six pass read-only fsck/repaired
+verification with unchanged full hashes. Cases include identical inode numbers
+from different components, generated parent inheritance, empty data, 2,097,183-byte
+data/RF and two 2,065-byte tags forcing an attribute leaf split. Ten malformed/
+digest cases and existing-output attempts refuse. Insufficient catalog reserve
+refuses before changing any image byte; weakening that guard is detected.
+See [native writer evidence](evidence/2026-12-03-hfs-root-writer.json).
+
+Recipes/readers remain private in `out/experiments/{build,run}-hfs-root-writer.py`,
+`extra-hfs-root-writer-controls.py`, `hfs-raw-reader.py` and
+`verify-hfs-root-program.py`. Build-01 missing-symbol RED and build-02 actual
+GREEN are retained; all existing primitives and the legacy importer are unchanged.
+All 360 Windows working-tree Python regressions pass.
+
+The next 32-GiB template has declared 512-MiB initial catalog/attribute metadata,
+32-MiB extent metadata and a 16-MiB journal. The actual old formatter refuses
+the newer manual's `-I`, while its checked `-c`/`-N` path reports exactly those
+initial sizes. Its first real format hit the 300-second timeout (exit 124):
+`root-native-template-01` remains an unaccepted retained partial. Journal
+initialization and root population were NOT RUN. The separate
+`hfs-root-journal.py` fixed-size empty-header profile passes four controls; its
+sequence is explicitly bound because the source checksum excludes that field.
+It does not replace full zero-ring verification or relax the old inert profile.
+
+Measured host performance is now a concrete blocker: the completed 360-directory
+control took at most about 39.6 seconds after compilation, and direct metadata
+formatting exceeded 300 seconds. WSL's native filesystem advertises virtual free
+space, but the backing C: has only about 8.7 GB free, insufficient to stage this
+32-GiB image there. Do not consume that virtual capacity, move the distro, mount
+new storage or drop image/metadata/sanitizer guards. Diagnose and batch only
+the D:-backed regular-file I/O; no device/driver change or old partial reuse.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the
