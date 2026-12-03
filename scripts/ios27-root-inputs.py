@@ -28,7 +28,7 @@ MEMBERS = (
      "header_offset": 0, "data_offset": 71, "reference_domain": "authenticated_plaintext",
      "sha384": "bb23531277f5ce2cce19b17b75f3e1d66f3c6bb198bf102487ce0c1d3d413cf2c843d2aff2a3d123e5adabdacecf0f88"},
     {"component": "SystemOS", "member": "141-10128-227.dmg.aea", "bytes": 2415919104,
-     "header_offset": 8184688692, "data_offset": 8184688763, "reference_domain": "aea_domain_unverified",
+     "header_offset": 8184688692, "data_offset": 8184688763, "reference_domain": "authenticated_plaintext",
      "sha384": "c1977c620af42bfe23ea5f6db5560c787a7d47d3daebbc21feeedba3ad3e6cf4d772d0bd3dde953df5d1b98ee829ffd4"},
 )
 

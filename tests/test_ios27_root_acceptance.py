@@ -112,6 +112,42 @@ class RootAcceptanceTests(unittest.TestCase):
         self.assertTrue(self.ciphertext.exists())
         self.assertTrue(self.plaintext.exists())
 
+    def input_set(self):
+        os_receipt = self.accept()
+        (self.output / "SystemOS.dmg").write_bytes(self.data)
+        (self.output / "AppOS-fixture.dmg").write_bytes(self.data)
+        receipts = {"OS": os_receipt, "SystemOS": {**os_receipt, "component": "SystemOS"},
+                    "AppOS": {"component": "AppOS", "manifest_digest_matched": True, "independent_readback_matched": True,
+                              "bytes": len(self.data), "sha384": self.member["sha384"]}}
+        return receipts
+
+    def verify_set(self, receipts):
+        members = (self.member, {**self.member, "component": "SystemOS"})
+        with patch.object(probe.inputs, "MEMBERS", members), \
+                patch.object(probe.inputs.appos, "MEMBER", "AppOS-fixture.dmg"), \
+                patch.object(probe.inputs.appos, "MEMBER_BYTES", len(self.data)), \
+                patch.object(probe.inputs.appos, "MEMBER_SHA384", self.member["sha384"]):
+            return probe.verify_input_set(self.output, receipts, self.workspace)
+
+    def test_complete_rehashed_input_set_is_not_a_populated_root_or_flash_package(self):
+        result = self.verify_set(self.input_set())
+        self.assertEqual(result["status"], "FIXED_ROOT_PLAINTEXT_INPUTS_VERIFIED")
+        self.assertEqual(len(result["components"]), 3)
+        self.assertFalse(result["populated_root_exists"])
+        self.assertFalse(result["filesystem_mounted"])
+        self.assertEqual(result["flash_clearance"], "BLOCKED")
+
+    def test_missing_pending_or_changed_component_never_completes_the_input_set(self):
+        receipts = self.input_set()
+        for component in ("OS", "SystemOS", "AppOS"):
+            with self.subTest(component=component), self.assertRaises(probe.inputs.input_probe.build.ProbeError):
+                self.verify_set({key: value for key, value in receipts.items() if key != component})
+        with self.assertRaises(probe.inputs.input_probe.build.ProbeError):
+            self.verify_set({**receipts, "SystemOS": {**receipts["SystemOS"], "status": "AWAITING_AUTHENTICATION"}})
+        (self.output / "SystemOS.dmg").write_bytes(self.data[:-1]+b"X")
+        with self.assertRaises(probe.inputs.input_probe.build.ProbeError):
+            self.verify_set(receipts)
+
 
 if __name__ == "__main__":
     unittest.main()

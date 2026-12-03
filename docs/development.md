@@ -1202,6 +1202,22 @@ The six original decoder fixtures and regressions bring the local suite to
 **287 tests**; removing the command-success gate is caught. No extracted Apple
 program is executed and no image mounted by these tools.
 
+The actual source-`0ad742b` reuse/transfer experiment accepted OS through full
+ciphertext/plaintext readbacks with the original decoder records, without another
+OS download. AppOS was copied locally. SystemOS's first transfer completed in
+288 body ranges; CRC **2243114796** and independent ciphertext identity matched.
+The source-`4ad5caf` decoder then authenticated its complete **6,178,209,792-byte**
+APFS-shaped plaintext and accepted it against the unchanged manifest SHA384.
+See [SystemOS evidence](evidence/2026-12-03-ios27-systemos-digest-domain.json).
+Both AEA domains are now independently measured as plaintext, not inferred from
+each other. All original ciphertexts, diagnostic outputs and failure records stay
+private and intact. No background transfer/decryption remains.
+
+`verify_input_set` now requires all three accepted component receipts and freshly
+rehashes each private file against its fixed reference. Pending/missing receipts
+or changed bytes cannot complete the input set. This final input-only checkpoint
+still does not create HFS, a populated root, a matching BOOT or flash clearance.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

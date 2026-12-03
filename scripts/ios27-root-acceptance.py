@@ -82,3 +82,38 @@ def accept_plaintext(member, ciphertext, plaintext, expected_crc, proof, output,
         "image_signatures_verified": False, "filesystem_mounted": False,
         "populated_root_exists": False, "phone_access": False, "flash_clearance": "BLOCKED",
     }
+
+
+def verify_input_set(directory, receipts, workspace):
+    """Rehash all three accepted files; this is input integrity, not a root."""
+    workspace = inputs.checked_workspace(workspace)
+    directory = contained_path(directory, workspace)
+    check(directory.is_dir() and isinstance(receipts, dict)
+          and set(receipts) == {"OS", "SystemOS", "AppOS"}, "root_input_set_incomplete")
+    expected = [(member["component"], member["component"]+".dmg", member["sha384"], PLAINTEXT_LIMIT)
+                for member in inputs.MEMBERS]
+    expected.append(("AppOS", inputs.appos.MEMBER, inputs.appos.MEMBER_SHA384, inputs.appos.MEMBER_BYTES))
+    components = []
+    for component, filename, reference, limit in expected:
+        receipt = receipts[component]
+        check(isinstance(receipt, dict) and receipt.get("component") == component
+              and receipt.get("manifest_digest_matched") is True
+              and receipt.get("independent_readback_matched") is True, "root_input_set_receipt_refused")
+        if component != "AppOS":
+            check(receipt.get("status") == "AUTHENTICATED_PLAINTEXT_REFERENCE_VERIFIED"
+                  and receipt.get("decoder_executable_sha256") == DECODER_SHA256
+                  and receipt.get("decoder_receipt_bound_to_input_output") is True,
+                  "root_input_set_aea_receipt_refused")
+        path = contained_path(directory / filename, workspace)
+        actual = file_evidence(path, limit, plaintext=True)
+        check(actual["bytes"] == receipt.get("bytes")
+              and actual["sha384"] == reference == receipt.get("sha384"), "root_input_set_readback_mismatch")
+        components.append({"component": component, "file": filename, "bytes": actual["bytes"],
+                           "sha384": actual["sha384"], "independent_readback_matched": True})
+    return {
+        "status": "FIXED_ROOT_PLAINTEXT_INPUTS_VERIFIED", "components": components,
+        "manifest_sha256": inputs.appos.MANIFEST_SHA256, "product_version": "27.2", "product_build": "24B119",
+        "product_type": "iPhone12,1", "board": "n104ap", "image_signatures_verified": False,
+        "filesystem_mounted": False, "populated_root_exists": False, "phone_access": False,
+        "flash_clearance": "BLOCKED",
+    }

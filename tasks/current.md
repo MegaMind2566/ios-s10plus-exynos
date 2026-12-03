@@ -27,7 +27,7 @@ No subagents unless the owner explicitly requests them.
 - Fixed comparison input: **27.2 / 24B119 / iPhone12,1 / n104ap**.
   AppOS 16-MiB raw APFS-shaped component privately acquired; CRC, manifest
   SHA384 and independent local readback passed. No mount/signature/seal claim.
-- Current complete-input code has **287 passing local Python tests** and clean
+- Current complete-input code has **289 passing local Python tests** and clean
   workflow lint. Earlier 31 Go checks are separate, not recounted as native
   full-input tests.
 
@@ -53,22 +53,24 @@ No subagents unless the owner explicitly requests them.
 - The isolated pinned decoder subsequently completed with exit zero. Full
   9,265,217,536-byte plaintext disk SHA384 exactly matches `bb235312...` and
   has APFS magic. OS digest domain is now measured, not hypothesized. Original
-  input partial/failure and diagnostic output remain preserved. SystemOS
-  has not been acquired or domain-verified.
+  input partial/failure and diagnostic output remain preserved.
+- Source `0ad742b` accepted OS with newly rehashed ciphertext/plaintext and bound
+  original decoder records; no OS redownload. AppOS's local copy passed.
+  First SystemOS transfer completed 2,415,919,104 bytes / 288 requests, CRC
+  2243114796 and independent ciphertext readback. Source `4ad5caf` authenticated
+  its complete 6,178,209,792-byte APFS-shaped plaintext, matching the unchanged
+  `c1977c62...` manifest. Private `SystemOS.dmg` is accepted; both digest domains
+  are independently measured. No background transfer/decryption remains.
 
 ## Next actions
 
-1. Exercise `scripts/ios27-root-acceptance.py` on retained OS. It rehashes both
-   inputs and requires the pinned decoder's input/output-bound successful receipt
-   and unchanged plaintext manifest before no-overwrite publication. The default
-   collector still refuses AEA before network/output; transfer alone stays pending.
-2. Reuse retained OS without redownloading. Acquire SystemOS once with its own
-   bounded ciphertext/decryption/plaintext gates; do not infer its domain or
-   mark the whole batch ready from the OS result alone.
-   The source-`0ad742b` local experiment is now in background: retained OS
-   acceptance plus the first SystemOS-only pending transfer. Wait for automatic
-   completion, not polling. Private records: `ios27-layered-inputs-local-01`.
-   Then use the tested `scripts/ios27-root-decrypt.py` wrapper for SystemOS.
+1. Exercise the new `verify_input_set` on all three accepted files and receipts.
+   The default collector remains raw-only and refuses AEA before network/output;
+   the explicit layered path is separate.
+2. Inspect actual unmounted APFS presentation/metadata and establish a complete
+   copy-fidelity contract. Initial shallow OS/AppOS root listings returned zero
+   through the pinned CLI; raw outputs stay private. This is not a full traversal,
+   seal or copy proof.
 3. Then establish root-copy fidelity, coherent N104/helper/loader/bootstrap
    contracts, a real Journaled case-sensitive HFS+ image, private zero-spend
    delivery and complete matched packaging.
@@ -91,8 +93,7 @@ No subagents unless the owner explicitly requests them.
   Exact pins: `docs/evidence/2026-12-03-ios27-linux-decoder-staging.json`.
   Its isolated authenticated diagnostic completed; exact output matches the
   OS plaintext manifest reference. See the OS digest-domain evidence. No
-  diagnostic decryption is running; the separate layered input experiment above
-  is active.
+  diagnostic or layered transfer/decryption is running.
 - Baseline loader/helper presentation still refers to iPhone17,2/D94/23G90.
   Do not change only strings or infer N104 artwork/timing traits without input
   evidence.

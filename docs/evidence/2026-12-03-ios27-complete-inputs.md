@@ -150,3 +150,28 @@ plaintext manifest mismatch all refuse. The command keeps key bytes out of its
 arguments, uses the exact FCS helper and native timeout/resource limits, and
 returns a bound proof rather than an accepted image. Removing its zero-exit
 authentication gate is caught. Required native timeout/Python files are present.
+
+## Actual OS reuse and first SystemOS authentication
+
+Source **0ad742bbf82f863a7e8e03bd79483684cec1e397** accepted the retained OS after
+full input/output readbacks and binding the original diagnostic records. It did
+not download OS again. AppOS was copied locally. The first SystemOS-only transfer
+completed **2,415,919,104 bytes / 288 body requests**, with ZIP CRC **2243114796**
+and matching independent ciphertext readback.
+
+The subsequent source-**4ad5cafb5344eb2c0e41a1993873fc2eaafd12b4** wrapper returned
+zero and matched the full **6,178,209,792-byte** SystemOS plaintext against the
+unchanged manifest. The separate acceptance layer rehashed ciphertext/plaintext
+and published only the private `SystemOS.dmg` name. See the
+[reviewed result](2026-12-03-ios27-systemos-digest-domain.json). SystemOS's domain
+is therefore independently measured, not copied from the OS assumption.
+
+The next final input-set verifier requires all three receipts and fresh full-file
+readbacks; it cannot complete on two accepted components plus pending ciphertext.
+Input-set completion is not HFS assembly, copy-fidelity, seal/signature, N104
+presentation/helper/bootstrap, runtime or a complete flash package.
+
+The final verifier's two new original fixture tests bring the local suite to
+**289 passing tests**. Removing its AEA-receipt gate is caught. The public
+SystemOS evidence was checked against retained transfer/decode/readback records
+and a separate local recheck of the fixed 2172-byte envelope prefix.
