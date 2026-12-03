@@ -688,6 +688,16 @@ documentation rather than a separately indexed 2.39 manual. The native fault
 control wraps both forms without removing the real bound check or disabling
 fortification. No glibc/OpenSSL implementation source is imported into Git.
 
+The essential native data-fork bridge uses the exact private writer pin's
+`includes/hfs/hfsplus.h`, `hfs/rawfile.c:allocate/rawFileWrite/openRawFile`,
+`hfs/catalog.c:newFile/updateCatalog` and `hfs/volume.c:closeVolume`.
+Context7 supplied current historical upstream API documentation, not the
+selected fork/revision; the actual pinned source and previously built library
+sources/sanitizer flags were checked directly. The original bridge calls those
+external APIs without copying their implementations. Existing GPL notices and
+host libraries remain private. Fresh inert-file native readback and independent
+serialized-field/physical-byte/fsck agreement are not full-root or phone proof.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party

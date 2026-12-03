@@ -1237,3 +1237,21 @@ read as well as `pread`, and verify that the intended hook was actually reached.
 Preserve old readers/importer, all tests and source/content identities.
 This first slice supplies no ResourceFork profile, HFS mutation, native metadata/
 link/fork fidelity, whole-root journal integration, phone action or flash gate.
+
+## Owner priority: essential path to the first real device test
+
+The owner now requests only work essential to the experimental flash/real test.
+Prioritize root writing and matched boot integration; defer extra research,
+polish and redundant unchanged-input checks. Preserve existing tests, integrity
+guards, private inputs and the complete-package/live-layout/restoration gates.
+
+Connect the accepted ordinary-data reader directly to the pinned native HFS
+data-fork API, without modifying the legacy importer. Require an empty ordinary
+file fork, no active compression/native hardlink stub, checked allocation and
+exact bounded writes. This is not a ResourceFork profile or compression policy.
+The essential integration control may modify only exclusively created private
+copies of the accepted 64-MiB initialized inert HFSX fixture. Check actual native
+write/reopen/readback, empty files, wrong-hash/overwrite refusal and unchanged
+non-fork metadata; independently check physical bytes and read-only fsck/verifier.
+Retain the original fixture and journal/JIB bytes unchanged. The old optional
+CLI-copy smoke remains NOT RUN, not a prerequisite or an accepted result.

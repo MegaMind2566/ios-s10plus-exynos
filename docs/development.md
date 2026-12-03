@@ -2089,6 +2089,40 @@ or acceptance of the deferred optional smoke. Full metadata/compression/fork/
 native-hardlink policy, generated-directory metadata, root-sized journal,
 bootstrap/matched BOOT and live restoration/layout gates remain open.
 
+The owner then requested **only essentials toward flash and a real test**.
+The next original bridge, `scripts/hfs-data-fork.{c,h}`, now calls the actual
+pinned `allocate`/`WRITE` API directly from the accepted range scanner. It
+requires an empty ordinary data fork and refuses populated forks, active
+compression and native hardlink stubs. The caller must own a fresh partial
+image; failure is not rollback and never accepts that partial image.
+
+This connection now **passes actual native writing and reopen/readback** on a
+fresh 64-MiB initialized inert HFSX copy, using unchanged source-reverified host
+libraries and fatal sanitizers. A **2,097,183-byte** generated payload crosses
+one-MiB chunk boundaries; an empty, case-distinct colon-bearing file is retained.
+Independent Python reads check the real raw catalog names, UID/GID/mode/dates,
+physical payload hash and zero allocation padding. The entire native non-fork
+record remains unchanged. Existing-output, populated-fork, compression-flag and
+wrong-hash refusals hold. Read-only fsck and repaired verification pass without
+changing the complete image hash; original fixture/JIB/full journal are unchanged.
+Removing the populated-fork guard is detected by the focused native control;
+its output is never accepted. All 346 Windows Python regressions pass. The
+unchanged WSL Python suite was not repeated for this native-only slice.
+See [essential fork integration](evidence/2026-12-03-hfs-data-fork-integration.json).
+
+Private accepted control: `hfs-data-fork-control-01/complete/INERT-data-fork.img`;
+reviewed recipes: `out/experiments/{build,run}-hfs-data-fork.py`. The RED build-01
+demonstrates the absent bridge; build-02 links it with the existing instrumented
+`libhfs.a`, `libcommon.a`, `libhfs_lzfse.a` and inspected `libcrypto.a`, plus
+`-lz -ldl -pthread`. Owned C keeps Wall/Wextra/Werror/Wconversion and the reader's
+fatal sanitizer flags; external include roots are system headers, not edited or
+blanket-warning-disabled source. The control itself uses O_EXCL regular outputs,
+64-MiB image bounds, disabled cores and bounded native runtime/private logs.
+No APFS image/content-store reads, firmware bytes, optional old CLI-copy smoke,
+root-sized journal, metadata policy or complete-root acceptance is implied.
+Continue with the actual root copier's node/link/fork integration and matched
+bootstrap, rather than unrelated research or unchanged-input rechecks.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the
