@@ -651,3 +651,16 @@ diagnostic ceiling and bounded execution time. No mount, Apple-program execution
 root/module/driver change, phone operation or public binary upload. The manifest
 domain remains UNVERIFIED until complete authenticated plaintext hashing proves
 or rejects the hypothesis; a mismatch stays FAILED.
+
+The completed OS diagnostic measured that its unchanged manifest reference is
+the authenticated plaintext SHA384. Keep that evidence separate from SystemOS,
+whose domain remains unverified. The next local layer may reuse retained OS
+without another download and acquire/decrypt SystemOS once with the same exact
+FCS, tool, private-output and bounded-execution rules. Require ciphertext
+length/ZIP CRC/independent identity readback and pinned-decoder success bound to
+that input and the complete plaintext SHA384 before accepting a component name.
+An observed ciphertext hash is identity evidence, never a new manifest reference.
+Default raw-only collection must refuse AEA before network/output; pending
+ciphertext, unsuccessful decryption or a plaintext mismatch cannot yield a
+ready-input batch. No filesystem mount, privilege escalation, cloud upload or
+handset operation is added by this layer.

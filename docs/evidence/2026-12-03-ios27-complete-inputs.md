@@ -96,3 +96,38 @@ execution limit. It authenticates root/cluster/segment/padding through the
 reviewed pure-Go Linux path, then hashes the complete output. It does not mount
 an image, execute Apple programs or touch the phone. The digest-domain hypothesis
 is still **UNVERIFIED** until the actual output comparison returns.
+
+## Measured OS domain: authenticated plaintext matches unchanged reference
+
+The bounded diagnostic completed at **2026-12-03 01:41:05 UTC**. The pinned
+decoder returned zero after its reviewed root/cluster/segment/padding and
+output-size checks. The complete **9,265,217,536-byte** output has APFS magic;
+full-file disk SHA384 equals exactly the **unchanged** OS manifest reference:
+`bb23531277f5ce2cce19b17b75f3e1d66f3c6bb198bf102487ce0c1d3d413cf2c843d2aff2a3d123e5adabdacecf0f88`.
+
+The [reviewed OS result](2026-12-03-ios27-os-digest-domain.json) establishes that
+this OS reference covers authenticated plaintext, not its AEA ciphertext.
+The original failure, partial and observed ciphertext hash remain preserved;
+no expected hash was replaced, no ciphertext-only CRC was accepted as an image,
+and no archive bytes were redownloaded.
+
+This does not prove SystemOS's domain/output or every AEA format, an APFS seal/
+Apple image signature, root-copy fidelity, hardware runtime or flash readiness.
+SystemOS has not yet been acquired. The collector's acceptance path must now
+represent ciphertext transport/readback and authenticated plaintext reference
+verification as separate gates, with both failures still blocking publication.
+Private output remains in the owned diagnostic workspace, not a public artifact.
+
+## Fail-closed transport/domain separation
+
+The correction passes **274 local Python tests**, including the two new domain
+fixtures. `acquire_stored` remains a raw-reference-only acceptance route.
+The production default collector now returns
+`root_authenticated_plaintext_pipeline_required` before creating output or
+opening network readers. Do not rerun the original command as an AEA acquisition.
+
+The explicit `transfer_aea_ciphertext` helper retains length/ZIP-CRC/readback
+gates, but returns `AWAITING_AUTHENTICATED_PLAINTEXT_REFERENCE`, leaves `.partial`
+and never claims manifest acceptance or publishes a component filename.
+The next layer must require successful pinned-decoder provenance bound to the
+input/output identities plus a complete plaintext manifest match.

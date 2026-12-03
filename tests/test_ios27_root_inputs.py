@@ -227,6 +227,30 @@ class RootInputTests(unittest.TestCase):
         self.assertEqual(result["error"], "root_input_http_protocol_error")
         self.assertEqual(json.loads((self.root / "inputs-protocol/report.json").read_text()), result)
 
+    def test_ciphertext_transfer_cannot_accept_a_plaintext_manifest_reference(self):
+        class Fetch:
+            def read_range(inner, offset, length):
+                return self.payload[offset-100:offset-100+length]
+        member = {**self.member, "sha384": hashlib.sha384(b"different-plaintext-fixture").hexdigest(),
+                  "reference_domain": "authenticated_plaintext"}
+        result = probe.transfer_aea_ciphertext(member, zlib.crc32(self.payload), Fetch(), self.root)
+        self.assertEqual(result["status"], "AWAITING_AUTHENTICATED_PLAINTEXT_REFERENCE")
+        self.assertFalse(result["manifest_digest_matched"])
+        self.assertTrue(result["ciphertext_readback_matched"])
+        self.assertFalse((self.root / "fixture.aea").exists())
+        self.assertEqual((self.root / "fixture.aea.partial").read_bytes(), self.payload)
+
+    def test_default_collector_blocks_aea_before_network_without_a_layered_verifier(self):
+        self.marker()
+        with patch.object(probe.appos, "ArchiveRanges") as metadata, \
+                patch.object(probe, "StoredRanges") as body:
+            result = probe.collect(self.root, "blocked-domain")
+        self.assertEqual(result["status"], "FAILED")
+        self.assertEqual(result["error"], "root_authenticated_plaintext_pipeline_required")
+        metadata.assert_not_called()
+        body.assert_not_called()
+        self.assertFalse((self.root / "blocked-domain").exists())
+
 
 if __name__ == "__main__":
     unittest.main()

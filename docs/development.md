@@ -1162,6 +1162,20 @@ accepted OS filename, redownload or weakened gate followed. See
 The digest-domain hypothesis now requires bounded authenticated decryption and
 full plaintext hashing, not a change to the expected hash.
 
+The bounded OS diagnostic now passed full authenticated decryption and whole-file
+disk hashing. Its 9,265,217,536-byte APFS-shaped plaintext matches the unchanged
+manifest SHA384 exactly. The OS digest domain is therefore measured as plaintext;
+the original ciphertext/failure stays preserved and was not redownloaded.
+See [OS domain evidence](evidence/2026-12-03-ios27-os-digest-domain.json).
+SystemOS, APFS seal/signature, complete root assembly and runtime remain open.
+
+The resulting transport/domain correction passes **274 local Python tests**.
+`acquire_stored` now accepts only raw-reference components; the production
+`collect` refuses before network/output because AEA needs layered verification.
+`transfer_aea_ciphertext` checks complete length/ZIP CRC and independent disk
+identity but deliberately leaves `.partial` and manifest acceptance false.
+It is a pending-input helper, not a way to waive the manifest comparison.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

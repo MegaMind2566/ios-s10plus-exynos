@@ -25,10 +25,10 @@ CHUNK = 8 << 20
 ZIP_ENTRIES = 122
 MEMBERS = (
     {"component": "OS", "member": "141-08279-215.dmg.aea", "bytes": 7985954816,
-     "header_offset": 0, "data_offset": 71,
+     "header_offset": 0, "data_offset": 71, "reference_domain": "authenticated_plaintext",
      "sha384": "bb23531277f5ce2cce19b17b75f3e1d66f3c6bb198bf102487ce0c1d3d413cf2c843d2aff2a3d123e5adabdacecf0f88"},
     {"component": "SystemOS", "member": "141-10128-227.dmg.aea", "bytes": 2415919104,
-     "header_offset": 8184688692, "data_offset": 8184688763,
+     "header_offset": 8184688692, "data_offset": 8184688763, "reference_domain": "aea_domain_unverified",
      "sha384": "c1977c620af42bfe23ea5f6db5560c787a7d47d3daebbc21feeedba3ad3e6cf4d772d0bd3dde953df5d1b98ee829ffd4"},
 )
 
@@ -120,7 +120,7 @@ def disk_digest(path):
     return count, digest.hexdigest()
 
 
-def acquire_stored(member, expected_crc, fetch, output, observed=None):
+def _receive_stored(member, expected_crc, fetch, output, observed=None):
     check(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{1,63}", member["member"])
           and ".." not in member["member"], "root_output_name_refused")
     partial, accepted = output / (member["member"]+".partial"), output / member["member"]
@@ -143,7 +143,14 @@ def acquire_stored(member, expected_crc, fetch, output, observed=None):
                     (output / "progress.json").write_text(json.dumps(observed, sort_keys=True)+"\n")
     check(count == member["bytes"] and partial.stat().st_size == count, "root_component_size_refused")
     check(crc == expected_crc, "root_component_crc_mismatch")
-    check(digest.hexdigest() == member["sha384"], "root_component_manifest_digest_mismatch")
+    return partial, accepted, count, digest.hexdigest()
+
+
+def acquire_stored(member, expected_crc, fetch, output, observed=None):
+    """Raw-reference path only; AEA plaintext references need a separate verifier."""
+    check(member.get("reference_domain", "raw") == "raw", "root_authenticated_plaintext_pipeline_required")
+    partial, accepted, count, received_sha = _receive_stored(member, expected_crc, fetch, output, observed)
+    check(received_sha == member["sha384"], "root_component_manifest_digest_mismatch")
     disk_bytes, disk_sha = disk_digest(partial)
     check(disk_bytes == count and disk_sha == member["sha384"], "root_component_readback_mismatch")
     os.link(partial, accepted)
@@ -151,6 +158,22 @@ def acquire_stored(member, expected_crc, fetch, output, observed=None):
     return {"component": member["component"], "member": member["member"], "bytes": count,
             "sha384": disk_sha, "zip_crc_checked": True, "manifest_digest_matched": True,
             "independent_readback_matched": True, "decrypted": False}
+
+
+def transfer_aea_ciphertext(member, expected_crc, fetch, output, observed=None):
+    """Transport/readback evidence only: never accepts a filename or manifest."""
+    check(member.get("reference_domain") in ("authenticated_plaintext", "aea_domain_unverified"),
+          "root_aea_reference_domain_refused")
+    partial, _, count, received_sha = _receive_stored(member, expected_crc, fetch, output, observed)
+    disk_bytes, disk_sha = disk_digest(partial)
+    check(disk_bytes == count and disk_sha == received_sha, "root_ciphertext_readback_mismatch")
+    return {
+        "status": "AWAITING_AUTHENTICATED_PLAINTEXT_REFERENCE",
+        "component": member["component"], "member": member["member"], "ciphertext_bytes": count,
+        "ciphertext_sha384_observed": disk_sha, "zip_crc_checked": True,
+        "ciphertext_readback_matched": True, "manifest_digest_matched": False,
+        "accepted_filename_created": False, "decrypted": False,
+    }
 
 
 def copy_appos(output):
@@ -180,6 +203,8 @@ def collect(workspace, batch="inputs-01"):
     output = workspace / batch
     if output.exists() or output.is_symlink():
         return {"status": "FAILED", "error": "root_output_exists"}
+    if any(member.get("reference_domain", "raw") != "raw" for member in MEMBERS):
+        return {"status": "FAILED", "error": "root_authenticated_plaintext_pipeline_required"}
     required = sum(member["bytes"] for member in MEMBERS)+appos.MEMBER_BYTES+(128 << 20)
     check(shutil.disk_usage(workspace).free >= required, "root_input_disk_space_refused")
     output.mkdir(mode=0o700)
