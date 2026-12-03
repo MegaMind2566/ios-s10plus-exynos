@@ -2025,6 +2025,70 @@ This establishes the owner's explicit timestamp policy and source-preserving
 projection, not applied HFS fields, runtime nanosecond support, native hardlink/
 fork construction, generated-directory ownership or a ready root.
 
+### Native ordinary-data range reader, before HFS fork integration
+
+The legacy `manifest.c` importer requires host tree/inode correspondence and
+whole-file `tree`/`storage` descriptors; `forkimport` reads through EOF. Its
+whole-document 256-MiB manifest cap remains unchanged. Replacing only its opener
+would neither implement bounded ranges nor remove the host-tree requirement.
+No pinned HFS source or existing importer was changed by this slice.
+
+The original `scripts/hfs-data-blob.{c,h}` now implements a separate synchronous
+Linux reader: explicitly borrowed read-only regular descriptor, owned duplicate,
+expected whole-blob size, pinned device/inode/size/nanosecond mtime/ctime, checked
+64-GiB blob / 16-GiB file ranges, one-MiB reads and OpenSSL EVP SHA256.
+Validate access flags on the duplicate; a deterministic descriptor-replacement
+RED/GREEN control caught checking only the borrowed descriptor before duplication.
+Calls must be serialized; metadata comparisons are not filesystem snapshot
+isolation. Short reads, including EINTR, intentionally refuse without retry.
+
+A callback receives file-relative contiguous chunks. It can receive **unaccepted
+partial bytes before the final hash comparison**. Only a successful complete
+scan accepts a value; a future HFS sink must target a fresh owned partial image,
+not an existing image/device. Null sink means read/hash-only. This reader does
+not itself bind component/inode/index identities or verify an aggregate blob
+hash. It is an ordinary-data profile, not a ResourceFork-budget replacement.
+
+Five native control groups and eight no-hook readback cases now pass under fatal
+ASan/UBSan/LSan; digest and short-read refusal mutations are detected. Preserve
+the failed builds: the first compared canonical inventory hash with pretty JSON,
+the next fault hook missed the emitted glibc `__pread_chk`, and the old journal
+overflow fault reached GCC UBSan before ASan. The new reader test wraps both
+read symbols while retaining the real checked function and verifies hook reach.
+A separate intentional released-object read demonstrates actual fatal ASan with
+UBSan still enabled; the original journal sanitizer control remains unchanged.
+
+Actual selected-store readback then passed **9 existing values / 5,291,115 bytes**
+through the no-hook native binary, independently hashed on Windows: all three
+components, four original first-process references, an empty value and an offset
+above 4 GiB. The full **229,736-record** index reconciles with the unchanged plan;
+all plan/index hashes and content file identities match. This does **not** rehash
+the complete 21.49-GB blob, repeat its export, query APFS or write HFS.
+Windows and WSL suites separately pass **346 Python tests**.
+See [native reader evidence](evidence/2026-12-03-hfs-data-blob-reader.json).
+
+For private Linux reproduction, use a fresh owned working directory because
+`tests/hfs-data-blob.c` creates synthetic files relative to the process cwd.
+Compile the reader plus that control with GCC, `-std=c11 -O1 -g -Wall -Wextra
+-Werror -Wconversion -fsanitize=address,undefined -fno-sanitize-recover=all
+-fno-omit-frame-pointer`, the `scripts/` include root, both inspected OpenSSL
+include directories and its actual `libcrypto.a -ldl -pthread`. Link only the
+fault-control binary with `--wrap=pread`, `--wrap=__pread_chk`, `--wrap=malloc`,
+`--wrap=calloc` and `--wrap=fcntl`. Its sole argument is the independent SHA256
+of `2*1048576+31` ASCII `a` bytes. Compile the production object and
+`tests/hfs-data-blob-readback.c` **without** these hooks. Compile
+`tests/hfs-data-blob-sanitizers.c` with the same fatal instrument flags and require
+clean success plus recognized failing `asan`, `ubsan`, `lsan` cases under
+`ASAN_OPTIONS=halt_on_error=1:detect_leaks=1` and
+`UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1`. Keep cores disabled, timeouts,
+private logs and all dependency notices. The reviewed private recipes/receipts
+are `out/experiments/{build,readback}-hfs-data-blob.py`, build-04 and readback-01.
+
+Next is actual fork writing with mandatory class-fidelity fixtures, not a revival
+or acceptance of the deferred optional smoke. Full metadata/compression/fork/
+native-hardlink policy, generated-directory metadata, root-sized journal,
+bootstrap/matched BOOT and live restoration/layout gates remain open.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

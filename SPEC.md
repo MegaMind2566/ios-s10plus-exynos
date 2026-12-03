@@ -1198,3 +1198,42 @@ conversion by field. Independently reconcile every identity/second/remainder
 against the unchanged original table and full output hashes before accepting
 names. No image, timestamp xattr, journal, kernel, host tree or phone is modified.
 Other metadata/fork/link policies and every complete-package/write gate remain.
+
+## Native ordinary-data blob reader before copier integration
+
+The legacy HFS manifest importer requires matching host files/inodes and does
+not implement blob ranges. Do not remove those guards or pretend that replacing
+its content reader alone makes it a native root copier. First add an original,
+separate Linux C ordinary-data range reader with no HFS/image write operation.
+
+Its source is an explicitly supplied already-open **read-only regular file**,
+not a firmware-derived path. Duplicate/own the descriptor, pin identity/size/
+nanosecond mtime/ctime, and require the expected whole-blob size. Preserve
+64-GiB blob / 16-GiB ordinary-file / one-MiB buffer bounds. Check ranges by
+subtraction before arithmetic; reject writable/nonregular descriptors, source
+changes, short/failed reads, wrong SHA256, callback failure and allocation errors.
+Use documented existing OpenSSL EVP SHA256, retaining inspected dependencies.
+Validate access flags on the **owned duplicate**, not a borrowed descriptor
+number that could be reused during opening; require 64-bit native file offsets.
+
+The streaming callback gets file-relative contiguous offsets and at most one
+MiB. It may receive a partial value **before the final digest comparison**:
+only a successful return accepts a value, and a future sink must write solely
+to a fresh owned partial destination, never an existing image/device. Null sink
+means read/hash-only. Empty values still require the exact empty digest. The
+reader neither validates an unprovided aggregate blob hash nor accepts source
+component/inode identity by itself; the caller must bind the accepted index.
+
+Require native RED/GREEN exact/next geometry, bounded real reads, empty/hash/
+callback/source-change/short-read/error/allocation controls, fatal ASan/UBSan/
+LSan and a detected digest mutation. Exercise only bounded selected file ranges
+against the already accepted content index with independent host readback;
+disclose that this is not another full 21.49-GB blob hash or export.
+The selected native readback control is bounded to 12 existing index values,
+8 MiB each / 32 MiB aggregate, including the four original first-process
+references, all three components, an empty value and an offset above 4 GiB.
+Keep real glibc fortification in fault controls: intercept the emitted checked
+read as well as `pread`, and verify that the intended hook was actually reached.
+Preserve old readers/importer, all tests and source/content identities.
+This first slice supplies no ResourceFork profile, HFS mutation, native metadata/
+link/fork fidelity, whole-root journal integration, phone action or flash gate.

@@ -1,0 +1,87 @@
+{
+  "scope": "original-native-ordinary-data-range-reader-not-HFS-copier",
+  "status": "NATIVE_READER_AND_SELECTED_CONTENT_READBACK_PASSED",
+  "observed_at_utc": "2026-12-03T17:53:39.394555+00:00",
+  "sources_sha256": {
+    "scripts/hfs-data-blob.c": "029954c5f876b0b7890828f195463374b778ad77f1a22a33fa2983c18c84d50d",
+    "scripts/hfs-data-blob.h": "48d17c9ff8322256b7dad1d10fd9f5e01d7e9bb94f3ddfa17135b14caff7f308",
+    "tests/hfs-data-blob.c": "982c567f3cd84abd23189f2dfb40375ff9d32f7820caf29755a9bcd7916aad2d",
+    "tests/hfs-data-blob-readback.c": "0ea0657eb82e4677c336440258973ac7f1493c43caac7ec0b3ae8baa6d2bbc0d",
+    "tests/hfs-data-blob-sanitizers.c": "0a113f0581499b6befa93e513024191c83bef61b957c4fb7978f666b70e93503"
+  },
+  "build": {
+    "production_object_sha256": "4fcccd1ac56e18f6fad1535f2ab1d617626b7238fc73c3566f9dc66817cd7fda",
+    "native_control_binary_sha256": "336b3b9882d261a74dfd3009efcb23c29324fceb3feac61ce07fe09e6d73d2f5",
+    "no_hook_readback_binary_sha256": "e420c15df04b137ae4528898f2c12487229841000b0da16ea92d365de8dc5333",
+    "inspected_dependency_files_reverified": 141,
+    "existing_OpenSSL_development_version": "3.0.13-0ubuntu3.17",
+    "new_dependency_downloaded": false,
+    "global_installation": false
+  },
+  "native_controls": {
+    "control_groups": 5,
+    "no_hook_readback_cases": 8,
+    "pure_geometry_limits_bytes": {
+      "blob": 68719476736,
+      "ordinary_file": 17179869184
+    },
+    "exact_next_and_overflow_geometry_checked": true,
+    "real_chunking_fixture_bytes": 2097183,
+    "largest_buffer_bytes": 1048576,
+    "readonly_regular_owned_descriptor_checked": true,
+    "borrowed_descriptor_replacement_at_duplicate_refused": true,
+    "borrowed_cursor_unchanged": true,
+    "nonzero_offset_excludes_adjacent_blob_bytes": true,
+    "empty_value_requires_empty_digest": true,
+    "wrong_digest_never_accepts_emitted_partial_bytes": true,
+    "short_read_and_read_error_hooks_reached": true,
+    "real_glibc_fortified_read_preserved": true,
+    "source_and_buffer_allocation_failures_refused": true,
+    "sink_failure_refused": true,
+    "metadata_only_and_midstream_source_changes_refused": true,
+    "callback_range_mutation_and_reentry_checked": true,
+    "fatal_asan_ubsan_lsan_controls_passed": true,
+    "digest_comparison_mutation": "DETECTED",
+    "short_read_refusal_mutation": "DETECTED"
+  },
+  "selected_existing_content": {
+    "plan_sha256": "84af0fb2374756bc9b37efc20774455aeb255744bcd97e132978ea330dcf7185",
+    "index_sha256": "c8a9d0a74b09d1467dd2e5cdac1ff2352e2f07f8e3610b2bbca6755f7b3984ee",
+    "complete_index_records_reconciled": 229736,
+    "selected_values": 9,
+    "selected_bytes": 5291115,
+    "native_callbacks": 11,
+    "all_three_components_checked": true,
+    "four_original_first_process_hashes_matched": true,
+    "empty_value_checked": true,
+    "offset_above_4GiB_checked": true,
+    "independent_every_selected_value_hash_matched": true,
+    "complete_plan_and_index_hashes_unchanged": true,
+    "content_file_identity_unchanged": true,
+    "full_21493446736_byte_blob_rehashed": false,
+    "ordinary_data_export_repeated": false
+  },
+  "regression_tests": {
+    "Windows_Python": 346,
+    "WSL_Python": 346,
+    "native_C_controls_are_separate_from_Python_counts": true
+  },
+  "preserved_failures": [
+    "canonical-inventory-digest-compared-to-pretty-JSON-file-bytes",
+    "pread-only-fault-hook-missed-emitted-glibc-checked-read",
+    "borrowed-descriptor-flags-were-checked-before-duplicate",
+    "old-intentional-overflow-triggered-GCC-UBSan-before-ASan"
+  ],
+  "workspace_acl_reverified": true,
+  "APFS_images_accessed": false,
+  "HFS_image_modified": false,
+  "old_HFS_importer_or_source_modified": false,
+  "metadata_or_compression_policy_applied": false,
+  "optional_old_copy_smoke": "NOT_RUN",
+  "native_HFS_copier_implemented": false,
+  "copy_fidelity_verified": false,
+  "populated_root_exists": false,
+  "phone_access": false,
+  "ios_runtime": "NOT_RUN",
+  "flash_clearance": "BLOCKED"
+}

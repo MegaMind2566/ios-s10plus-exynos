@@ -19,6 +19,11 @@ All **229,736 unique regular files / 21,493,446,736 logical bytes** are now
 in a private local content store. This is not yet a populated HFS root:
 full metadata, journal handling and system integration remain open.
 
+The [native range reader](docs/evidence/2026-12-03-hfs-data-blob-reader.json)
+now passes fatal sanitizer/error controls and independent readback of nine
+selected stored values. It avoids another full data export, but is not yet
+connected to an HFS fork writer or accepted as a faithful root copier.
+
 The [numeric inode sidecar](docs/evidence/2026-12-03-root-inode-stats-03.json)
 now covers all **491,798 source inodes**, with every regular-file mode
 cross-checked. Its preserved v1 prefix and independently checked v3 tail remain

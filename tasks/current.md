@@ -2,6 +2,27 @@
 
 ## Latest execution handoff
 
+- Native ordinary-data blob reader now **PASSED** five native control groups,
+  eight no-hook readback cases, fatal ASan/UBSan/LSan and digest/short-read
+  mutations. Checks use owned read-only regular descriptors, 64-GiB blob /
+  16-GiB file / one-MiB buffers and unchanged source identity/time facts.
+  Actual no-write native readback passes **9 values / 5,291,115 bytes**, all
+  three components, four original first-process hashes, empty data and >4-GiB
+  offsets; every selected hash independently matches on Windows. Complete
+  229,736-record index/plan reconciliation and original content identity match.
+  No full blob rehash/export, APFS query, HFS write or phone operation.
+  Windows and WSL suites remain **346 Python tests**, separate from native C.
+  Evidence: `docs/evidence/2026-12-03-hfs-data-blob-reader.json`.
+  Private builds 01/02/03 and diagnostics are preserved; accepted build:
+  `hfs-data-blob-build-04`, selected receipt `ios27-hfs-data-blob-readback-01`.
+  Reader SHA256 `029954c5f876b0b7890828f195463374b778ad77f1a22a33fa2983c18c84d50d`;
+  no-hook readback ELF:
+  `e420c15df04b137ae4528898f2c12487229841000b0da16ea92d365de8dc5333`.
+  No background job remains active. **Not a native HFS copier**: legacy
+  host-tree/inode guards and 256-MiB manifest cap remain unchanged. Next:
+  actual fork sink/class-fidelity controls, explicit compression/fork/native-link/
+  generated-directory policy, then root-sized journal/matched bootstrap and
+  all live restoration/layout gates. The old optional smoke remains NOT RUN.
 - Latest owner steering: **proceed through the flash**. This does not bypass the
   complete matched-package/live-layout/restoration gates. No partition write or
   phone mode change has occurred.

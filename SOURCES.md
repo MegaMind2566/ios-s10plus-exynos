@@ -673,6 +673,21 @@ from the disk catalog slash. The writer's `manifest.c:nodename` expects its
 in-memory presentation, not blindly copied raw disk key bytes. Source inspection
 and complete planning-byte reconciliation are not native copier acceptance.
 
+The original ordinary-data blob reader uses the existing inspected OpenSSL
+3.0.13 development archive, not a new provider. Its documented
+[`EVP_DigestInit_ex`/`EVP_DigestUpdate`/`EVP_DigestFinal_ex` contract](https://docs.openssl.org/3.0/man3/EVP_DigestInit/)
+and [3.0.13 source manual](https://github.com/openssl/openssl/blob/openssl-3.0.13/doc/man3/EVP_DigestInit.pod)
+require checking success returns and freeing the context on every path.
+Context7 supplied current documentation, not separately indexed 3.0.13 text.
+POSIX's [`pread`](https://pubs.opengroup.org/onlinepubs/9799919799/functions/pread.html)
+keeps the descriptor's cursor unchanged; short/error reads intentionally refuse.
+The glibc [fortification documentation](https://sourceware.org/glibc/manual/latest/html_node/Source-Fortification.html)
+and [2.39 checked declaration](https://github.com/bminor/glibc/blob/glibc-2.39/posix/bits/unistd-decl.h)
+explain the actual emitted `__pread_chk` symbol. Context7 returned current glibc
+documentation rather than a separately indexed 2.39 manual. The native fault
+control wraps both forms without removing the real bound check or disabling
+fortification. No glibc/OpenSSL implementation source is imported into Git.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party
