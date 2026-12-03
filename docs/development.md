@@ -1312,6 +1312,19 @@ also confirms one authorized SM-G975F/beyond2/universal9820 transport, expected
 G975FXXUHHXJ1 stock build, unlocked/orange state. No mode or partition changed.
 This refresh is not raw layout, FRP/KG or tested restoration/flash clearance.
 
+The actual source-`ed1ca1c` raw stream probe now received both measured ResourceFork
+values and passed exact size/independent complete disk hash checks before private
+accepted names. See [two-stream readback](evidence/2026-12-03-apfs-attribute-streams-local-01.json).
+No data was executed/applied and full-root copy fidelity remains unverified.
+
+The pinned HFS writer candidate `a220c95...` is now privately checked out with its
+GPL notice, immutable source/clean-worktree checks and selected blob equality.
+No upstream build/script or installation was run. Existing runtime `libcrypto.so.3`
+and `libjson-c.so.5` were found, despite absent development pkg-config metadata.
+Fresh APT metadata identifies candidates for private-only headers/libraries;
+do not equate missing development metadata with missing runtime providers, install
+globally, or call the unbuilt candidate a proven root copier.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

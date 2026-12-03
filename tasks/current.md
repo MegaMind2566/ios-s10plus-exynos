@@ -1,5 +1,34 @@
 # Active work checkpoint — 2026-12-03
 
+## Latest execution handoff
+
+- Latest owner steering: **proceed through the flash**. This does not bypass the
+  complete matched-package/live-layout/restoration gates. No partition write or
+  phone mode change has occurred.
+- Latest source commit before this handoff: `ed1ca1c`. Working code: **296 Python
+  tests**, four new native raw-stream tests/build; prior inventory/counter/inode
+  native test sets remain separate.
+- Actual two raw ResourceFork streams (1552 / 263751 bytes) passed independent
+  output hash/length readback in `ios27-apfs-attribute-streams-local-01`. They
+  remain private; this is not all-file metadata/content copying.
+- Read-only live target refresh at **09:43 UTC**: one authorized expected
+  SM-G975F / beyond2 / universal9820 / G975FXXUHHXJ1, unlocked/orange. Raw layout,
+  FRP/KG and working restoration still unverified.
+- Next: review/build the private HFS writer candidate and prove full copy
+  fidelity on original fixtures before any populated root. Source revision
+  `a220c95d4b5693bf52f2ff018d06e2c65814f635` is clean/privately staged under the
+  approved workspace's `hfs-writer-source-01/source`, with licence retained.
+  Staging receipt: `out/experiments/ios27-hfs-writer-source-01/result.json`.
+  **No build/script was executed.** Review the whole CMake graph first.
+- Runtime libraries exist (`libcrypto.so.3`, `libjson-c.so.5`); development
+  metadata is absent. Candidate private-only header/library package records:
+  `out/experiments/ios27-hfs-writer-source-01/dependency-metadata.json`.
+  No dependency package was installed/downloaded yet. Do not install globally.
+- Journal remains need-init in the original blank HFSX fixture; no initialized/
+  replay/root-copy claim. N104/helper/bootstrap/BOOT integration remains open.
+- No background job is active at this handoff. Preserve every old failed batch/
+  partial. Detailed historical checkpoints follow.
+
 ## Goal and constraints
 
 Continue through a complete experimental iOS 27 flash package for the owner's
@@ -134,7 +163,7 @@ Active next slice: `root-apfs-stream*.go` retrieves the two measured ResourceFor
 values under separate 1-MiB/256-extent readback bounds. Four original/native Go
 tests and real build passed; native ELF SHA256
 `0f52cd230d633d43da4fe7a3c6d5521a1d99dd1f66f050bbf232c94149c67ff7`.
-Actual two-stream readback is next. No background job is active.
+Actual two-stream readback passed; see the latest execution handoff above.
 
 ## Relevant host/tool limits
 

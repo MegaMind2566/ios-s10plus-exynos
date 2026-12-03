@@ -22,3 +22,11 @@ Source/test hashes are retained privately in
 Actual attribute acquisition/readback is next, not yet claimed. Each output
 requires independent full-file hash/length readback. This is not a full metadata
 export, copier, initialized HFS journal, populated root or flash clearance.
+
+The source-**ed1ca1c2ce91eec2d5c81601cec373d3fa124e03** actual probe now copied
+both measured streams into fresh private partials and independently rehashed/
+length-checked their disk contents before no-overwrite accepted names. The
+[reviewed result](2026-12-03-apfs-attribute-streams-local-01.json) records 1552
+and 263751 exact bytes. No extent/crypto/flag gate was relaxed, data decoded/
+executed or attributes applied. This closes only the two sampled unread values,
+not the full-image metadata/content-copy contract.
