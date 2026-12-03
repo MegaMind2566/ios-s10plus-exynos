@@ -5,9 +5,10 @@
 - Latest owner steering: **proceed through the flash**. This does not bypass the
   complete matched-package/live-layout/restoration gates. No partition write or
   phone mode change has occurred.
-- Latest source commit before this handoff: `615546e`. Working code: **308 Python
-  tests** on Windows, WSL and the actual macOS runner. Native raw-stream/inventory/counter/inode and
-  DeviceTree/identity C test sets remain separate.
+- Latest source commit before this handoff: `db41014`. New root namespace
+  composer has eight original fixtures; full Windows and WSL suites now pass
+  **316 tests**. Earlier 308-test macOS and native raw-stream/inventory/counter/
+  inode/DeviceTree/identity results remain separate.
 - Actual two raw ResourceFork streams (1552 / 263751 bytes) passed independent
   output hash/length readback in `ios27-apfs-attribute-streams-local-01`. They
   remain private; this is not all-file metadata/content copying.
@@ -110,6 +111,17 @@
   then matched FD/BOOT/root and live restoration/layout gates; do not flash the
   new standalone EFI or old baseline TAR.
   See `docs/evidence/2026-12-03-n104-source-integration.md`.
+- Complete actual root namespace plan now reconciled: **517,662 paths**,
+  **138 cryptex fallbacks**, **229,736 unique regular files**, **25,857 regular
+  hardlink aliases**. Unique data remains **21,493,446,736 bytes**.
+  The 96,356,024-byte private plan passed full hash readback and an independent
+  every-node/parent/alias reconciliation; all source inventory hashes were
+  rechecked without another APFS traversal. No Apple content has been copied.
+  This is NOT a populated HFS root. Numeric owners/xattrs/content/journal remain
+  open, and the new Cryptexes parent has explicitly unresolved metadata.
+  Private files: approved workspace `root-layout-01/root-layout.jsonl`;
+  receipts: `out/experiments/ios27-root-layout-01/`.
+  See `docs/evidence/2026-12-03-root-layout-01.json`.
 - Detailed historical checkpoints follow.
 
 ## Goal and constraints
@@ -139,7 +151,7 @@ No subagents unless the owner explicitly requests them.
 - Fixed comparison input: **27.2 / 24B119 / iPhone12,1 / n104ap**.
   AppOS 16-MiB raw APFS-shaped component privately acquired; CRC, manifest
   SHA384 and independent local readback passed. No mount/signature/seal claim.
-- Current project code has **308 passing local Python tests** and clean
+- Current project code has **316 passing local Python tests** and clean
   workflow lint. Earlier 31 Go checks are separate, not recounted as native
   full-input tests.
 

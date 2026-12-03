@@ -1,0 +1,51 @@
+{
+  "scope": "complete-fixed-ios27-private-root-namespace-plan",
+  "source_commit_before_change": "db4101470a27a15f3b0dbaef1f85f690462828f7",
+  "composer_sha256": "a7ffaec4925879d15fc58b3a03cb0916bf8111057566c32b2cbc788ac3245d06",
+  "status": "ROOT_NAMESPACE_PLAN_COMPLETE_NOT_A_FILESYSTEM",
+  "inputs": {
+    "OS": {
+      "entries": 513068,
+      "inventory_bytes": 106822770,
+      "inventory_sha256": "3f64aa46cd94f247e50febbe8c1a0183a172a303fb56f92a8139314fc0304cde",
+      "unique_regular_logical_bytes": 13967322675
+    },
+    "SystemOS": {
+      "entries": 3146,
+      "inventory_bytes": 558372,
+      "inventory_sha256": "a1b72d048a360b01b27f5ec1c3261f93285f0c61f2b25ea38f5703e57ff8519b",
+      "unique_regular_logical_bytes": 7507910002
+    },
+    "AppOS": {
+      "entries": 1309,
+      "inventory_bytes": 244479,
+      "inventory_sha256": "42a539f5861f594bc084456318cb1e34e40d2735d75999ffd9230f066dd1a6f3",
+      "unique_regular_logical_bytes": 18214059
+    }
+  },
+  "summary": {
+    "entries": 517662,
+    "fallback_entries_added": 138,
+    "regular_hardlink_aliases": 25857,
+    "unique_regular_files": 229736,
+    "unique_regular_logical_bytes": 21493446736,
+    "required_directory_metadata": ["/private/preboot/Cryptexes"],
+    "ownership_metadata_complete": false,
+    "xattr_metadata_complete": false,
+    "all_file_contents_hashed": false,
+    "copy_fidelity_verified": false,
+    "populated_root_exists": false,
+    "flash_clearance": "BLOCKED"
+  },
+  "plan_bytes": 96356024,
+  "plan_sha256": "84af0fb2374756bc9b37efc20774455aeb255744bcd97e132978ea330dcf7185",
+  "independent_plan_readback_matched": true,
+  "workspace_acl_reverified": true,
+  "APFS_traversal_repeated": false,
+  "Apple_contents_copied": false,
+  "filesystem_mounted": false,
+  "journal_flags_modified": false,
+  "phone_access": false,
+  "flash_clearance": "BLOCKED",
+  "observed_at_utc": "2026-12-03T12:18:38.670666+00:00"
+}

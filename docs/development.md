@@ -1395,6 +1395,32 @@ Two ignored optional PDB-copy errors and clock-skew warnings are retained.
 The final receipt and [actual metadata](evidence/2026-12-03-n104-efi-build-01.json)
 do not grant firmware/BOOT, bootstrap, helper/runtime or flashing acceptance.
 
+### Complete root namespace plan — 2026-12-03
+
+`scripts/ios27-root-layout.py` composes the actual three inventories without
+mounting/extracting an image or creating host paths from firmware names. OS wins
+over cryptex fallbacks; SystemOS/AppOS remain preserved under their proper private
+preboot prefixes. Image symlink resolution stays inside this namespace, and a
+broken existing terminal symlink is preserved rather than replaced.
+Source component and inode together identify hardlinks; numeric inode IDs from
+different volumes must never collide.
+
+The actual plan contains **517,662 paths**, **138 added fallback entries**,
+**229,736 unique regular files** and **25,857 regular hardlink aliases**.
+Its unique logical payload remains exactly **21,493,446,736 bytes**; the aliases
+do not double that storage requirement. The 96,356,024-byte private JSONL plan
+passed independent complete hash readback and separate reconciliation of every
+OS node, every prefixed cryptex source node, parent and hardlink target.
+All three original inventory hashes/counts were reverified; no APFS traversal
+was repeated. Metadata for the newly required Cryptexes container is explicitly
+unresolved, not guessed.
+
+This is the root's **namespace plan, not a populated filesystem**. Content
+export/readback, full numeric ownership/xattrs, faithful HFS writing and genuine
+journal initialization/replay remain requirements. No preferences, activation
+state, Apple executable, journal flag or phone partition was modified.
+See [reviewed plan metadata](evidence/2026-12-03-root-layout-01.json).
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

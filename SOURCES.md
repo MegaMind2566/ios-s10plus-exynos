@@ -540,6 +540,15 @@ resource-fork lookup. Our adapter adds explicit geometry/budget/crypto/flag and
 exclusive-output/readback gates without modifying the module. Raw fork bytes
 remain private and are not an execution or all-metadata/copy proof.
 
+The original root namespace composer follows only the pinned port's
+[`ios-userspace-root.md`](https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/docs/ios-userspace-root.md)
+cryptex placements and
+[`prepare-ios-root.py`](https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/scripts/prepare-ios-root.py)
+counterpart-preservation/fallback rules. Those sources were inspected, not
+executed. Their preference/activation mutations and host-mount assumptions are
+not adopted. All original OS/cryptex inventory references remain explicit;
+missing directory metadata and full copy/journal fidelity remain unverified.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party

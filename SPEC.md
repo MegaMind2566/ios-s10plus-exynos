@@ -820,3 +820,29 @@ Keep stdout/stderr binaries and SDK material private to that ephemeral runner;
 publish only reviewed command status and original binary/source hashes/header
 metadata. No artifacts, extra services, licence acceptance, Apple input download,
 program execution or phone operation. A build is not runtime/ABI acceptance.
+
+## Complete root namespace composition
+
+Under the continuing complete-system request, the next root-assembly slice may
+consume only the three completed, independently rehashed private APFS inventories.
+Compose OS as the base and SystemOS/AppOS under
+`/private/preboot/Cryptexes/OS` and `/private/preboot/Cryptexes/App`. Plan missing
+cryptex fallback entries using image-local symlink resolution; preserve every
+existing OS counterpart, including broken terminal symlinks. Never resolve a
+firmware path against the host filesystem or overwrite a conflicting mount tree.
+
+Keep the 750,000-entry, depth-64, 4096-byte path/link, 255-byte name,
+16-GiB file and 64-GiB unique-payload bounds. Each input and the fresh private
+JSONL plan remains bounded to 128 MiB. Scope hardlink identities to their source
+component; adding fallback aliases must not duplicate the logical payload.
+Reject contradictory inode records, physical parents that are not directories,
+escaped/cyclic image links and unsupported kinds. New required directories
+without measured metadata are explicit unresolved actions, never guessed owners.
+
+This writes only an original private namespace plan and a reviewed count/hash
+receipt, not Apple contents, an HFS image or Setup/activation preferences.
+Ownership/xattrs, ordinary-data readback, copier acceptance, journal handling,
+bootstrap compatibility and flash clearance remain open. The deferred optional
+copy smoke stays NOT RUN. Preserve original inventories/images/failure records;
+no repeated APFS traversal, image download, mount, journal-flag modification,
+cloud transfer, new spending or phone operation belongs to this slice.
