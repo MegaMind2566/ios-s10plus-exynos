@@ -497,6 +497,15 @@ and read-only `apfs.Open` path were inspected. The original counter helper emits
 only those scalar counts and an overflow-checked sum, not volume UUIDs/names,
 paths, a completed traversal or permission to raise the entry allowance.
 
+For N104 presentation research, the retained fixed manifest and a bounded ZIP
+directory query identify `Firmware/all_flash/DeviceTree.n104ap.im4p`; see the
+[metadata-only record](docs/evidence/2026-12-03-ios27-n104-profile-metadata.json).
+The same ipsw pin's `cmd/ipsw/cmd/device_tree.go` and
+`pkg/devicetree/{image,devicetree,props}.go` were inspected. The local IM4P path
+parses/decompresses data without executing it; that does not make its generic
+recursive/property allocation path a project-bounded parser. Remote/OTA fallback
+is not selected. Payload/digest-domain/trait inspection has not occurred yet.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party

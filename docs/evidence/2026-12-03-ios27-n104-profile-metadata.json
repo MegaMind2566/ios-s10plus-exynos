@@ -1,0 +1,23 @@
+{
+  "scope": "fixed-n104ap-DeviceTree-member-metadata-only",
+  "observed_at_utc": "2026-12-03T08:15:08.297899+00:00",
+  "product_build": "24B119",
+  "product_type": "iPhone12,1",
+  "board": "n104ap",
+  "manifest_sha256": "8de323d663b8fcb69b7bc852be5a43cecfe5a3235577c81fcd4c56cba62289b2",
+  "member": "Firmware/all_flash/DeviceTree.n104ap.im4p",
+  "header_offset": 10896998735,
+  "zip_method": 8,
+  "zip_flags": 0,
+  "member_bytes": 45289,
+  "compressed_bytes": 45288,
+  "zip_crc32": 3656117152,
+  "reference_digest_algorithm": "sha384",
+  "manifest_reference_digest": "c984c2fc6542932656540ae089c8a3e408549e96fc8d070ef75000a48413510476bd282430ed84a78c9b317bd0197146",
+  "metadata_range_requests": 4,
+  "metadata_fetched_bytes": 11405,
+  "payload_requested": false,
+  "profile_changed": false,
+  "phone_access": false,
+  "flash_clearance": "BLOCKED"
+}

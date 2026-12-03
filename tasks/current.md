@@ -91,7 +91,11 @@ No subagents unless the owner explicitly requests them.
    under the old ceiling, then GREEN with the one-constant change. Seven native
    Go tests and the source-bound third helper build passed; new binary SHA256
    `1d0176a7f77963176ce2ffda163f7af1716a418d0860d45fff651aa04261daa8`.
-   OS-only continuation in a fresh output is next.
+   The OS-only continuation from source `40e42a2` is now in background, using
+   the exact new helper and fresh output. OS plaintext SHA384, retained failed
+   manifest and completed cryptex manifest hashes were reverified first.
+   Wait for automatic completion, do not poll. Private records:
+   `out/experiments/ios27-apfs-inventory-os-750k-01/`.
 2. Then establish root-copy fidelity, coherent N104/helper/loader/bootstrap
    contracts, a real Journaled case-sensitive HFS+ image, private zero-spend
    delivery and complete matched packaging.
@@ -126,6 +130,9 @@ No subagents unless the owner explicitly requests them.
 - Baseline loader/helper presentation still refers to iPhone17,2/D94/23G90.
   Do not change only strings or infer N104 artwork/timing traits without input
   evidence.
+  The selected fixed N104 DeviceTree member is now metadata-pinned (45,289
+  logical bytes); its payload has NOT been fetched or inspected. See the N104
+  profile metadata record. No actual artwork/scale/safe-area traits are measured.
 
 For detailed commands/pins/dated results read `docs/development.md`, `SOURCES.md`
 and `docs/evidence/`; read `README.md`, `SPEC.md`, `CONSTRAINTS.md` and actual

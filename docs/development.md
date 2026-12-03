@@ -1259,6 +1259,17 @@ unchanged module inputs. See [750k build receipt](evidence/2026-12-03-ios27-apfs
 Only OS will be traversed again in a fresh private output; retain the earlier
 failure and both completed cryptex inventories.
 
+The separate N104 presentation investigation has now located the exact selected
+manifest's [DeviceTree member metadata](evidence/2026-12-03-ios27-n104-profile-metadata.json):
+`Firmware/all_flash/DeviceTree.n104ap.im4p`, 45,289 logical / 45,288 ZIP-DEFLATED
+bytes. Four bounded metadata ranges fetched 11,405 bytes; no payload was opened.
+This is a fixed candidate for observing actual resource/artwork properties,
+not evidence of their values or permission to replace Samsung hardware nodes.
+The inspected pinned CLI has a local IM4P `dtree` path; its remote/OTA mode has
+broader fallback behavior and is not selected. A future payload inspection must
+separately enforce CRC/reference-domain, decompression/tree/resource bounds and
+allowlisted metadata-only output. No presentation/helper/loader gate was changed.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the
