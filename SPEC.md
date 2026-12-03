@@ -794,3 +794,29 @@ limits. Keep its full JSON/tree/logs private. Validate resulting shape/depth/nod
 property budgets before publishing only fixed software-presentation properties
 from the root/product nodes. This is inspection, not executing Apple code,
 verifying an Image4 signature or replacing Samsung hardware/security nodes.
+
+## N104 source integration and read-only diagnostic
+
+Stage a fresh derivative of the pinned DeviceTree source using a shared original
+profile header: measured iPhone12,1/N104/iPhone 11, subtype1792 and scale2. Preserve
+Samsung compatibles, CPU/storage/framebuffer geometry, security/trust properties
+and all existing capacity/input guards. Keep current sRGB CPU transport and
+GLES2 fallbacks; retain observed source P3 only as separate metadata, not a new
+verified display capability. This is a source/host-build experiment, not full boot.
+
+The legacy SystemAppMigrator helper remains at its old exact model/build gate:
+its private 24B119 ABI is not verified. Do not retarget it by string replacement.
+Prepare a separate original read-only diagnostic using public Foundation/sysctl,
+bounded strings and exact owner/model/version/build plus unique explicit boot
+tokens, including `b2l_ios27_diagnostics=1`. It must not invoke native migration,
+write preferences/activation records, enable bootstrap automatically or run on
+the phone at this stage. Native Objective-C compilation remains separate from
+host C guard and real DeviceTree builder tests.
+
+A separate manual public `xcode-27` standard-runner job may compile the owned
+diagnostic against provisioned Xcode 27.1/iPhoneOS, target arm64e iOS 27.0,
+ad-hoc sign/verify it and inspect actual Mach-O load commands/PAC ABI bits.
+Keep stdout/stderr binaries and SDK material private to that ephemeral runner;
+publish only reviewed command status and original binary/source hashes/header
+metadata. No artifacts, extra services, licence acceptance, Apple input download,
+program execution or phone operation. A build is not runtime/ABI acceptance.

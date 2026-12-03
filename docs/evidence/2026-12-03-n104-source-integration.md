@@ -1,0 +1,49 @@
+# N104 loader source and owned read-only diagnostic
+
+The measured 24B119 N104 properties now feed one original shared profile header,
+`scripts/b2l-ios27-profile.h`. The DeviceTree transformer switches software
+model/target/product/artwork/scale together while leaving Samsung compatibles,
+actual framebuffer geometry, CPU/storage/security properties and all build
+capacity/error guards untouched. Source P3 and current sRGB CPU transport are
+separate constants; no P3/Metal capability is newly advertised.
+
+The old source directory no longer contained independent Git metadata; Git
+resolved its enclosing project instead. It was not altered or trusted as a clean
+port repository. A fresh private checkout at the unchanged audited port revision
+`9c6bae4dab4345ff537b1fc2c9de90ae01362c4b` supplied byte-verified source.
+
+## Actually verified locally
+
+- Three original Python profile/anchor/refusal tests.
+- An original owner/model/version/build/boot-option C gate with bounded reported
+  lengths, exact tokens and duplicate/conflicting-token refusal, under fatal
+  ASan/UBSan/LSan.
+- Actual original DeviceTree builder plus its unchanged baseline host test:
+  compiled and ran successfully.
+- Actual transformed builder plus a separate measured-value derivative of the
+  test: compiled and ran successfully. All original assertions remained; only
+  profile expectations and include location changed. Hardware, topology, entropy,
+  capacity and boot-argument-layout checks were retained.
+
+Private report: `out/experiments/ios27-n104-source-integration-01/result.json`.
+Derived source SHA256:
+`a4516dca123021cf81ee8cbbeb14d0c0281fcdd21483a0ab2d7fec6502f4c3ba`.
+No EFI/FD/BOOT has been rebuilt with this source yet.
+
+## Diagnostic is not the legacy migrator
+
+The original SystemAppMigrator helper calls private interfaces verified only on
+23G90. Its old gate/source remain untouched. The new
+`scripts/ios27-runtime-diagnostic.m` only reads bounded SystemVersion/sysctl
+metadata, checks the exact shared profile and explicit diagnostic boot token,
+and writes a fixed allowlisted JSON receipt to stdout. It does not invoke
+migration, seed preferences/activation records or claim a runtime/graphics result.
+
+A separate manual public standard-runner workflow compiles, ad-hoc signs and
+inspects the owned arm64e diagnostic with selected Xcode 27.1. No binaries,
+inputs/raw logs/artifacts or device access are exported. No binary execution or
+bootstrap enabling is performed. Native Objective-C results remain NOT RUN until
+the actual job completes; host C checks do not replace them.
+
+Full root copying, journal handling, private API compatibility, matched kernel/
+loader/root packaging and hardware restoration/write gates remain open.

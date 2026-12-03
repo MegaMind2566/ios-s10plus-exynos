@@ -76,6 +76,17 @@
   iPhone12,1 / N104 / artwork subtype1792 / scale2 / source gamut P3. Full tree
   private. No loader/helper or Samsung P3 capability change/claim was made.
   Details: `docs/evidence/2026-12-03-n104-profile-observed.json`.
+- Active N104 integration: shared measured profile + transformed real DeviceTree
+  builder pass baseline/derivative host checks with original assertions retained.
+  Samsung hardware/geometry/sRGB/GLES2 transport stays unchanged. Source P3 is
+  not advertised as a verified transport capability.
+- The legacy private SystemAppMigrator helper is NOT retargeted to 24B119;
+  its 23G90 ABI remains unproven for these inputs. A separate owned read-only
+  public-API diagnostic and strict opt-in runtime gate are now implemented.
+  Full suite **306 Python tests**, fatal native C gate and real DT checks pass;
+  actionlint clean. Native Objective-C compile/sign/inspection is next via
+  separate manual standard free runner job, without binary export/execution.
+  See `docs/evidence/2026-12-03-n104-source-integration.md`.
 - Detailed historical checkpoints follow.
 
 ## Goal and constraints
@@ -105,7 +116,7 @@ No subagents unless the owner explicitly requests them.
 - Fixed comparison input: **27.2 / 24B119 / iPhone12,1 / n104ap**.
   AppOS 16-MiB raw APFS-shaped component privately acquired; CRC, manifest
   SHA384 and independent local readback passed. No mount/signature/seal claim.
-- Current project code has **300 passing local Python tests** and clean
+- Current project code has **306 passing local Python tests** and clean
   workflow lint. Earlier 31 Go checks are separate, not recounted as native
   full-input tests.
 
