@@ -2,6 +2,20 @@
 
 ## Latest execution handoff
 
+- Actual matched build/delivery run47221638272 was dispatched on source
+  `c8d7a37ff66747c50bba02d4c965a4c78917902a`, with the existing public recipient
+  only. Background watch is active; wait for its completion notification, do not
+  poll or dispatch a duplicate. Dispatch proof:
+  `out/experiments/ios27-root-native-delivery-01/dispatch.json`.
+  Full root batch02 also remains active in background; no completion accepted.
+  New separate strict `ios27-root-transfer.py` keeps the old transfer untouched.
+  Seven focused /394 full Windows tests PASS; real local age fixture roundtrip
+  and late helper tamper PASS (131072 unaccepted partial bytes, neither component
+  published). Helper-metadata guard mutation is detected in memory. Evidence:
+  `docs/evidence/2026-12-03-matched-component-transfer-control.json`.
+  Next after successful native notification: verify source/run/report, receive
+  exactly the two ciphertexts into private storage, authenticate/check both and
+  run real local EFI parser before accepting components or deleting that artifact.
 - Matched source profile and read-only VFS adapter are now published in `6ba24dc`;
   actual-body host controls are PASS, not actual XNU. The new producer/workflow
   retain the guarded builder and original age tooling, encrypt only kernel plus

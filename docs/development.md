@@ -2483,6 +2483,21 @@ Local full suite387 PASS and actionlint PASS. The producer's actual native run,
 strict two-file receiver and local component acceptance remain pending; a green
 upload alone will not accept a matched package or the still-unaccepted root.
 
+The separate `ios27-root-transfer.py` receiver now accepts only an exact
+two-member archive with independently expected sizes/hashes and fixed names.
+It refuses extra/missing/duplicate/escaped/symlink entries and never extracts
+archive-supplied paths. Both complete age decryptions, kernel size/hash/header
+and full helper loading-metadata agreement must pass before an accepted pair
+directory is created. The caller must bind expectations to one independently
+verified matched native run; decryption alone does not establish that provenance.
+The old single-kernel receiver is unchanged. Seven focused tests and all
+394 Windows regressions pass. A real offline age roundtrip of original inert
+fixtures is byte-identical; late helper tampering leaves 131,072 partial bytes
+but publishes neither component. Weakening helper metadata equality is detected.
+See [receiver controls](evidence/2026-12-03-matched-component-transfer-control.json).
+Actual matched-component receipt, local parser acceptance and root integration
+remain pending.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the
