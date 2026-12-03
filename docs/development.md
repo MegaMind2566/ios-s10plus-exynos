@@ -1638,6 +1638,32 @@ See [count-only demand evidence](evidence/2026-12-03-numeric-conversion-demand.j
 Next inspect names/value descriptors only for the 217,095 xattr-bearing inodes,
 binding counts to the accepted table and namespace facts to the original requests.
 
+The separate attribute catalog now has **14 passing native Go tests** (six new,
+eight unchanged stat controls), module/format/build checks and a count-mutation
+control. It reuses the unchanged v1 projection, not a larger sampler or ignored
+record class. The private 5,452,336-byte ELF is SHA256
+`d5ecdce048c9921a414881f80e3251cabae3787f1b8bb2602d8068b30aa15b96`.
+
+```text
+root-apfs-xattr-catalog OS.dmg SystemOS.dmg AppOS.dmg REQUESTS.jsonl REQUESTS_SHA256 CATALOG.partial.jsonl
+```
+
+The 38,509,939-byte hash-bound request file selects only **217,095** xattr-bearing
+inodes (214,644 OS / 1,688 SystemOS / 763 AppOS). Every regular logical size was
+reconciled with the accepted content index; 2,715 link hash/length references
+come from the original rehashed inventories. No selected row has FILE_INFO,
+so no descriptor bypass/limit change is needed for this new metadata operation.
+
+`b2l-xattr-catalog-v1` retains private names/flags/embedded digests and raw stream
+scalars. Inline decmpfs exposes only its fixed header's type/size; stream values
+remain unread. Embedded symlink target hash/length uses the pinned reader's
+single-trailing-NUL rule. Unknown valid names remain in the catalog.
+See [source/request build evidence](evidence/2026-12-03-apfs-xattr-catalog-build.json).
+The reviewed private runner must independently reconcile every row/count/link
+reference and rehash all source images before accepting a catalog name.
+This image run has NOT RUN at the build checkpoint. Full values, compression/
+fork policy, HFS writer/journal and complete bootstrap integration remain open.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

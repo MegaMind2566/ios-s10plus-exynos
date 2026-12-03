@@ -603,6 +603,14 @@ are the only measured internal/BSD bits in the accepted numeric collection.
 These source names guide an explicit conversion policy; they do not prove
 unexported xattr contents or authorize silently stripping metadata.
 
+The separate original xattr catalog follows the same pin's typed
+`JXattrValT`/`JXattrDstreamT` and `types/decmpfs.go` fixed little-endian 16-byte
+header layout. It does not invoke that decoder or read stream values.
+`reader.go:Readlink` removes exactly one trailing NUL; our bounded embedded
+symlink hash uses that same rule, preserving the original raw embedded digest
+separately. The header's declared compression type is an observation, not an
+accepted codec or permission to discard a ResourceFork.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party

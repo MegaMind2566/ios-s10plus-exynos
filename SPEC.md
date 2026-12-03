@@ -990,3 +990,29 @@ a conversion mode. Expose unsupported bits explicitly. Keep identifiers,
 FinderInfo and original timestamps private. Require original RED/GREEN tests and
 full input-hash/readback before a sanitized count-only receipt. This audit applies
 no metadata, reads no Apple data file and grants no HFS/flash clearance.
+
+## Attribute-name and storage-descriptor catalog
+
+Derive requests only for the 217,095 xattr-bearing identities in the accepted
+numeric table, joined to unchanged original namespace requests/inventories.
+Require original component/inode/kind/child/path counts and exact xattr/stream/
+compression/ResourceFork counts. These rows have no FILE_INFO records; refuse
+any newly observed integrity record rather than widening a projection budget.
+
+Use the unchanged v1 stat projection and typed APIs in a separate original
+read-only catalog helper. Retain all sampler/stat budgets, source pins, isolated
+cache/tool settings and privacy rules. Export names, flags, lengths, embedded
+SHA256s and raw stream IDs/data-stream scalars into private JSONL, not host paths
+or attribute values. Embedded decmpfs may expose only its validated fixed
+16-byte header's type/size scalars; require the declared logical size to match
+the inventory. Symlink embedded values may expose only a bounded target
+hash/length using the pinned reader's single-trailing-NUL rule, to cross-check
+against the completed inventory. Unknown valid names remain present, not dropped.
+
+Keep 750,000 requests, 128-MiB request/output, 64-KiB output lines, 3600-second
+native execution, fresh partial names and full image/output readback. Inspect
+no stream contents in this slice. Acceptance requires every request/count and
+embedded symlink reference to reconcile, with source hashes unchanged.
+An accepted descriptor catalog is not full-value export, compression conversion,
+resource-fork disposal permission, metadata application or copier/journal/flash
+clearance. Preserve previous accepted files and all failures.

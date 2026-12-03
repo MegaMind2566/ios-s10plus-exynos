@@ -273,6 +273,18 @@
   Exactly **217,095 xattr-bearing inodes** need a name/value-descriptor catalog.
   Counts alone do not classify the 2,715 attributes beyond decmpfs/ResourceFork.
   Evidence: `docs/evidence/2026-12-03-numeric-conversion-demand.json`.
+- Targeted xattr descriptor helper built offline with **14 native Go tests**,
+  module/format/build and count-mutation checks. Original stat/sampler/module
+  files remain unchanged. ELF SHA256:
+  `d5ecdce048c9921a414881f80e3251cabae3787f1b8bb2602d8068b30aa15b96`.
+  Exactly 217,095 xattr-bearing requests are bound to the accepted numeric table,
+  original namespace requests, content index and 2,715 inventory symlink hashes.
+  No selected row has FILE_INFO. Request SHA256:
+  `f0a40c79ae38f8c7ab2855530c8db5c21ff1992b2cf9da125582f72755901b4f`.
+  Next: reviewed `out/experiments/run-root-xattr-catalog.py`, fresh private
+  `root-xattr-catalog-01`, bounded image observation and independent all-row/
+  symlink/source readback. This has NOT RUN at the build checkpoint; no job is
+  active. Stream values and conversion policy remain unaccepted.
 - Detailed historical checkpoints follow.
 
 ## Goal and constraints
