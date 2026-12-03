@@ -719,6 +719,14 @@ and byte-identical other archive members. Patched source SHA256:
 The original source/library, old importers and failed image are unchanged.
 No Apple/writer implementation is imported into Git.
 
+The separate native ResourceFork bridge uses the same pinned `rawfile.c`:
+`forkType` selects the native resource namespace (0xff) from the actual
+`HFSPlusCatalogFile.resourceFork` pointer. It does not reinterpret raw bytes or
+set compression metadata. Current Context7 historical upstream documentation
+confirms the `openRawFile`/`allocate` ownership API; the selected fork's actual
+resource/data selection and serialization were inspected directly and exercised
+with independent physical readback. This is not a full-image compression policy.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party

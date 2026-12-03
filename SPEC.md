@@ -1281,3 +1281,18 @@ hash-pinned private derivative may add only its symmetric byte-order conversion;
 retain source notices, every other source byte and fatal sanitizer settings.
 Require the unchanged native control and independent raw/kernel-field/fsck
 checks to pass on a fresh output before accepting the namespace layer.
+
+The next essential fork bridge is a separate native ResourceFork profile:
+512 MiB per complete value, 8 GiB aggregate and one-MiB buffers. Use the existing
+owned read-only range scanner and the file's actual `resourceFork`, never split
+a value, redirect it into the data fork, decode it or change source flags.
+Require an empty resource fork on a regular file/backing inode, no active
+compression or native stub, and no existing inline extent descriptors.
+The caller binds source identities/indexes, owns a fresh partial image and one
+serial aggregate counter, initially zero. A started scan failure poisons that
+counter and requires abandoning the partial, not resuming it or claiming rollback.
+Exercise exact/next limits, >one-MiB real writes, both hardlink paths after reopen,
+unchanged ordinary data/metadata, wrong-fork/compression/overwrite refusals and
+digest/sink failure. Check serialized resource extents and actual bytes with an
+independent reader, then read-only fsck/verifier. Do not silently apply decmpfs
+metadata to decoded data or treat this bridge as a complete compression policy.

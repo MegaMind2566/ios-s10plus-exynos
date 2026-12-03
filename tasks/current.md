@@ -2,6 +2,21 @@
 
 ## Latest execution handoff
 
+- Essential native ResourceFork bridge now PASS: independent raw catalog/
+  physical bytes, actual write/reopen/both hardlink paths and read-only fsck/
+  verifier agree for a 2,097,183-byte generated raw value. Full ordinary data,
+  non-resource metadata, hardlink chain, threads, fixture/JIB/journal unchanged.
+  Separate 512-MiB/value / 8-GiB aggregate / one-MiB-buffer profile; all exact/
+  next limits checked as geometry, not claimed as huge native writes. Started
+  scan errors poison the aggregate; wrong-hash and sink partials not accepted.
+  Build-01 unused-header error retained, build-02 missing-API RED, build-03 GREEN.
+  Accepted private image: `hfs-resource-fork-control-01/complete/INERT-native-resource.img`;
+  SHA256 `0c1723be9c95d6bdc6ec320b8fca1b4858858e717f208063f0cb0d6cda098fa5`.
+  Evidence: `docs/evidence/2026-12-03-hfs-resource-fork-integration.json`.
+  Failure-poisoning mutation detected; 348 Windows regressions pass. No full WSL
+  Python repeat for this native-only slice. No background job remains active.
+  Actual iOS root, whole-root driver, inactive decmpfs/raw-xattr policy, generated
+  Cryptexes metadata, root-sized journal and matched boot/restore still pending.
 - Active essential namespace step: original `hfs-nodes.{c,h}` now constructs
   directories/files/symlinks and modern native file-hardlink chains directly
   from explicit metadata/CNIDs. RED missing API reproduced; build-02 compiled.
