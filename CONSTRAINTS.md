@@ -61,3 +61,12 @@ raw values, retain 256-extent/crypto/identity/geometry/privacy bounds, stream wi
 bounded buffers, require full independent per-value/index/source readback and
 fail closed above either new limit. No mount, HFS mutation, handset action or
 additional spending follows from this authorization.
+
+## Confirmed timestamp preservation / runtime precision policy
+
+On 2026-12-03 the owner selected **exact sidecar preservation** with classic HFS
+seconds after the native API's reduced precision was explicitly explained.
+Retain all original nanosecond values and verify integer reconstruction from
+every converted second/remainder. Count conversions; never round/clamp silently
+or describe a sidecar as nanosecond-precise HFS runtime metadata. This policy
+does not relax any other copy, journal, source-integrity or flash prerequisite.

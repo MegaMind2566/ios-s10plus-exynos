@@ -1990,6 +1990,41 @@ See [source-backed precision decision](evidence/2026-12-03-hfs-time-precision-de
 Do not silently choose the seconds-only runtime interpretation or describe
 a sidecar alone as native fidelity.
 
+The owner subsequently selected **exact sidecar + HFS seconds** after that
+disclosure. `scripts/hfs-time-projection.py` requires an explicit named policy,
+retains all four integer source values and remainders, and supports exact inverse
+reconstruction. Dates outside the selected classic 1904-second range refuse;
+there is no rounding, clamping, floating-point path or expanded-times guess.
+Six original RED/GREEN controls and a float-precision mutation pass.
+
+The complete 102,248,054-byte numeric collection remains the authoritative raw
+sidecar, SHA256
+`7a56a5503a4ad3c0adcd17f15b0731aa2081931be163075523eef79211fb09c1`.
+A separate fresh private fixed-width projection is pending complete readback:
+`>BQ8I` records contain component index, source inode, four classic HFS seconds
+and four exact nanosecond remainders. These are source identities, **not HFS
+CNIDs**, and the projection is not a catalog or image mutation. Its descriptor
+binds the original raw sidecar digest and time-field order. Do not copy/apply
+it until every source identity/value and output range/hash independently match.
+
+The full actual projection now **passes** for all **491,798 source inodes**:
+every one of the **1,967,192 original timestamp values** independently
+reconstructs exactly from the projected integer second/remainder. Counts agree
+with the unchanged earlier demand audit. All original table identities and its
+complete hash remain unchanged; no second APFS export or original-table copy
+was made. Both Windows and WSL suites pass **346 tests**.
+
+Accepted private projection:
+`hfs-time-projection-01/complete/{projection.bin,projection.json}`.
+The **20,163,718-byte binary** is SHA256
+`657bc607b789888b9a688a2993f40b4a68d3b22fa5d65c45a9d81eebffb5bcca`;
+its 755-byte descriptor is SHA256
+`dd2e5be1003f9905715be579ad1dd812998f46f17bb03d1c90eb5d27baba9c42`.
+See [complete time projection](evidence/2026-12-03-hfs-time-projection.json).
+This establishes the owner's explicit timestamp policy and source-preserving
+projection, not applied HFS fields, runtime nanosecond support, native hardlink/
+fork construction, generated-directory ownership or a ready root.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

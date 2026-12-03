@@ -54,7 +54,24 @@
   Precision decision evidence:
   `docs/evidence/2026-12-03-hfs-time-precision-decision.md`. Pinned
   `hfs_vnop_getattr` explicitly returns zero `tv_nsec`; an exact sidecar does
-  not alter that runtime fact. No conversion policy is selected yet.
+  not alter that runtime fact. The owner subsequently selected **Sidecar esatto**:
+  preserve originals exactly, deliberately use HFS seconds and disclose runtime
+  precision loss. This is not permission to claim native nanosecond fidelity.
+- Explicit owner-selected time profile now PASSED all **491,798 source inodes /
+  1,967,192 timestamp values**, with complete independent identity/range/integer
+  reconstruction. Six focused controls, float mutation and **346 Windows /
+  346 WSL tests** pass. Raw sidecar hash/identity remain unchanged, not duplicated.
+  Accepted private pair: `hfs-time-projection-01/complete/{projection.bin,projection.json}`.
+  Binary **20,163,718 bytes**, SHA256
+  `657bc607b789888b9a688a2993f40b4a68d3b22fa5d65c45a9d81eebffb5bcca`;
+  descriptor SHA256:
+  `dd2e5be1003f9905715be579ad1dd812998f46f17bb03d1c90eb5d27baba9c42`.
+  Evidence: `docs/evidence/2026-12-03-hfs-time-projection.json`.
+  No job remains active. No HFS field, timestamp xattr, journal or phone has
+  been modified by this planning projection. Next: native blob-range copier,
+  tested plaintext/compression/fork policy, native hardlink topology and an
+  explicit synthetic-directory policy, then root-sized journal integration,
+  matched bootstrap/kernel/loader/FD/BOOT and live layout/restoration gates.
 - Latest explicit budget decision: **separate ResourceFork preservation profile
   approved**, 512 MiB per fork / 8 GiB aggregate. Measured full-fork footprint is
   39,031 values / 4,670,085,748 bytes; 765 exceed the old one-MiB limit.

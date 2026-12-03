@@ -1,4 +1,4 @@
-# HFS time precision: conversion policy not yet selected
+# HFS time precision: finding and subsequent owner decision
 
 This is source inspection and accepted-table evidence, not a runtime test or
 permission to reduce the metadata-fidelity requirement.
@@ -34,7 +34,20 @@ The remaining policy alternatives must stay explicit:
    additional kernel/driver or filesystem work, not only an image-generator
    change. No such implementation or runtime acceptance exists.
 
-No timestamp has been converted/applied, no original value discarded and no
-policy selected by this record. The original constraint against silent
-truncation remains unchanged. Copier/journal/root integration and all complete
-package/live-restoration gates remain separate.
+At this source-inspection checkpoint no timestamp had been converted/applied,
+no original value discarded and no policy selected. The original constraint
+against silent truncation remained unchanged.
+
+## Subsequent owner selection — 2026-12-03
+
+After being told that a sidecar does not make HFS runtime timestamps
+nanosecond-precise, the owner selected **“Sidecar esatto (Recommended)”**:
+preserve all original values in a verified archive and use seconds in HFS,
+explicitly declaring the reduced precision seen by applications.
+
+This authorizes the separate `exact-sidecar-classic-hfs-seconds-v1` projection,
+not loss of the original values, float conversion, rounding/clamping or a claim
+of native nanosecond fidelity. The accepted full numeric sidecar remains the
+authority; a second export of its original APFS observations is unnecessary.
+Copier/journal/root integration and all complete-package/live-restoration gates
+remain separate.

@@ -1174,3 +1174,27 @@ duplicate paths and per-parent projected-key collisions, retain only sanitized
 counts, and independently reconcile every projected name byte. No output host
 tree, HFS mutation, symlink-target rewriting, ownership/time policy, new APFS
 traversal, native copier or flash acceptance follows from this planning slice.
+
+## Owner-selected exact-sidecar / HFS-second timestamp profile
+
+On 2026-12-03 the owner selected **Sidecar esatto** after disclosure that HFS
+reports zero nanoseconds. Retain the accepted full numeric collection, including
+every original integer timestamp, as the authoritative exact sidecar. A separate
+explicit `exact-sidecar-classic-hfs-seconds-v1` projection may map its four fields
+to classic unsigned 1904-epoch HFS seconds using integer floor division only.
+Retain every 0–999,999,999 remainder and independently reconstruct the original
+value; do not round, clamp, use floats, overwrite the sidecar or claim native
+nanosecond API fidelity.
+
+Keep the original numeric audit and all its tests unchanged. Reject malformed/
+boolean/non-integer timestamps, unknown/missing policy and classic-date overflow.
+Test exact/next bounds, nonzero remainder reconstruction and a detected precision
+mutation. Project only the hash-bound accepted table, at most 750,000 records and
+128-MiB input/output, with 64-KiB input lines and fresh private output.
+
+The fixed-width projection is a planning sidecar, not an HFS catalog: component
+and inode are source identities, not allocated HFS CNIDs. Count each subsecond
+conversion by field. Independently reconcile every identity/second/remainder
+against the unchanged original table and full output hashes before accepting
+names. No image, timestamp xattr, journal, kernel, host tree or phone is modified.
+Other metadata/fork/link policies and every complete-package/write gate remain.
