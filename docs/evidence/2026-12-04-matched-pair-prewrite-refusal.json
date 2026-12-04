@@ -1,0 +1,38 @@
+{
+  "scope": "first-complete-matched-pair-attempt-refused-before-image-upload",
+  "status": "NO_IMAGE_PAYLOAD_ATTEMPTED_CURRENT_DVIF_TIMEOUT",
+  "observed_at_utc": "2026-12-04T03:02:41.306425+00:00",
+  "source_sha256": "31cb6b8cca0109d256e44fd6b1d80903eb01b127bab5e3821cd5aff1bd9f4f58",
+  "both_complete_images_opened_readonly_with_read_share_lock": true,
+  "complete_root_34359738368_byte_sha256_passed": "d975c29ad1fd20b407f3c840c5fa71892a53095978da04b5696d2b0c239914c8",
+  "complete_BOOT_23552800_byte_sha256_passed": "caff165bfeaa55242a9bc1ab45b387255ce821ea63bbc675392ee68308d3f795",
+  "durable_progress": [
+    "BOTH_COMPLETE_IMAGES_LOCKED_AND_HASHED_BEFORE_COM_OPEN"
+  ],
+  "serial_port_open_succeeded": true,
+  "current_information_query": "DVIF_ONLY_FOUR_BYTES",
+  "query_failure": "TimeoutException_before_any_reply_bytes_captured",
+  "native_phase": "CURRENT_PRIVATE_DVIF_TARGET_BINDING",
+  "matched_raw_upload_body_invoked": false,
+  "image_payload_write_attempted": false,
+  "root_bytes_acknowledged": 0,
+  "BOOT_bytes_acknowledged": 0,
+  "reboot_requested": false,
+  "PIT_BL_modem_NVEFS_repartition_requested": false,
+  "driver_changed": false,
+  "private_reply_or_identifier_values_exported": false,
+  "post_failure_Windows_presence_snapshot": {
+    "Download_interfaces_OK": 2,
+    "Download_modems_OK": 1,
+    "Android_ADB_interfaces_OK": 0,
+    "serial_port_opened_by_snapshot": false
+  },
+  "post_session_protocol_state_cause": "SUSPECTED_NOT_INDEPENDENTLY_PROVEN",
+  "no_reboot_session_not_fresh_Download_state": "DO_NOT_ASSUME_EQUIVALENCE",
+  "automatic_retry_or_identity_guard_bypass": false,
+  "next_required_owner_action": "LEAVE_AND_REENTER_DOWNLOAD_WITH_USB_CONNECTED_FOR_FRESH_SESSION",
+  "source_images_and_failed_attempt_records_kept_unchanged": true,
+  "independent_handset_byte_readback": "NOT_RUN",
+  "ios_runtime": "NOT_RUN",
+  "flash_clearance": "BLOCKED_PENDING_FRESH_PRIVATE_IDENTITY_RESPONSE"
+}

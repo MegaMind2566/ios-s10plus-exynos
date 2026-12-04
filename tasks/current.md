@@ -2,6 +2,51 @@
 
 ## Latest execution handoff
 
+- ACTUAL ATTEMPT01 ENDED03:02:41UTC, FAILED BEFORE ANY IMAGE UPLOAD:
+  current DVIF timed out with no reply. BOTH complete accepted image hashes had
+  already passed in readonly FileShare.Read handles; durable log contains only
+  BOTH_COMPLETE_IMAGES_LOCKED_AND_HASHED_BEFORE_COM_OPEN. Root/BOOT ACK counts0,
+  PayloadWriteStarted=false, senderStageNOT_INVOKED, RebootRequested=false.
+  No PIT/BL/modem/NVEFS, driver change or image write; no background job remains.
+  One postfailure Windows snapshot:2 Download interfaces,1 modem,0 Android/ADB;
+  no port opened by snapshot. Suspect prior ended/no-reboot LOKE protocol state,
+  NOT independently proven. Need OWNER to leave/reenter Download for fresh
+  private DVIF identity response. DO NOT retry, send resume/handshake guesses,
+  weaken/bypass identity guard, reopen Odin or ask for another lock-state photo.
+  Actual script now supports explicit fresh batch02 ONLY after proven01 prewrite
+  refusal; before any later invocation wait for owner fresh-Download action.
+  It adds post-full-hash modem/contention revalidation, same frozen sender31cb...
+  and complete-pair/hash/identity guards. DVIF read timeout1s stays within original
+  unchanged1s helper ceiling. Batch01 intent/logs/receipt untouched.
+  Next after owner action: `python out/experiments/flash-complete-matched-pair.py 02`,
+  outer tool9000000ms, no other device operation; await notification, never poll.
+  Checkpoint evidence: `docs/evidence/2026-12-04-matched-pair-prewrite-refusal.json`.
+  Pending repo changes are only status/evidence documentation. Source/control
+  local commits e4d9c6c/82f2e3b preserved; original source bits unchanged.
+- FIRST ACTUAL COMPLETE-PAIR DEVICE ATTEMPT LAUNCHED via
+  `python out/experiments/flash-complete-matched-pair.py`.
+  Background shell `sh_23effb729001muhOLOa5zlzFVL`, PID6152, outer9000000ms.
+  WAIT FOR COMPLETION NOTIFICATION. DO NOT POLL, restart, open Odin/ADB/COM,
+  send another diagnostic or start a competing device operation.
+  Outcome is PENDING/UNKNOWN, NOT a flash success. Sender31cb6b8c... frozen,
+  current tests40c3d35b...; actual-source/control/file-share pins checked first.
+  Private `matched-pair-device-attempt-01/intent.private.json` is exclusive;
+  root/BOOT full-hash+read-share lock BEFORE COM opening, current DVIF private
+  UN/DID bind, exact measured0x28000/setup ACKs BEFORE image payload.
+  Then all34359738368 USERDATA bytes before23552800 BOOT bytes; every sequence
+  ACK and durable progress checked, no sparse/zero skip, no automatic retry.
+  Core only requests reboot after BOTH images and session-end ACK.
+  Private `acknowledged-progress.private.jsonl` and final stdout/stderr/receipt
+  remain private; do not read progress repeatedly while running.
+  Public result on completion:
+  `out/experiments/ios27-matched-pair-device-attempt-01/result.json`.
+  An interrupted attempt after UPLOAD_CALL_ENTERED is UNKNOWN unless native
+  evidence proves otherwise. Never rerun/reuse its directory or assume no write
+  from missing output. No PIT/BL/modem/NVEFS/repartition or driver action.
+  Latest408 Python regressions PASS19.260s. New source/control commits:
+  `e4d9c6c` (control-only session), `82f2e3b` (fixed raw sender/controls).
+  They are local commits, not pushed yet; do not publish binary/private logs.
+  First actual device runtime still NOT OBSERVED. Previous entries are history.
 - Direct control session02 SUCCESS02:36:23UTC, same private DVIF UN/DID rebound
   without export; measured capability0x00028000 (163840), no64-bit declaration in
   original variant3-only helper. Session ended cleanly without reboot. No PIT/

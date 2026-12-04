@@ -2805,6 +2805,27 @@ PIT/BL/modem/NV/EFS and driver bindings stay untouched. Successful acknowledgeme
 would still not be independent handset readback or iOS runtime.
 See [direct transport controls](evidence/2026-12-04-direct-odin-transport-controls.json).
 
+The actual first attempt stops at **03:02:41 UTC**, before calling the sender.
+Both exact complete image hashes pass through locked read-only Windows handles;
+the only durable progress entry confirms that preflight. COM opening succeeds,
+but the four-byte DVIF query times out before a reply. Root/BOOT acknowledged
+counts are zero, `PayloadWriteStarted=false`, sender stage `NOT_INVOKED`, and
+no reboot is requested. The outer timeout did not cause this failure.
+
+A single subsequent Windows metadata snapshot still sees two OK Download
+interfaces and one modem, no Android/ADB interface; no port is opened by that
+snapshot. The preceding no-reboot LOKE session may have left protocol state
+unsuitable for a fresh DVIF request. This is a hypothesis, not a proven hardware
+fault or a changed handset identity. The pinned Heimdall `Initialise(bool resume)`
+explicitly distinguishes resumed protocol state from a new ODIN/LOKE handshake.
+Do not guess at resuming or bypass the private identity guard after a timeout.
+Require the owner to leave/reenter Download before another attempt. The next
+driver batch is fresh and also revalidates the modem after the complete file
+hashes. It uses a one-second DVIF read timeout, within the original capture
+helper's unchanged one-second ceiling; all image/identity guards and source
+files remain unchanged. No retry occurs before fresh Download entry.
+See [actual prewrite refusal](evidence/2026-12-04-matched-pair-prewrite-refusal.json).
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

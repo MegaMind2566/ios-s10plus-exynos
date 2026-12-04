@@ -5,8 +5,11 @@ Independent research toward **iOS 27 on Samsung Galaxy S10+ SM-G975F/DS**
 
 ## Status - 2026-12-04
 
-**Complete matched root and BOOT checked; handset flashing/runtime NOT READY.**
+**Complete matched root and BOOT checked; first attempt stopped before upload.**
 EFI loader and 4 MiB firmware compiled. No iOS boot reproduced; no firmware provided.
+The first conditionally authorized complete-pair attempt passed full locked-file
+hashing, then [stopped on a DVIF timeout](docs/evidence/2026-12-04-matched-pair-prewrite-refusal.json).
+No image payload was attempted. A fresh Download session is required.
 
 The fixed **27.2 / 24B119 / iPhone12,1 / n104ap** OS, SystemOS and AppOS inputs
 are now [privately verified](docs/evidence/2026-12-03-ios27-root-input-set.json):
@@ -121,8 +124,11 @@ Download DVIF now matches **SM-G975F / G975FXXUHHXJ1**. The second owner screen
 shows FRP OFF/OEM OFF(U); KG OFF is owner-reported. At the owner's request, reuse
 the [existing stock PIT and prior live aliases/capacities](docs/evidence/2026-12-04-stock-pit-selection-and-download-info.json),
 without another live PIT session or repartitioning. Raw offsets remain unmeasured.
-Next: resolve the complete 32-GiB root's transfer format and available transport
-before any conditionally authorized write.
+The compressed root exceeds standard USTAR's member limit. An original fixed
+[raw sender](docs/evidence/2026-12-04-direct-odin-transport-controls.json) now passes
+host controls; the first complete-pair attempt stopped before that sender ran.
+Wait for fresh private identity binding, not another archive retry or BOOT-only
+fallback. Do not equate an ended no-reboot session with fresh Download entry.
 The [owner's existing Odin interface](docs/evidence/2026-12-04-odin-interface-readiness.json)
 now opens from unchanged private copies without elevation or a driver change.
 All five firmware fields are empty; Start was never pressed. The startup
