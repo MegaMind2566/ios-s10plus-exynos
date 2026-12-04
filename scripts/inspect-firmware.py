@@ -2,6 +2,7 @@
 
 import hashlib
 import lzma
+import re
 import struct
 import uuid
 
@@ -77,6 +78,33 @@ def inspect(image, loader):
     require(len(image) == 4 * 1024 * 1024, "invalid_fd_size")
     require(b"b2l_userspace_bootstrap=0" in loader
             and b"b2l_userspace_bootstrap=1" not in loader, "invalid_loader_profile")
+    return _inspect_container(image, loader)
+
+
+def inspect_matched(image, loader, expected_loader_sha256):
+    """Explicit matched profile only; never relax the kernel-only entry point."""
+    require(type(loader) is bytes and 256 <= len(loader) <= 1024 * 1024
+            and isinstance(expected_loader_sha256, str)
+            and re.fullmatch("[0-9a-f]{64}", expected_loader_sha256)
+            and digest(loader) == expected_loader_sha256, "matched_loader_identity_invalid")
+    require(loader[:2] == b"MZ", "matched_loader_pe_invalid")
+    at = struct.unpack_from("<I", loader, 0x3c)[0]
+    require(at <= len(loader)-94 and loader[at:at+4] == b"PE\0\0"
+            and struct.unpack_from("<H", loader, at+4)[0] == 0xaa64
+            and struct.unpack_from("<H", loader, at+24)[0] == 0x20b
+            and struct.unpack_from("<H", loader, at+92)[0] == 10, "matched_loader_pe_invalid")
+    require(loader.count(b"b2l_userspace_bootstrap=1") == 1
+            and loader.count(b"b2l_ios27_diagnostics=1") == 1
+            and b"b2l_userspace_bootstrap=0" not in loader
+            and all(value in loader for value in (b"iPhone12,1", b"N104", b"iPhone 11", b"sRGB")),
+            "matched_loader_profile_invalid")
+    report = _inspect_container(image, loader)
+    report.update(profile="ios27-experimental-diagnostic-root", diagnostic_optin=True)
+    return report
+
+
+def _inspect_container(image, loader):
+    require(len(image) == 4 * 1024 * 1024, "invalid_fd_size")
     outer = files(image)
     wrappers = [body for guid, kind, body in outer if guid == WRAPPER_GUID and kind == 11]
     require(len(wrappers) == 1, "fv_wrapper_missing")

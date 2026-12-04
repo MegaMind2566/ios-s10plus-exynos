@@ -1,7 +1,41 @@
-# Active work checkpoint — 2026-12-03
+# Active work checkpoint — 2026-12-04
 
 ## Latest execution handoff
 
+- Minimal live refresh00:00UTC SUCCESS: stock/unlocked-orange target unchanged,
+  BOOT alias`sda14` capacity57671680 and USERDATA`sda31`119126622208 via current
+  by-name +kernel `/proc/partitions`. Matched BOOT independently fits;32GiB root
+  fits USERDATA. No denied queries/archive audit repeated, no mode/driver change
+  or phone write. Raw starts, Download lock states and working restoration
+  transport still unverified. Evidence:
+  `docs/evidence/2026-12-04-minimal-live-capacity-refresh.json`.
+  Only the full root batch02 remains in background; wait for its result, never
+  poll or accept partials. On SUCCESS, run reviewed
+  `out/experiments/install-matched-root-bootstrap.py` for a new derivative and
+  complete independent original-program/bitmap/journal plus five-owned-node
+  reconciliation. Do not flash the already-built matched BOOT alone.
+- Matched EFI03 SUCCESS; actual loader36864 bytes SHA256
+  `e70f8edc9bd2690e92e5406f9226805f6ac76c1edbb2949808be138c9e81708d`,
+  N104 DeviceTree unchanged, shared profile header314b1c812b1f..., BootSurvey
+  unchanged. Two optional ignored PDB-copy errors retained; no new suppressions.
+  FD reassembly03 SUCCESS via existing native tools and verified compiled
+  components, not driver recompilation. Entire unchanged-loader4MiB control
+  byte-identical to baseline; matched FD SHA256
+  `feacab02fd957b0d3412df859c012e2c471827dd713819f0da598f69210c58a2`.
+  All other inner FFS/outer Sec bodies and original inputs unchanged. First
+  alignment/pre-relocation control and second six-header-byte refusal retained.
+  Explicit matched inspector shares unchanged container predicates; old entry
+  still refuses bootstrap-on.9 old/new tests, guard mutation,404 regressions PASS.
+  Matched BOOT now built/read back:23552800 bytes SHA256
+  `caff165bfeaa55242a9bc1ab45b387255ce821ea63bbc675392ee68308d3f795`.
+  Private `matched-boot-01/packaged/boot.img` and
+  `matched-boot-01/matched-BOOT-only.NOT-FLASH-CLEARED.tar` (23562240 bytes,
+  SHA256 `06c566528ca848c9081726dea092a9325a09d7d92d37a710df1566c303f9b9bc`).
+  Full base root02 is still in background, not accepted. Do not poll.
+  Minimal read-only target/BOOT+USERDATA refresh subsequently succeeded; see
+  latest entry above. Raw layout/Download lock/transport gates remain.
+  No actual bootstrap root install or
+  handset write has run. The prepared installer waits for successful base proof.
 - Matched EFI source preparer `prepare-ios27-efi.py` now passes6 focused tests,
   source-digest guard mutation and400 Windows regressions. Keeps parent receipt,
   only switches exact profile guard/bootstrap plus unique diagnostic token,

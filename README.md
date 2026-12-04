@@ -3,16 +3,16 @@
 Independent research toward **iOS 27 on Samsung Galaxy S10+ SM-G975F/DS**
 (`beyond2lte`, Exynos 9820). Not affiliated with Apple or Samsung.
 
-## Status - 2026-12-03
+## Status - 2026-12-04
 
-**XNU baseline built and accepted by the real loader parser; iOS 27/flashing NOT READY.**
+**Matched kernel, EFI/FD and BOOT checked; complete root/flashing NOT READY.**
 EFI loader and 4 MiB firmware compiled. No iOS boot reproduced; no firmware provided.
 
 The fixed **27.2 / 24B119 / iPhone12,1 / n104ap** OS, SystemOS and AppOS inputs
 are now [privately verified](docs/evidence/2026-12-03-ios27-root-input-set.json):
 **15,460,204,544 plaintext component bytes**, including full authenticated AEA
-decryption and unchanged manifest references for OS/SystemOS. No populated HFS
-root, matched bootstrap-enabled BOOT, iOS runtime or flash clearance exists.
+decryption and unchanged manifest references for OS/SystemOS. No accepted
+populated HFS root, complete matched system, iOS runtime or flash clearance exists.
 
 All **229,736 unique regular files / 21,493,446,736 logical bytes** are now
 [exported and independently rehashed](docs/evidence/2026-12-03-root-content-export-01.json)
@@ -49,7 +49,12 @@ A fresh full-root population is running; large-tree acceptance is still pending.
 The matched diagnostic-root kernel and original helper now
 [build natively and are received privately](docs/evidence/2026-12-03-matched-root-components-received.json).
 Both complete encrypted transfers and the actual local ten-segment EFI parser
-pass. This is not yet a complete matched root/BOOT or an iOS runtime result.
+pass. These components alone establish neither a complete system nor iOS runtime.
+The [matched N104 loader](docs/evidence/2026-12-03-matched-efi-build.json),
+[reassembled 4-MiB FD](docs/evidence/2026-12-03-matched-firmware-assembly.json) and
+[23,552,800-byte BOOT component](docs/evidence/2026-12-03-matched-boot-component.json)
+now pass real builds/assembly and independent readback. The complete root run
+still awaits acceptance; this BOOT component alone is not flash-cleared.
 
 The [numeric inode sidecar](docs/evidence/2026-12-03-root-inode-stats-03.json)
 now covers all **491,798 source inodes**, with every regular-file mode
@@ -71,7 +76,8 @@ It is a 64-MiB host fixture, not the iOS root or on-device journaling.
 Measured N104 software traits now pass real DeviceTree host controls. The separate
 [read-only diagnostic](docs/evidence/2026-12-03-n104-source-integration.md) compiled,
 was ad-hoc signed and inspected natively; **308 Python tests** pass on the runner.
-Neither it nor iOS has been executed, and no new matched BOOT/root exists.
+Neither it nor iOS has been executed. That earlier job delivered no matched
+BOOT/root; the later component progress is recorded above.
 
 The owner reports stock firmware, an unlocked bootloader and **Download/Odin
 mode**, correcting the earlier recovery description. The initial Windows query
@@ -86,6 +92,11 @@ are still unverified. No phone writes, mounts or driver changes were made.
 The owner's local **G975FXXUHHXJ1** stock set has now passed complete archive
 checksum checks; its BOOT/recovery/PIT are inspected [offline][stock-reference].
 This is a concrete recovery input, not a tested restoration or a live identity read.
+A [minimal 00:00 UTC refresh](docs/evidence/2026-12-04-minimal-live-capacity-refresh.json)
+again matches the stock unlocked target and BOOT/USERDATA aliases. The matched
+BOOT fits the reported 57,671,680 bytes, and the planned 32-GiB root fits reported
+119,126,622,208-byte USERDATA. Raw start offsets, Download lock states and the
+restoration transport remain unverified; no mode/driver change or phone write.
 
 An external project for this exact model reports partial **iOS 26.6.2** boot,
 UI and touch. A separate Qualcomm project reports iOS 27.2 boot. Neither is
@@ -93,10 +104,10 @@ proof that iOS 27 works on this handset. See the [pinned sources](SOURCES.md).
 
 ## Next step
 
-The baseline kernel has been received/authenticated and a real
-[23,552,376-byte BOOT image plus local TAR candidates][complete-boot] built and
-independently read back. Next: verified-input filesystem/copy-fidelity work,
-iOS 27 userspace/ABI integration and live target/capacity/recovery verification.
+The matched BOOT component is now built and independently read back. Next:
+complete base-root acceptance, its narrow diagnostic-file derivative and minimal
+live target/layout/lock/transport checks before any conditionally authorized write.
+The earlier [baseline BOOT and TAR candidates][complete-boot] remain untouched.
 Input-use clearance remains unclaimed.
 A kernel-only package is a prerequisite experiment, not the requested iOS 27
 installer or a working handset image.

@@ -2553,6 +2553,54 @@ approved-root containment before/after build; it retains the entire source check
 Both failed work areas remain intact; no verifier or pin was skipped.
 See [matched EFI source controls](evidence/2026-12-03-matched-efi-source-control.json).
 
+Actual EFI batch03 now succeeds with full before/after source/tool checks:
+the 36,864-byte matched ARM64 EFI loader has the shared explicit root header,
+one diagnostic token and the unchanged measured N104 DeviceTree body.
+BootSurvey remains byte-identical. Two ignored optional PDB-copy errors remain
+in private logs; no clock-skew warning or new suppression was observed.
+See [real matched EFI](evidence/2026-12-03-matched-efi-build.json).
+
+For the minimum FD path, reuse the already verified compiled FFS components,
+not another full unchanged driver build. Stage fresh copies; use the pinned
+GenSec/GenFfs/GenFv/LzmaCompress tools and replace only the loader application.
+Replay the original `GenSec --sectionalign 8` expanded stream before compression.
+Use the already-relocated Sec bytes from the accepted FD, normalized only from
+in-volume FFS state to standalone state, and `GenFv -F FALSE` to avoid rebasing
+that code a second time. Retain the accepted 72-byte outer reset/header for the
+same 4-MiB/base/block/Sec-placement geometry: native output must differ there only
+in the blank reset vector, alignment bits and header checksum. Every other
+header field, source input and module must remain unchanged.
+
+The first control missed alignment and used a pre-relocation Sec intermediate;
+the second matched all modules but differed at six outer-header bytes. Both
+failed controls are retained. The final unchanged-loader control reproduces
+the **entire old 4-MiB FD exactly**. With the new loader, all other inner FFS and
+outer Sec bodies remain byte-identical. The independent FV/FFS/LZMA/exclusion/
+exact-loader inspector accepts the real output; the old kernel-only entry point
+still refuses bootstrap-on. A separate matched entry point additionally requires
+the explicit loader digest, ARM64 EFI header, N104 traits and unique opt-ins.
+Nine old/new inspection tests, digest-guard mutation and 404 regressions pass.
+See [matched FD assembly](evidence/2026-12-03-matched-firmware-assembly.json).
+
+The unchanged pinned packager now produces a real matched BOOT component from
+that FD, actual authenticated kernel and matching loader. Its 23,552,800 bytes,
+Android v1 metadata/image ID, complete payload, original112-byte shim, actual
+embedded FD/loader and fresh private 256-byte seed pass independent readback.
+Research and exact BOOT-only TARs also reopen identically. This is an offline
+BOOT component requiring the separately accepted complete root, not an installer,
+kernel-only substitute, tested Odin transport, runtime or flash clearance.
+See [matched BOOT component](evidence/2026-12-03-matched-boot-component.json).
+
+The **2026-12-04 00:00 UTC** minimal read-only refresh again matches the
+authorized stock SM-G975F/beyond2/Exynos9820/unlocked-orange target. Unique live
+BOOT=`sda14` / USERDATA=`sda31` aliases join the current kernel's `/proc/partitions`
+capacities 57,671,680 / 119,126,622,208 bytes. Independent inspection of the actual
+matched BOOT now fits the supplied reported capacity; 32 GiB fits USERDATA.
+No previously denied sysfs/ioctl/lock-property query or stock-archive audit was
+repeated. This supplies no raw start offsets, Download FRP/KG/reactivation state,
+working restoration transport or phone-write clearance.
+See [minimal live refresh](evidence/2026-12-04-minimal-live-capacity-refresh.json).
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the
