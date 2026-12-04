@@ -1618,3 +1618,21 @@ write is UNKNOWN, never safe to retry automatically. Bound the raw transfer to
 30 seconds. The outer host supervisor must exceed its 8400-second child bound.
 Bootloader acknowledgements, independent device readback and iOS execution remain
 separate claims; the existing stock restoration route is not guaranteed recovery.
+
+## Interrupted USERDATA transfer stop line
+
+The actual second attempt receives eight 30-MiB sequence acknowledgements, then
+fails with an I/O exception. Treat USERDATA as partially overwritten; additional
+unacknowledged bytes are unknown. BOOT never starts and no reboot is requested.
+The owner reports Download remains visible without an error. Do not infer this
+is a responsive protocol session, a safe resume offset or permission for another
+write. No automatic retry, BOOT-only fallback, timeout relaxation or stock restore.
+
+Only offline diagnosis continues. Keep the failed sender and its original tests,
+accepted image pins and complete private records unchanged. A passing synthetic
+270-MiB transfer and injected-failure controls narrow the host-code hypothesis;
+they do not reproduce the handset failure or establish a firmware fix. Before
+considering another write, distinguish source-read, serial-write, serial-read and
+durable-progress failures with private evidence, verify any proposed correction
+offline, and obtain an explicit recovery/restart decision for the unknown partial
+state. Do not replace the driver or revive the owner-deferred live-PIT reader.

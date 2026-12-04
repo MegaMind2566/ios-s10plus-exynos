@@ -2,6 +2,78 @@
 
 ## Latest execution handoff
 
+- OWNER SCREEN ANSWER: "Downloading senza errori". No further handset action
+  requested/performed. Offline diagnosis ONLY; no COM open, payload, retry,
+  reboot, restore or driver change since the partial failure.
+  New `tests/odin_matched_stream_boundary_test.cs`26a33a... PASS against SAME
+  frozen sender31cb... + original test40c3.... Generated270MiB+17 root crosses
+  240/256MiB in10 sequences, full independent fixture/wire hashes and BOOT order.
+  Four injected source-read/serial-write/serial-read/progress exceptions all
+  produce SAME coarse stage and240MiB root/zeroBOOT, refuse reboot/reuse.
+  Actual02 log does NOT distinguish the failing I/O handle/stack; don't claim
+  proven serial failure, timeout root cause, working protocol or 256MiB ceiling.
+  Eight-sequence cap mutation detected; first host runner incorrectly expected
+  inner refusal vs test assertion, retainedFAILED01. Only runner expectation
+  corrected; host02 PASS08:30:59UTC9.876s. Original sender/tests unchanged.
+  Driver `out/experiments/check-matched-stream-boundary.py 02` already finished;
+  no background job. Full32GiB payload simulation stillNOT_RUN;408 Python tests
+  PASS19.539s. Additional pinned source-only samloader-rs9d6cfeb/odin4_7c444740
+  inspected, Git blobs/licences retained, NOT built/run/adopted. No source
+  difference is a measured fix; do not change framing/RTS/ZLP/timeout speculatively.
+  Storage event metadata: no matching disk/storahci/stornvme/Ntfs/UASPStor/
+  USBHUB3/DriverFrameworks events; StorPort/USBSTOR queries UNAVAILABLE.
+  Source volume USB/NTFS/Healthy/Online is not proof of no I/O fault.
+  Actual cause remainsUNRESOLVED. Need private per-I/O-boundary/native exception
+  diagnostics plus explicit recovery/restart decision BEFORE considering any
+  further handset write. No recorder or attempt03 implemented. Stock recovery
+  remains available as INPUTS, not guaranteed/authorized automatic restoration.
+  Evidence: `docs/evidence/2026-12-04-partial-transfer-host-diagnosis.json`.
+- STOP: ATTEMPT02 FAILED08:09:21UTC AFTER REAL USERDATA PAYLOAD:
+  RootBytesAcknowledged=251658240 (240MiB,8*30MiB), PayloadWriteStarted=true.
+  Additional unacknowledged next sequence UNKNOWN. Treat USERDATA as partially
+  overwritten/unusable; no independent handset byte readback. BOOT NEVER STARTED,
+  BootBytesAcknowledged0, RebootRequestedfalse. No PIT/BL/modem/NVEFS or driver
+  action. NO automatic retry/resume/append, BOOT-only fallback, timeout relaxation,
+  stock restore, new COM open or device query. No background job remains.
+  Sender31cb... images/metadata remain frozen; private attempt02 intent + progress
+  + stdout/stderr retained. Complete image hashes/current private identity/setup
+  ACK gates PASSED; eight sequence ACKs are not complete-root or runtime success.
+  Native IOException: I/O terminated due thread exit/application request.
+  Intent08:07:09.901, first preflight record08:08:43.151,
+  last ACK progress08:08:51.156, failure08:09:21.376:30.22s later, matching configured
+  write30s interval but NOT proof of cause. Actual Win32 code NOT captured.
+  Host supervisor7200/8400s budgets were NOT reached. No matching Kernel-Power/
+  Power-Troubleshooter/Kernel-PnP System events in bounded failure-window queries.
+  One host snapshot after failure:2 Download interfaces/1 modem/0 AndroidADB;
+  enumeration is not working transfer proof. Owner later reports Download
+  without errors (see latest entry); no more lock photos or device probes.
+  Stock rollback inputs remain available; don't promise universal recovery or
+  silently write BL/CP/CSC/PIT. Actual iOS runtime NOT RUN. Batch03 NOT IMPLEMENTED
+  OR AUTHORIZED AS AN AUTOMATIC RETRY; current private driver accepts01/02 only.
+  Evidence: `docs/evidence/2026-12-04-partial-userdata-transfer-failure.json`.
+- Owner reconnected USB and said "Fatto". Host-only precheck now sees2 OK
+  Download interfaces,1 OK modem,0 Odin processes; no diagnostic session sent.
+  HISTORICAL COMPLETE-PAIR ATTEMPT02 LAUNCH (finished; see failure above):
+  `python out/experiments/flash-complete-matched-pair.py 02`,
+  shell `sh_24017c4d1001sqFK7cljpLLvrN`, PID9660, outer9000000ms.
+  During the run, await notification, not polling or competing COM/ADB/Odin.
+  At launch payload state/outcome was PENDING; final partial failure is above.
+  Same frozen sender31cb... + file/hash/identity/
+  measured-capability/sequence-ACK gates; source images locked and full-hashed
+  before COM opening, fresh modem/contention check afterwards, DVIF timeout1s.
+  Dedicated private `matched-pair-device-attempt-02`;01 remains unchanged.
+  Complete root before BOOT, reboot only after both acknowledged, no auto retry.
+  Final public-safe result will be
+  `out/experiments/ios27-matched-pair-device-attempt-02/result.json`.
+  Missing completion after UPLOAD_CALL_ENTERED is UNKNOWN; never assume no write.
+- Earlier owner fresh Download report ("atto, siamo pronti per il flash?"):
+  Readonly Windows precheck finds ZERO OK Download interfaces/modems, no Odin.
+  One family diagnostic also finds ZERO OK Samsung USB interfaces, not an
+  Android fallback. No COM open, device request, second full hash or batch02
+  invocation occurred. Need existing USB data cable connected/reconnected with
+  Download active, then owner notification. Do not retry the old binary session,
+  broaden discovery, change drivers or ask for another photo/approval.
+  Batch02 remains NOT RUN; all previous complete-pair/hash/identity gates stay.
 - ACTUAL ATTEMPT01 ENDED03:02:41UTC, FAILED BEFORE ANY IMAGE UPLOAD:
   current DVIF timed out with no reply. BOTH complete accepted image hashes had
   already passed in readonly FileShare.Read handles; durable log contains only

@@ -838,6 +838,30 @@ flashers remain unexecuted, with notices retained. The actual `0x00028000`
 session response is recorded as a capability word, not independent proof of
 large-image transfer support. See [scoped controls](docs/evidence/2026-12-04-direct-odin-transport-controls.json).
 
+For the actual interrupted transfer, Microsoft's
+[`COMMTIMEOUTS`](https://learn.microsoft.com/en-us/windows/win32/api/winbase/ns-winbase-commtimeouts)
+and [`WriteFile`](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-writefile)
+documentation distinguishes configured serial write limits from cancelled-I/O
+completion. Context7 supplied the current official API text. A roughly 30-second
+failure interval is a diagnostic observation, not proof of root cause or
+permission to raise the limit and retry an unknown partial handset state.
+
+The later offline triage also inspects `topjohnwu/samloader-rs` at
+[`9d6cfeb5667c3c87cedf75a800675b7b258bf925`](https://github.com/topjohnwu/samloader-rs/tree/9d6cfeb5667c3c87cedf75a800675b7b258bf925):
+`odin/src/{protocol,session}.rs` and `odin/src/usb/serial.rs`, retaining its
+Apache-2.0 and MIT notices privately. `MhAhmadAli/odin4`
+[`7c4447404b9b19c789356886be2de42180df7b4f`](https://github.com/MhAhmadAli/odin4/tree/7c4447404b9b19c789356886be2de42180df7b4f)
+`src/DownloadEngine.cpp`, MIT licence and third-party notices are retained too.
+Selected bytes match their pinned Git blob IDs. These implementations differ
+on initialization and teardown; neither is executed, imported or accepted as a
+fix. Their authors' hardware claims are not this project's runtime evidence.
+Microsoft's [`SerialPort.BaseStream`](https://learn.microsoft.com/en-us/dotnet/api/system.io.ports.serialport.basestream)
+and [`WriteTimeout`](https://learn.microsoft.com/en-us/dotnet/api/system.io.ports.serialport.writetimeout)
+pages document the stream boundary and timeout property. Context7 again returns
+no matching .NET SerialPort library; the official pages are read directly.
+The actual failure log lacks the native stack/handle, so these contracts cannot
+identify which source, serial or progress I/O operation failed.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party

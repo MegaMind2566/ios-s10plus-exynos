@@ -5,11 +5,16 @@ Independent research toward **iOS 27 on Samsung Galaxy S10+ SM-G975F/DS**
 
 ## Status - 2026-12-04
 
-**Complete matched root and BOOT checked; first attempt stopped before upload.**
+**Complete matched root and BOOT checked; device attempt failed during USERDATA.**
 EFI loader and 4 MiB firmware compiled. No iOS boot reproduced; no firmware provided.
-The first conditionally authorized complete-pair attempt passed full locked-file
-hashing, then [stopped on a DVIF timeout](docs/evidence/2026-12-04-matched-pair-prewrite-refusal.json).
-No image payload was attempted. A fresh Download session is required.
+The first attempt [stopped before upload](docs/evidence/2026-12-04-matched-pair-prewrite-refusal.json).
+The [second attempt](docs/evidence/2026-12-04-partial-userdata-transfer-failure.json)
+received acknowledgements for **240 MiB of USERDATA**, then failed on I/O.
+Treat USERDATA as partially overwritten. **BOOT was not sent; no reboot or iOS
+execution occurred.** No automatic retry/resume or stock restore has started.
+The owner reports Download still visible without an error. A
+[270-MiB host diagnostic](docs/evidence/2026-12-04-partial-transfer-host-diagnosis.json)
+passes, but does not identify or fix the actual I/O failure.
 
 The fixed **27.2 / 24B119 / iPhone12,1 / n104ap** OS, SystemOS and AppOS inputs
 are now [privately verified](docs/evidence/2026-12-03-ios27-root-input-set.json):
@@ -68,8 +73,8 @@ The [matched N104 loader](docs/evidence/2026-12-03-matched-efi-build.json),
 [23,552,800-byte BOOT component](docs/evidence/2026-12-03-matched-boot-component.json)
 now pass real builds/assembly and independent readback. The
 [complete matched component pair](docs/evidence/2026-12-04-matched-component-set.json)
-is privately collected and hash-bound. This is not yet a transport-validated
-Odin installer or flash clearance; no phone write or iOS execution has occurred.
+is privately collected and hash-bound. That offline collection did not establish
+transport acceptance; the later partial device write is recorded above.
 
 The [numeric inode sidecar](docs/evidence/2026-12-03-root-inode-stats-03.json)
 now covers all **491,798 source inodes**, with every regular-file mode
@@ -126,9 +131,10 @@ the [existing stock PIT and prior live aliases/capacities](docs/evidence/2026-12
 without another live PIT session or repartitioning. Raw offsets remain unmeasured.
 The compressed root exceeds standard USTAR's member limit. An original fixed
 [raw sender](docs/evidence/2026-12-04-direct-odin-transport-controls.json) now passes
-host controls; the first complete-pair attempt stopped before that sender ran.
-Wait for fresh private identity binding, not another archive retry or BOOT-only
-fallback. Do not equate an ended no-reboot session with fresh Download entry.
+host controls; the actual transfer failed after eight acknowledged root sequences.
+Stop device writes pending diagnosis and recovery planning. Do not resume from
+the reported byte count, append to an unknown device state, send BOOT alone,
+change PIT/drivers, or merely raise timeouts to force another attempt.
 The [owner's existing Odin interface](docs/evidence/2026-12-04-odin-interface-readiness.json)
 now opens from unchanged private copies without elevation or a driver change.
 All five firmware fields are empty; Start was never pressed. The startup

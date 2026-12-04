@@ -20,7 +20,13 @@ unmeasured; only existing named-partition targeting is in scope. Complete-root
 transfer, restoration transport, input-use clearance and actual 27.x
 userspace/ABI/runtime remain open. The existing
 [stock recovery inputs](evidence/2026-12-02-stock-recovery-reference.md) are reused
-without another archive audit; no phone write or driver change has occurred.
+without another archive audit. The
+[actual second attempt](evidence/2026-12-04-partial-userdata-transfer-failure.json)
+has now failed after 240 MiB of USERDATA acknowledgements. Treat that partition
+as partially overwritten; BOOT was not sent and no reboot was requested.
+[Offline boundary controls](evidence/2026-12-04-partial-transfer-host-diagnosis.json)
+pass, but the actual I/O cause is unresolved. Stop further device writes;
+no restoration or driver change has occurred.
 
 ## Initial audit verdict (before the later builds)
 
@@ -2825,6 +2831,111 @@ hashes. It uses a one-second DVIF read timeout, within the original capture
 helper's unchanged one-second ceiling; all image/identity guards and source
 files remain unchanged. No retry occurs before fresh Download entry.
 See [actual prewrite refusal](evidence/2026-12-04-matched-pair-prewrite-refusal.json).
+
+After the owner reports fresh Download entry, a host-only readiness check finds
+zero OK Download interfaces/modems and no Odin process. A separate Samsung-family
+snapshot also finds zero OK Samsung USB interfaces. Neither check opens COM or
+sends a device request. Do not launch batch02 until the existing USB link is
+available; reconnecting the data cable is the indispensable owner action, not a
+reason to broaden discovery, replace drivers or repeat PIT tests.
+
+The owner then reconnects USB. A new host-only snapshot sees two OK Download
+interfaces and one modem, with no Odin process. The fresh complete-pair batch02
+is launched with the reviewed post-hash presence check and one-second bounded
+DVIF read timeout, no intervening control session and the same frozen sender.
+At launch its outcome was pending; the actual failure is recorded below.
+
+The second attempt has now **failed at 08:09:21 UTC during USERDATA upload**.
+Both full source hashes and the fresh private identity binding pass. The sender
+gets through its fixed setup checks and eight complete 30-MiB sequence
+acknowledgements: **251,658,240 logical bytes / 240 MiB**. The next sequence's
+unacknowledged state is unknown. These are bootloader acknowledgements, not
+independent physical readback; treat USERDATA as partially overwritten and
+unusable. BOOT never starts, and no reboot is requested. Do not infer the last
+confirmed byte count is a safe resumption offset.
+
+The native failure is an `IOException` reporting I/O terminated because of
+thread exit or an application request. The last durable sequence record is
+08:08:51.156 UTC, about 30.22 seconds before failure, consistent with the
+configured 30-second serial write limit. The actual native Win32 error number,
+stack and exact failing I/O handle were not captured. The same `Upload` call also
+reads the source and invokes the durable file callback, so neither the stage nor
+message establishes that serial writing failed. This is not proof of a specific
+driver, source-disk or firmware cause.
+Microsoft's `COMMTIMEOUTS` and `WriteFile` documentation describes communication
+write timeouts and cancelled-I/O completion; no timeout is increased here.
+The outer host/transfer deadlines were not reached.
+
+A single host-only snapshot still sees two OK Download interfaces and one modem,
+no Android/ADB. Bounded System-log queries for Kernel-Power, Power-Troubleshooter
+and Kernel-PnP return no matching events in the attempt window. This does not
+prove the handset transport stayed functional. No new COM opening, device query,
+retry, reboot or stock restore is performed after the failure. Source images,
+intent and complete private logs remain unchanged. Obtain the actual handset
+screen/error before choosing further diagnosis or recovery; the existing stock
+inputs remain available but recovery is not guaranteed.
+See [actual partial-transfer failure](evidence/2026-12-04-partial-userdata-transfer-failure.json).
+
+### Offline diagnosis after the partial device transfer
+
+The owner reports **Downloading still visible, without an error**. This is an
+owner screen observation, not an independently responsive session. No further
+COM opening, device query, reset, resume or restoration is attempted.
+
+Bounded failure-window System queries for disk, storahci, stornvme, Ntfs,
+UASPStor, USBHUB3 and DriverFrameworks-UserMode find no matching events; StorPort
+and USBSTOR queries are unavailable, not clean results. Source-volume metadata
+reports NTFS on USB, Healthy/Online. These observations cannot rule out a source
+I/O or shared USB-path failure. No archive audit, full source rehash, benchmark,
+power-policy change or driver replacement is added.
+
+The separate original `tests/odin_matched_stream_boundary_test.cs` passes against
+the **unchanged failed sender** and unchanged original C# controls. It streams
+270 MiB plus 17 bytes of generated source into an inert, bounded-memory sink,
+then a one-MiB-plus-7 BOOT fixture. Independent Python fixture hashes agree with
+the full transmitted bytes; fixed control fields, sequence/tail lengths, zero
+padding, short source reads and fragmented replies are checked. Ten root
+sequences cross both 240 and 256 MiB before BOOT starts. This rules out a
+reproducible eight-sequence host cutoff for this fixture, not a handset limit,
+real disk/serial failure or a full 32-GiB transfer defect.
+
+Four separate injected I/O failures after eight sequence acknowledgements cover
+source read, port write, port read and progress callback. All preserve the exact
+exception, report the same coarse `FAILED_AT_UPLOAD_USERDATA31`, retain 240-MiB
+root/zero-BOOT counts, and refuse reboot or reuse without another wire call.
+The injected error number is synthetic, not recovered from attempt02.
+An eight-sequence truncation mutation fails the new diagnostic. The first runner
+incorrectly expected the inner refusal rather than the test assertion and is
+retained as failed; correcting only that expectation yields the recorded pass.
+No sender/test predicate is weakened. All 408 Python regressions also pass,
+in 19.539 seconds; the C# controls are separate from that Python count.
+
+Safe host-only reproduction on Windows, from the repository root:
+
+```powershell
+Add-Type -Path @('scripts/odin-matched-stream.cs',
+  'tests/odin_matched_stream_test.cs',
+  'tests/odin_matched_stream_boundary_test.cs') -ReferencedAssemblies @('System.dll','System.Core.dll')
+[B2L.MatchedStreamBoundaryTests]::Run()
+[B2L.MatchedStreamTests]::Run()
+```
+
+Pinned additional source inspection finds protocol-implementation differences,
+not a validated fix: samloader-rs starts raw transfer per slice, while the
+retained Heimdall model and Odin4 source start once per file. The Odin4 source
+also has permissive resume/optional-total paths unsuitable for this project's
+guards. Neither external flasher is built/run/adopted. Git blob identities,
+licences and notices are retained under ignored
+`out/experiments/odin-transfer-triage-source-01/`; only reviewed metadata and the
+original host test are candidates for Git. Do not transplant a control sequence,
+flow-control setting, ZLP behavior or timeout based on source comparison alone.
+
+The actual root cause remains **NOT REPRODUCED / UNRESOLVED**. Before another
+write can be considered, private diagnostics must distinguish each I/O boundary
+and preserve native exception/stack and attempted-versus-completed operations,
+without logging payload or identifiers publicly. That is a diagnostic
+requirement, not an implemented recorder or permission for an automatic attempt03.
+See [host diagnosis and limits](evidence/2026-12-04-partial-transfer-host-diagnosis.json).
 
 ### Reproducing the completed Linux host checks
 
