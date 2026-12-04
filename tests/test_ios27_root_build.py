@@ -97,5 +97,52 @@ class PublicLockdownTests(unittest.TestCase):
             build.transform_lockdown_mode(self.source)
 
 
+class FramebufferSwapBuildTests(unittest.TestCase):
+    source = (
+        b"#define B2L_FB_SWAP_REC_SIZE          0x588\n"
+        b"\t\tuint8_t rec[B2L_FB_SWAP_REC_SIZE];\n"
+        b"\t\tif (args->structureInputDescriptor != NULL ||\n"
+        b"\t\t    args->structureInput == NULL || args->structureInputSize != B2L_FB_SWAP_REC_SIZE) {\n"
+    )
+
+    def test_selects_the_new_profile_only_when_explicitly_requested(self):
+        self.assertIs(build.experiment_for(), build.RootExperiment)
+        self.assertIs(build.experiment_for(public_lockdown_state=True), build.PublicLockdownExperiment)
+        self.assertIs(build.experiment_for(ios27_swap_record=True), build.FramebufferSwapExperiment)
+        self.assertTrue(issubclass(build.FramebufferSwapExperiment, build.PublicLockdownExperiment))
+
+    def test_prepared_24b119_adapter_stays_bound_to_the_host_checked_bytes(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "out") as temporary:
+            output = Path(temporary).resolve()
+            source = output / "prepared" / "xnu" / build.FRAMEBUFFER_SWAP_PATH
+            source.parent.mkdir(parents=True)
+            source.write_bytes(self.source)
+            receipt = {"status": "PREPARED", "profile_files": {}, "patch_count": 59}
+            with mock.patch.object(build, "FRAMEBUFFER_SWAP_ORIGINAL_SHA256",
+                                   hashlib.sha256(self.source).hexdigest()):
+                expected = build.transform_framebuffer_swap(self.source)
+                self.assertIn(b"#define B2L_FB_SWAP_REC_SIZE          0x588", expected)
+                self.assertIn(b"#define B2L_FB_IOS27_SWAP_REC_SIZE    0x6e0", expected)
+                self.assertIn(b"args->structureOutputDescriptorSize != 0", expected)
+                experiment = build.FramebufferSwapExperiment(output)
+                with mock.patch.object(build.PublicLockdownExperiment, "prepare_sources", return_value=receipt), \
+                        self.assertRaisesRegex(build.base.ProbeError, "framebuffer_swap_host_identity_mismatch"):
+                    experiment.prepare_sources({})
+                self.assertEqual(source.read_bytes(), self.source)
+                digest = hashlib.sha256(expected).hexdigest()
+                with mock.patch.object(build, "FRAMEBUFFER_SWAP_ADAPTED_SHA256", digest), \
+                        mock.patch.object(build.PublicLockdownExperiment, "prepare_sources", return_value=receipt) as parent:
+                    accepted = experiment.prepare_sources({})
+                parent.assert_called_once_with({})
+            self.assertEqual(source.read_bytes(), expected)
+            self.assertEqual(accepted["profile_files"][build.FRAMEBUFFER_SWAP_PATH], digest)
+            self.assertEqual(accepted["framebuffer_swap"], experiment.report["framebuffer_swap"])
+            self.assertEqual(accepted["patch_count"], 59)
+
+    def test_changed_framebuffer_source_is_refused(self):
+        with self.assertRaisesRegex(build.profile.RootProfileError, "source_identity_mismatch"):
+            build.transform_framebuffer_swap(self.source)
+
+
 if __name__ == "__main__":
     unittest.main()

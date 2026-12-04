@@ -89,6 +89,32 @@ class RootDeliveryTests(unittest.TestCase):
             with self.assertRaisesRegex(delivery.build.base.ProbeError, "matched_lockdown_variant_mismatch"):
                 delivery.validated_candidates(work, report)
 
+    def test_framebuffer_variant_requires_prior_lockdown_fix_and_exact_record_receipt(self):
+        work = ROOT / "out/producer-unit-fixture"
+        report = self.report()
+        report["root_bootstrap"]["helper"]["sha256"] = delivery.build.INSTALLED_HELPER_SHA256
+        expected = delivery.build.framebuffer_swap_identity()
+        report["public_lockdown_state"] = {"linked_oids_checked": True}
+        with mock.patch.object(delivery.build.base, "kernel_output") as locate:
+            for record in (None, {**expected, "prepared_sha256": "0"*64}):
+                if record is not None:
+                    report["framebuffer_swap"] = record
+                with self.assertRaisesRegex(delivery.build.base.ProbeError, "matched_framebuffer_variant_mismatch"):
+                    delivery.validated_candidates(work, report, ios27_swap_record=True)
+            report["framebuffer_swap"] = expected
+            with self.assertRaisesRegex(delivery.build.base.ProbeError, "matched_framebuffer_variant_mismatch"):
+                delivery.validated_candidates(work, report, public_lockdown_state=True)
+            report["public_lockdown_state"]["linked_oids_checked"] = False
+            with self.assertRaisesRegex(delivery.build.base.ProbeError, "matched_lockdown_variant_mismatch"):
+                delivery.validated_candidates(work, report, ios27_swap_record=True)
+            locate.assert_not_called()
+        report["public_lockdown_state"]["linked_oids_checked"] = True
+        helper = report["root_bootstrap"]["helper"]
+        with mock.patch.object(delivery.build.base, "kernel_output",
+                               return_value=(work / "fixture", report["kernel_candidate"])), \
+                mock.patch.object(delivery.build.profile, "helper_metadata", return_value=helper):
+            self.assertEqual(delivery.validated_candidates(work, report, ios27_swap_record=True)[3], helper)
+
     def test_failed_build_never_reaches_either_encryption(self):
         with tempfile.TemporaryDirectory(dir=ROOT / "out") as temporary, \
                 mock.patch.object(delivery.build.base.host, "collect", return_value={"metadata_checks_passed": True}), \
@@ -121,6 +147,9 @@ class RootDeliveryTests(unittest.TestCase):
         opt_in = workflow["on"]["workflow_dispatch"]["inputs"]["public_lockdown_state"]
         self.assertEqual(opt_in["type"], "boolean")
         self.assertFalse(opt_in["default"])
+        framebuffer = workflow["on"]["workflow_dispatch"]["inputs"]["ios27_swap_record"]
+        self.assertEqual(framebuffer["type"], "boolean")
+        self.assertFalse(framebuffer["default"])
         job = workflow["jobs"]["deliver"]
         self.assertEqual(job["runs-on"], "xcode-27")
         self.assertIn("visibility == 'public'", job["if"])
