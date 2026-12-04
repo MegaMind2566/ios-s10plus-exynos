@@ -5,7 +5,12 @@ Independent research toward **iOS 27 on Samsung Galaxy S10+ SM-G975F/DS**
 
 ## Status - 2026-12-04
 
-**The handset mounted the iOS root and ran userspace boot tasks. `launchd`
+**TWRP installed the Lockdown Mode follow-up pair and verified both images
+from the handset before reboot.** The new BOOT is 23,552,960 bytes; USERDATA
+is the same complete 32-GiB root. The [readback record](docs/evidence/2026-12-04-ios27-lockdown-twrp-readback.json)
+ends at the accepted system reboot. Runtime of the new pair is unobserved.
+
+**On the prior pair, the handset mounted the iOS root and ran userspace boot tasks. `launchd`
 reported early boot complete, then PID 1 aborted with `SIGABRT`.**
 The [owner's video](docs/evidence/2026-12-04-ios27-video-pid1-exit.json)
 shows the exit and a failed core dump at 3:19, immediately before the display
@@ -18,11 +23,10 @@ recovered three `launchd` logs that end at the same `spawning` event for
 `com.apple.UserEventAgent-System`. The files do not record the spawn result
 or why PID 1 aborted.
 
-A [new complete candidate](docs/evidence/2026-12-04-ios27-public-lockdown-state.json)
-adds the missing read-only 64-bit Lockdown Mode query used by 24B119. Its
-kernel built natively and both BOOT and the unchanged USERDATA passed offline
-verification. TWRP rechecked the named target partitions read-only. This
-candidate has not been installed or booted.
+The [source and offline evidence](docs/evidence/2026-12-04-ios27-public-lockdown-state.json)
+shows that 24B119 requests the missing read-only 64-bit Lockdown Mode
+query and aborts when it fails. The new native kernel provides that query.
+Whether it resolves the observed handset abort remains to be seen.
 
 Recovery [verified the complete 32-GiB root and 23,552,800-byte BOOT
 image](docs/evidence/2026-12-04-twrp-adb-pair-readback.json) from the device
@@ -141,9 +145,9 @@ proof that iOS 27 works on this handset. See the [pinned sources](SOURCES.md).
 
 ## Next step
 
-With separate owner approval, install the new complete USERDATA + BOOT pair
-through the verified TWRP transport and observe whether it passes the previous
-PID 1 abort. If the abort recurs, capture the failing call and PID 1 backtrace.
+Observe the installed Lockdown Mode pair after reboot and determine whether
+it passes the prior PID 1 abort. If it recurs, capture the failing call and
+PID 1 backtrace.
 
 Before Odin attempt03, Download DVIF matched **SM-G975F / G975FXXUHHXJ1**. The
 second owner screen shows FRP OFF/OEM OFF(U); KG OFF is owner-reported. At the

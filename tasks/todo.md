@@ -58,7 +58,9 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
       [host controls](../docs/evidence/2026-12-04-ios27-public-lockdown-state.json).
 - [x] Build and inspect the [complete Lockdown Mode candidate](../docs/evidence/2026-12-04-ios27-public-lockdown-state.json)
       and verify TWRP target binding read-only.
-- [ ] Obtain explicit approval, then install and observe the candidate.
+- [x] Install the authorized complete Lockdown Mode pair, [verify both images
+      from the handset and request system reboot](../docs/evidence/2026-12-04-ios27-lockdown-twrp-readback.json).
+- [ ] Observe whether the new pair passes the prior PID 1 abort.
 
 ## macOS metadata preflight
 

@@ -3228,8 +3228,27 @@ acceptance are retained. The private pair has a fresh acceptance manifest.
 At 17:09 UTC, the read-only TWRP binding confirmed both expected aliases
 and capacities, USERDATA unmounted in both mount tables and the retained
 stock rollback reference present. There was no mount change, partition
-write or reboot. The next install requires separate owner approval and
-the new BOOT length/hash on both ends of the existing recovery writer.
+write or reboot. The owner then explicitly approved one complete write
+via TWRP with full readback before reboot.
+
+The existing sender and static ARM64 helper were staged in fresh paths
+with the exact new BOOT length and hash. Twelve host controls and three
+Go stream controls passed. The previous approval mode is refused. The
+first local preparation stopped before any device access because the old
+Go temp directory was absent; the fresh preparation used an owned temp
+directory. Streaming, mount, exclusive-open, flush and reboot gates were
+retained.
+
+The [authorized installation](evidence/2026-12-04-ios27-lockdown-twrp-readback.json)
+first verified the full source hashes under read-only file locks, passed
+the 283,115,537-byte inert fixture and checked both target capacities and
+exclusive access. Recovery wrote and independently read back all
+34,359,738,368 USERDATA bytes at 17:43:02 UTC. Only then did BOOT proceed.
+All 23,552,960 BOOT bytes matched the new image and the shell exited
+successfully. The system reboot command returned success at 17:43:04 UTC.
+These are preboot partition hashes. A host-only USB check at 17:43:23 UTC
+did not establish a boot stage, and the handset screen has not yet been
+observed for this pair.
 
 ### Reproducing the completed Linux host checks
 

@@ -1686,3 +1686,21 @@ it caused the handset's `SIGABRT`.
   runner and encrypted-only transfer. A new complete pair may reuse the
   exact accepted USERDATA and firmware; a build, delivery, or package does
   not authorize a handset write.
+
+## Owner-authorized Lockdown Mode follow-up installation
+
+On 2026-12-04 the owner answered “si” to one TWRP/ADB installation of the
+verified Lockdown Mode pair, with complete readback before reboot. Bind the
+23,552,960-byte BOOT and the unchanged whole 32-GiB USERDATA to the
+[offline acceptance record](docs/evidence/2026-12-04-ios27-public-lockdown-state.json).
+Keep the first pair and its writer intact. The new sender and static helper
+use the new BOOT length/hash and the prior USERDATA length/hash, with the
+same transport, exclusive named-partition access, inert fixture, mount
+checks, fsync, independent readback and USERDATA-before-BOOT gate.
+
+Use the existing TWRP/ADB driver and retained rollback inputs. The approval
+covers one full write from byte zero, followed by a system reboot only
+after both readbacks and the terminal shell exit. It covers no resume,
+automatic retry, BOOT-only fallback, repartitioning or other partition
+write. Reboot acceptance does not establish that the userspace abort is
+fixed; the next runtime observation remains separate.

@@ -2,6 +2,15 @@
 
 ## Latest execution handoff
 
+- **Authorized Lockdown Mode installation completed through TWRP.** The full
+  32-GiB USERDATA readback matched at 17:43:02 UTC; only then did the
+  23,552,960-byte BOOT start. Both readbacks matched and the reboot command
+  returned success at 17:43:04 UTC. Twelve host controls and three Go stream
+  controls passed for the new exact BOOT pins. The private terminal record
+  is `out/experiments/ios27-lockdown-twrp-attempt-01/verified-install.json`.
+  Evidence: `docs/evidence/2026-12-04-ios27-lockdown-twrp-readback.json`.
+  No transfer is active. This run's screen and iOS runtime remain
+  unobserved. The authorization was for this one complete write.
 - **24B119 Lockdown Mode compatibility pair verified offline.** The
   installed-profile kernel lacks the public query; static inspection of the
   actual 24B119 `launchd`/libsystem cache resolves an eight-byte
@@ -13,10 +22,8 @@
   and the entire rehashed, unchanged 32-GiB USERDATA. No Odin archive or
   new filesystem copy is needed. The previous pair remains available.
   Evidence: `docs/evidence/2026-12-04-ios27-public-lockdown-state.json`.
-  TWRP last rebound read-only at 17:09:01 UTC, expected `sda14` and `sda31`,
-  both capacities and USERDATA unmounted. The experiment has no write
-  approval yet. An approved later run must bind the new BOOT pins in the
-  existing complete-pair transport before writing USERDATA or BOOT.
+  The pre-approval TWRP rebind at 17:09:01 UTC matched `sda14` and `sda31`,
+  both capacities and USERDATA unmounted.
 - **Read-only TWRP capture passed:** recovered three distinct 10,700-byte
   `launchd` logs and the 373-byte cache-loader log. One rotation matches
   three boot event times in the video. All three end at the same
