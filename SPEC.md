@@ -1636,3 +1636,30 @@ considering another write, distinguish source-read, serial-write, serial-read an
 durable-progress failures with private evidence, verify any proposed correction
 offline, and obtain an explicit recovery/restart decision for the unknown partial
 state. Do not replace the driver or revive the owner-deferred live-PIT reader.
+
+## Owner-authorized complete TWRP/ADB attempt
+
+The read-only TWRP probe reports a matching recovery shell and live aliases,
+and observes USERDATA mounted read-write. Windows `adb shell -T` alters binary
+data in this running client. Use the already observed binary-safe shell v2
+connection through the existing local ADB server, bound to the single Samsung
+USB parent and recovery transport. The owner authorizes normal `/data` unmount
+and one full matched USERDATA-then-BOOT attempt from byte zero.
+
+Hold both fixed accepted images with read-only sharing and require their
+complete pinned hashes before any unmount. An original static ARM64 helper
+may be loaded into a fresh recovery tmpfs directory after size/hash validation.
+Require an inert actual-USB fixture and then confirm exclusive access with
+matching capacities. If `/sdcard` is the measured bind of `/media/0` on the same
+USERDATA device as `/data`, release that bind first using a normal unmount.
+Reject unexpected aliases and verify the recovery and init mount tables agree.
+Expose only the two exact named block devices. No forced
+or lazy unmount, new driver, absolute disk offsets, BL/VBMETA/RECOVERY/modem/
+PIT/NV/EFS write, format, repartition, append, resume or automatic retry.
+
+Transfer all bytes, require source SHA256 and successful fsync, then reopen each
+target separately for exclusive readback after a block-cache flush. The helper
+must withhold BOOT until USERDATA readback matches and the host records it
+durably. Require the exact BOOT readback and successful shell exit before
+requesting a system reboot. Reboot acceptance and observed iOS runtime are
+separate results. Keep identity data, payloads, and raw errors private.

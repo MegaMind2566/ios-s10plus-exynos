@@ -1,0 +1,35 @@
+{
+  "scope": "authorized complete matched-pair TWRP/ADB launch 01 and read-only diagnosis",
+  "status": "REFUSED_BEFORE_PARTITION_WRITE_AT_MOUNT_TOPOLOGY_CHECK",
+  "observed_at_utc": "2026-12-04T14:14:12.581509+00:00",
+  "current_recovery_and_bootloader_properties_match": true,
+  "unique_USB_ADB_serial_matches_Windows_USB_parent_privately": true,
+  "both_accepted_images_locked_and_full_sha256_verified": true,
+  "ARM64_helper_staged_in_recovery_tmpfs_sha256": "4e8b28bb6b6a86d4c603b39a229581f5c3c4b0d50d6a7a14d357ea85aaa6cace",
+  "inert_USB_fixture": {
+    "bytes": 283115537,
+    "sha256": "c7a81076f49b251798d1d70be918d7bc8d93bdd2b2f0d9ad49ea6352ea17bf9a",
+    "seconds_after_helper_staging": 10.650554,
+    "all_bytes_verified_by_recovery_receiver": true,
+    "partition_payload": false
+  },
+  "failure": {
+    "phase": "NORMAL_DATA_UNMOUNT_INTENT",
+    "recovery_shell_exit_code": 74,
+    "mount_command_reached": false,
+    "mount_namespace_reads": ["recovery shell", "PID 1"],
+    "same_USERDATA_mounts_in_both": [
+      {"device": "sda31", "mountpoint": "/data", "root": "/", "type": "ext4", "access": "rw"},
+      {"device": "sda31", "mountpoint": "/sdcard", "root": "/media/0", "type": "ext4", "access": "rw"}
+    ],
+    "USERDATA_kernel_holders_observed": 0
+  },
+  "USERDATA_partition_write_intent": false,
+  "USERDATA_image_bytes_sent": 0,
+  "BOOT_partition_write_intent": false,
+  "reboot_requested": false,
+  "automatic_retry_allowed": false,
+  "specific_prewrite_correction": "only allow normal unmount of the measured /sdcard bind on the same sda31, before normal /data unmount, with both mount tables checked and exact exclusive block checks preserved",
+  "read_only_mount_classifier_fixtures_passed_before_continuation": 4,
+  "ios_runtime": "NOT_RUN"
+}

@@ -5,20 +5,19 @@ Independent research toward **iOS 27 on Samsung Galaxy S10+ SM-G975F/DS**
 
 ## Status - 2026-12-04
 
-**Odin acknowledged TWRP and VBMETA; the iOS 27.2 transfer failed again.**
-The [fresh root-first attempt](docs/evidence/2026-12-04-post-recovery-odin-transfer-failure.json)
-acknowledged **240 MiB of USERDATA** before a 1-MiB serial write returned
-`ERROR_OPERATION_ABORTED` after 30.002 seconds. The cause of the stall remains
-unknown. Treat USERDATA as partially overwritten. BOOT was never sent, the
-sender requested no reboot, and iOS runtime was not tested.
+**The matched iOS 27.2 USERDATA and BOOT images were written and read back
+through TWRP/ADB. iOS execution has not yet been observed.**
+Recovery [verified the complete 32-GiB root and 23,552,800-byte BOOT
+image](docs/evidence/2026-12-04-twrp-adb-pair-readback.json) from the device
+against the accepted SHA-256s. BOOT was written only after USERDATA passed.
+The system reboot command returned success at 14:43 UTC; that alone does not
+establish which boot stage the handset reached. No firmware is provided.
 
-The matched root, BOOT, EFI loader and 4 MiB firmware have passed host checks.
-The [first attempt](docs/evidence/2026-12-04-matched-pair-prewrite-refusal.json)
-stopped before upload. The [second attempt](docs/evidence/2026-12-04-partial-userdata-transfer-failure.json)
-stopped at the same acknowledgement count; a
-[270-MiB host control](docs/evidence/2026-12-04-partial-transfer-host-diagnosis.json)
-crosses that boundary. The separate [TWRP/VBMETA acknowledgement](docs/evidence/2026-12-04-twrp-vbmeta-odin.json)
-does not establish an independent handset byte readback. No firmware is provided.
+The [first Odin attempt](docs/evidence/2026-12-04-matched-pair-prewrite-refusal.json)
+stopped before upload. The [second](docs/evidence/2026-12-04-partial-userdata-transfer-failure.json)
+and [third](docs/evidence/2026-12-04-post-recovery-odin-transfer-failure.json)
+stopped at 240 MiB of USERDATA acknowledgements. Odin separately
+[acknowledged TWRP and VBMETA](docs/evidence/2026-12-04-twrp-vbmeta-odin.json).
 
 The fixed **27.2 / 24B119 / iPhone12,1 / n104ap** OS, SystemOS and AppOS inputs
 are now [privately verified](docs/evidence/2026-12-03-ios27-root-input-set.json):
@@ -77,8 +76,7 @@ The [matched N104 loader](docs/evidence/2026-12-03-matched-efi-build.json),
 [23,552,800-byte BOOT component](docs/evidence/2026-12-03-matched-boot-component.json)
 now pass real builds/assembly and independent readback. The
 [complete matched component pair](docs/evidence/2026-12-04-matched-component-set.json)
-is privately collected and hash-bound. That offline collection did not establish
-transport acceptance; the later partial device write is recorded above.
+is privately collected and hash-bound. The later device results are recorded above.
 
 The [numeric inode sidecar](docs/evidence/2026-12-03-root-inode-stats-03.json)
 now covers all **491,798 source inodes**, with every regular-file mode
@@ -128,18 +126,21 @@ proof that iOS 27 works on this handset. See the [pinned sources](SOURCES.md).
 
 ## Next step
 
-The complete matched root and BOOT are built and independently read back on the
-host. Before attempt03, Download DVIF matched **SM-G975F / G975FXXUHHXJ1**. The
+Observe what the handset displays after the verified pair's system reboot.
+A post-reboot Windows snapshot shows no matching Samsung, Apple or Google
+USB interface; the pinned port describes USB/ADB support in Android recovery
+only. This snapshot cannot identify the handset's actual boot stage.
+
+Before Odin attempt03, Download DVIF matched **SM-G975F / G975FXXUHHXJ1**. The
 second owner screen shows FRP OFF/OEM OFF(U); KG OFF is owner-reported. At the
 owner's request, reuse the
 [existing stock PIT and prior live aliases/capacities](docs/evidence/2026-12-04-stock-pit-selection-and-download-info.json),
 without another live PIT session or repartitioning. Raw offsets remain unmeasured.
-The compressed root exceeds standard USTAR's member limit. The current Odin
-transfer stopped after the second failure at eight acknowledged root sequences.
-[Live recovery ADB](docs/evidence/2026-12-04-twrp-adb-readonly.json) now confirms
-TWRP `3.7.0_9-2`, the expected BOOT and USERDATA aliases and a byte-exact 4-KiB
-in-memory test via the local ADB server. TWRP has `/data` mounted read-write.
-A complete transfer via ADB has not been tested or authorized.
+The compressed root exceeds standard USTAR's member limit. The
+[recovery ADB preflight](docs/evidence/2026-12-04-twrp-adb-readonly.json) verified
+the expected aliases and byte-exact transport, and found `/data` mounted
+read-write. The actual flash released the measured USERDATA bind and mount
+before opening the partitions exclusively.
 In the earlier [Odin readiness check](docs/evidence/2026-12-04-odin-interface-readiness.json),
 the owner's existing tool opened without elevation or a driver change. The
 five firmware fields stayed empty and Start was not pressed during that check.

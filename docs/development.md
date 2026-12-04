@@ -12,20 +12,15 @@ the [coherent matched pair](evidence/2026-12-04-matched-component-set.json) is n
 privately collected, not an Odin-transport-validated installer. All proprietary
 bytes remain private.
 
-This is not iOS runtime or flash clearance. Download DVIF now matches the stock
-model/firmware, the second owner screen shows FRP OFF/OEM OFF(U), and KG OFF is
-owner-reported. The owner selects the existing stock PIT plus previously read
-live aliases/capacities instead of a separate live PIT session. Raw offsets stay
-unmeasured; only existing named-partition targeting is in scope. Complete-root
-transfer, restoration transport, input-use clearance and actual 27.x
-userspace/ABI/runtime remain open. The existing
-[stock recovery inputs](evidence/2026-12-02-stock-recovery-reference.md) are reused
-without another archive audit. After Odin acknowledged the separate recovery
-AP, the [third attempt](evidence/2026-12-04-post-recovery-odin-transfer-failure.json)
-again failed after 240 MiB of USERDATA acknowledgements. The observer isolated a
-cancelled serial payload write; the cause remains unresolved. Treat USERDATA as
-partially overwritten. BOOT was never sent, the sender requested no reboot and
-iOS runtime was not tested. No further flash or restoration has started.
+[The authorized TWRP/ADB flash](evidence/2026-12-04-twrp-adb-pair-readback.json)
+has now written and rehashed all 34,359,738,368 root bytes and 23,552,800 BOOT
+bytes from separately reopened on-device partitions. USERDATA passed before
+BOOT began. The system reboot command returned success; actual iOS execution
+and stock restoration remain unverified. The earlier Odin transfer failure
+at 240 MiB remains [recorded separately](evidence/2026-12-04-post-recovery-odin-transfer-failure.json).
+Only existing named partitions were targeted. Raw offsets remain unmeasured,
+and the retained [stock recovery inputs](evidence/2026-12-02-stock-recovery-reference.md)
+were kept without another archive audit.
 
 ## Initial audit verdict (before the later builds)
 
@@ -3024,8 +3019,58 @@ the first `0x1A`. Recovery-generated LF also arrived as CRLF on the host. A
 separate byte-oriented connection to the same local ADB server selected the
 same USB recovery and used raw shell v2 to echo all 4,096 bytes exactly and
 return the expected remote exit status. See the [live read-only receipt](evidence/2026-12-04-twrp-adb-readonly.json).
-No mount was changed and no partition contents were read or written. Large
-payload transfer, independent device readback and iOS execution remain untested.
+No mount was changed and no partition contents were read or written in this
+preflight. Its 4-KiB result did not validate the subsequent full-size transfer.
+
+### Complete TWRP/ADB pair experiment
+
+After the owner approved the complete attempt, the recovery's two bootloader
+properties reported `G975FXXUHHXJ1`. Its unique ADB serial matched the Windows
+Samsung USB parent privately. `/tmp` resolves to a dedicated tmpfs. The original
+helper was compiled with the existing isolated Go 1.27.4 toolchain for
+Linux/ARM64 without cgo or a dynamic interpreter. The device stream controls
+pass exact extents, a short input, a wrong digest and refusal of a trailing
+byte. Eight host controls pass the binary packet, short source, error and
+root-before-BOOT gates. All 408 existing Python regressions also pass.
+
+The one-shot wrapper holds the two accepted host files with `FileShare.Read`
+and rehashes them completely. It stages the hash-pinned helper in recovery RAM
+and requires a 270-MiB-plus-17 inert transfer before any mount change. It
+permits only a normal unmount of the exact USERDATA mount. Linux
+[`O_EXCL` on an existing block device](https://man7.org/linux/man-pages/man2/open.2.html)
+and descriptor capacity checks guard both targets; [`BLKFLSBUF`](https://github.com/torvalds/linux/blob/v4.14/include/uapi/linux/fs.h)
+and separate exclusive opens precede full readback. The target helper holds
+the verified root open while it writes and checks BOOT. The host's progress
+counts bytes sent to the local ADB server; only the separate matching readback
+can authorize BOOT or reboot. The compiled helper, intent and raw logs stay
+private; see `tasks/current.md` for the execution state.
+
+Launch01 passed the **283,115,537-byte** inert transfer in 10.65 seconds after
+the helper was staged, but [refused before unmount and before any partition
+write](evidence/2026-12-04-twrp-adb-prewrite-mount-refusal.json). Both init and
+the recovery shell show `/sdcard` as an ext4 bind of `/media/0` on the same
+`sda31` as `/data`. The correction recognizes only this exact bind and checks
+both mount tables before and after the normal unmounts. Unrelated, nested,
+changed and duplicate mount fixtures still refuse. The one authorized write
+continued from this proven prewrite result, with fresh source locks and hashes.
+
+Launch02 passed the inert fixture, normally unmounted the exact `/sdcard` bind
+and `/data`, and passed exclusive capacity and flush checks. It sent the
+complete USERDATA from byte zero. The last host enqueue record precedes
+device readback acceptance by **118.49 seconds**; host queueing was not the
+acceptance gate. Recovery synced the write and rehashed **34,359,738,368 bytes**
+from a separately reopened exclusive descriptor with the block cache flushed.
+It then wrote, synced and rehashed the **23,552,800-byte** BOOT image. Both
+hashes match the independently accepted host inputs. The host received the
+successful shell exit before it requested system reboot.
+
+The [terminal evidence](evidence/2026-12-04-twrp-adb-pair-readback.json) records
+the accepted reboot command at 14:43 UTC. The 14:44 UTC Windows snapshot sees
+no matching Samsung/Apple/Google USB interface. The
+[pinned port's device notes](https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/README.md#L124)
+report USB/ADB only in Android recovery; the absence of that interface does
+not identify the current boot stage. Await the handset screen or runtime
+diagnostic before claiming iOS execution.
 
 ### Reproducing the completed Linux host checks
 

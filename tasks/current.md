@@ -2,6 +2,30 @@
 
 ## Latest execution handoff
 
+- TWRP/ADB run02 **wrote and independently read back the entire matched pair**.
+  USERDATA 34,359,738,368 bytes verified at 14:42:58 UTC before BOOT began;
+  BOOT 23,552,800 bytes verified at 14:43:00 UTC. Both SHA-256s match the
+  accepted host artifacts. The system reboot command returned success after
+  both readbacks and the shell exit. The job exited; no flash is active.
+  A 14:44:01 UTC host-only snapshot found no matching Samsung/Apple/Google
+  USB interfaces. The handset's screen and iOS runtime are NOT OBSERVED:
+  acquire the owner's actual screen observation before classifying boot.
+  Evidence: `docs/evidence/2026-12-04-twrp-adb-pair-readback.json`.
+- Owner explicitly approved one full TWRP/ADB attempt after the read-only
+  check. Use the existing binary-safe ADB service. Normally release only
+  USERDATA's `/sdcard` bind and `/data` mount; require exclusive access to the
+  existing BOOT and USERDATA block devices. Transfer the unchanged pair from
+  zero; verify all USERDATA bytes from the device before sending BOOT, then verify
+  BOOT before reboot. No automatic retry or resume. Run01 passed the actual
+  283,115,537-byte inert USB fixture in 10.65 seconds, then refused the mount
+  plan BEFORE a partition-write intent (exit 74, zero image bytes sent).
+  Read-only diagnosis shows the same `sda31` ext4 filesystem at `/data`
+  and `/sdcard` (bind root `/media/0`), in both init and shell mount tables.
+  Run02 continued only from that proven prewrite result, with the original
+  image/transport tests and the added exact-bind mount fixtures passing.
+  Run02 normally unmounted both references and passed exclusive checks.
+  Sanitized terminal result:
+  `out/experiments/ios27-matched-pair-twrp-attempt-02/result.json`.
 - The owner took over the requested BL/TWRP/VBMETA reflash ("faccio io") and
   later reported USB connected in TWRP. The project did not start or observe
   that flash. The authorized **read-only recovery ADB check passed**: one
@@ -13,7 +37,7 @@
   existing local ADB server passed byte-exact 4 KiB and remote exit status.
   Evidence: `docs/evidence/2026-12-04-twrp-adb-readonly.json`.
   No mount change, partition payload access, reboot or flash was authorized
-  by this check. Full-size transfer and iOS runtime remain NOT RUN.
+  by that read-only check. The later authorized write is recorded above.
 - Complete-pair attempt03 **FAILED at 09:24:53 UTC** after 8 USERDATA sequence
   acknowledgements (251,658,240 bytes / 240 MiB), the same count as attempt02.
   The new observer identifies a 1-MiB `SerialStream.Write` in sequence nine:
@@ -24,9 +48,8 @@
   See `docs/evidence/2026-12-04-post-recovery-odin-transfer-failure.json`.
   The original failure logs and complete source images are retained privately.
   No recovery/pair retry, stock restore or driver change is active.
-- The authorized Odin experiment is closed. The separate ADB check was read-only.
-  A new recovery write requires explicit authorization and validation; the Odin
-  acknowledgement count is not a resume offset.
+- Both the Odin and separately authorized TWRP/ADB write experiments are closed.
+  A further recovery write requires explicit authorization and validation.
 - Owner requests one authorized TWRP + modified VBMETA flash, then the
   complete matched USERDATA + BOOT transfer via Odin. Owner separately reports
   flashing BL to regain Download after an update-error screen seen after a

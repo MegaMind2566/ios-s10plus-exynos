@@ -42,9 +42,10 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
       Require the known modem, exact AP path, protected options and terminal receipt.
 - [x] Run the fresh root-first Odin attempt after the owner reports readiness.
       Attempt03 failed on serial write after 240 MiB of USERDATA acknowledgements.
-- [ ] Complete the matched pair, independently read it back if available, and
-      observe the guarded boot. Blocked by the
-      [repeat transfer failure](../docs/evidence/2026-12-04-post-recovery-odin-transfer-failure.json).
+- [x] Complete USERDATA then BOOT and verify both full image hashes from the
+      handset. The separate [TWRP/ADB attempt](../docs/evidence/2026-12-04-twrp-adb-pair-readback.json)
+      passed after the prior Odin failure. The system reboot command succeeded.
+- [ ] Observe the handset's actual boot stage and determine whether iOS executes.
 
 ## macOS metadata preflight
 
