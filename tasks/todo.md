@@ -34,6 +34,17 @@ The metadata-only macOS runner preflight was subsequently approved on 2026-12-02
 Publication verified: public commit `db959ad2b68f4665c4f6cfa4d139b0d118919d91`;
 all 12 project files read back byte-for-byte, with a clean local working tree.
 
+## Owner-selected TWRP and complete-pair continuation
+
+- [x] Verify and privately stage TWRP/VBMETA and matching stock rollback APs.
+      Require official recovery hash/signature and exact two-member readback.
+- [x] Run the one authorized recovery/VBMETA flash through the owned Odin GUI.
+      Require the known modem, exact AP path, protected options and terminal receipt.
+- [ ] Verify actual recovery boot, then fresh Download and full root-first transfer
+      with unchanged hash/target guards and clear diagnostics on failure.
+- [ ] Record full acknowledgement, independent readback if available, and actual
+      handset behavior after the separately gated reboot.
+
 ## macOS metadata preflight
 
 - [x] **5. Bounded collector and tests**

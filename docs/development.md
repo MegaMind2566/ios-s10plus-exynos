@@ -2937,6 +2937,49 @@ without logging payload or identifiers publicly. That is a diagnostic
 requirement, not an implemented recorder or permission for an automatic attempt03.
 See [host diagnosis and limits](evidence/2026-12-04-partial-transfer-host-diagnosis.json).
 
+### Owner-selected TWRP and VBMETA path
+
+The owner authorizes TWRP/modified VBMETA and one subsequent complete Odin
+attempt. The owner separately reports an update-error screen after a reboot,
+and a BL flash that restored Download entry. The former attempt only requested
+USERDATA payload; neither that receipt nor the message establishes BL corruption.
+After the owner reports Download restored, Windows sees the matching interface
+family again. The owner defers an additional standalone DVIF verification.
+
+Use the [official TeamWin `beyond2lte` release](https://dl.twrp.me/beyond2lte/twrp-3.7.0_9-2-beyond2lte.img.tar.html)
+and the AVB companion linked by the
+[device maintainer](https://xdaforums.com/t/recovery-official-3-6-1-x-twrp-for-galaxy-s10-e-5g-exynos.4180287/post-83765687).
+The recovery archive matches TeamWin's full SHA256 and verifies against the
+published detached-signature key. The companion's standalone and archived
+payloads match and declare AVB flags 2. A private standard AP TAR containing
+only `vbmeta.img` and `recovery.img` and a matching-stock rollback AP both pass
+complete readback. The first GnuPG import refusal (Win32 paths passed to the
+MSYS build) is retained; relative paths allow the same authenticated bytes to
+pass. The firmware archives were not reopened.
+
+Two owned Odin GUI invocations refuse before Start: file chooser discovery,
+then unsupported UI Automation value pattern. Bound parent notification and
+native Edit set/readback resolve the respective host UI issues. The third
+invocation is the **first actual write attempt** of these two images. The one
+same private modem is bound to the existing Odin driver's COM label; only the
+approved AP is loaded, unsafe options and auto-reboot are disabled. The native
+log lists `vbmeta.img` followed by `recovery.img` and reports one success, zero
+failures, at 09:16:28 UTC. Its PIT-for-mapping lookup is internal to Odin, not
+a separate project PIT test or a PIT write. Close only the verified owned
+terminal GUI. This is [Odin acknowledgement](evidence/2026-12-04-twrp-vbmeta-odin.json),
+not independent stored-byte readback, TWRP runtime or `Secure Download: Off`.
+
+The next complete-pair driver keeps the original sender and DVIF bodies
+unchanged. Its passive I/O observer distinguishes source/serial read or write,
+timeout property and durable callback operations; it retains the first
+exception type/HResult/elapsed time and the underlying stack only privately.
+Inert controls pass and an inverted write classification is detected. Two
+earlier exact driver-source anchor mismatches are retained; the final host
+control passes the original sender/transcript and transformed PowerShell
+parser checks. Python regressions: **408 pass**. Require owner-observed TWRP
+and fresh Download entry, then keep the original full locked-hash, target,
+ACK and reboot gates. This is a new transfer from byte zero, not a resumption.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

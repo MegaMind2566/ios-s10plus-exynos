@@ -121,3 +121,24 @@ Keep the successful main-prefix mode and kernel build unchanged. First test
 subcache-entry/header/mapping/slide decoders with original fixtures, then run a
 separate no-export native mode. Only subsequent actual setter/attribute evidence
 can justify a spawn-layout adapter.
+
+## Owner-selected TWRP and VBMETA, then a fresh complete-pair attempt
+
+The owner authorizes these two additional named partitions, followed by one
+complete USERDATA/BOOT attempt over Odin. The owner separately reports restoring
+Download with their BL flash after an update-error screen and defers the standalone
+post-BL DVIF query. Reuse the retained stock layout and existing Windows driver.
+
+1. Authenticate the official `beyond2lte` TWRP and inspect the companion from
+   its maintainer. Prepare an AP with exactly VBMETA and RECOVERY, and an AP-only
+   rollback using the matching retained stock extracts. Reopen both and verify
+   complete payload hashes and exact member lists.
+2. With the known Windows modem bound to the owned Odin window, load only the
+   experimental AP. Keep repartition/erase/lock/auto-reboot off. Verify the
+   terminal Odin result; never send BL, modem, PIT, NV/EFS, or a full CSC.
+3. Verify TWRP actually starts and obtain a fresh Download session. Reuse the
+   unchanged root and BOOT and the original sender's prewrite guards. Record
+   the failing I/O boundary if the transfer stops. Start USERDATA from byte zero
+   and send BOOT only after complete root acknowledgement.
+4. Require the complete-pair and session-end acknowledgement gates before reboot.
+   Record execution independently; the prior 240-MiB attempt remains a failure.

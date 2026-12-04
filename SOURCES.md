@@ -862,6 +862,18 @@ no matching .NET SerialPort library; the official pages are read directly.
 The actual failure log lacks the native stack/handle, so these contracts cannot
 identify which source, serial or progress I/O operation failed.
 
+The owner-selected recovery experiment uses the [TeamWin `beyond2lte` release
+page](https://dl.twrp.me/beyond2lte/twrp-3.7.0_9-2-beyond2lte.img.tar.html)
+and companion referenced in the [maintainer's device
+thread](https://xdaforums.com/t/recovery-official-3-6-1-x-twrp-for-galaxy-s10-e-5g-exynos.4180287/post-83765687).
+The SHA256, detached signature and published key are checked privately, with no
+mirroring or redistribution. The companion controls AVB; it is not evidence of
+an S-Boot Secure Download toggle. Microsoft's
+[`BN_CLICKED`](https://learn.microsoft.com/en-us/windows/win32/controls/bn-clicked),
+[`WM_SETTEXT`](https://learn.microsoft.com/en-us/windows/win32/winmsg/wm-settext) and
+[`WM_GETTEXT`](https://learn.microsoft.com/en-us/windows/win32/winmsg/wm-gettext)
+define the owned Odin control path after the file-dialog/UIA refusals.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party

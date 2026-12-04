@@ -2,6 +2,52 @@
 
 ## Latest execution handoff
 
+- Owner requests one authorized TWRP + modified VBMETA flash, then the
+  complete matched USERDATA + BOOT transfer via Odin. Owner separately reports
+  flashing BL to regain Download after an update-error screen seen after a
+  reboot. No BL payload was requested by the project's prior sender; the cause
+  of the screen and on-device BL bytes were not independently diagnosed.
+  Windows then saw 2 Samsung Download interfaces / 1 modem / 0 Odin processes.
+  Owner explicitly deferred the standalone post-BL DVIF query; the prepared
+  `out/experiments/verify-post-owner-bl.py` was NOT RUN.
+- Offline host package batch02 passes: TeamWin `3.7.0_9-2-beyond2lte` archive
+  SHA256 and detached OpenPGP signature against TeamWin's published key, and
+  maintainer AVB companion raw/TAR agreement (flags 2). Batch01 failed at
+  the isolated Git-for-Windows GPG Windows-path import, retained; batch02 uses
+  relative MSYS paths and the same downloaded files. The two freshly reopened
+  USTAR APs contain only VBMETA23 + RECOVERY15; stock rollback uses the
+  retained exact extracts and does not reopen the firmware archives.
+- Odin confirmed VBMETA23 and RECOVERY15 at 09:16:28 UTC. GUI runs 01/02
+  stopped before Start (file-dialog discovery / unsupported value pattern);
+  run03 was the first write. The terminal log lists vbmeta.img then recovery.img,
+  one success/zero failures, internal mapping lookup only. No auto-reboot,
+  independent byte readback or iOS payload in this stage. Only the matched
+  owned terminal GUI was closed; no background flash remains.
+  Evidence: `docs/evidence/2026-12-04-twrp-vbmeta-odin.json`.
+- Owner responds "pronto" to the requested TWRP -> Download sequence. That is
+  an owner report in context, not independent TWRP image/runtime readback.
+  Host-only snapshot shows the same private modem and zero Odin processes.
+  Exclusive `post-twrp-owner-ready.private.json` records that basis.
+  The one newly authorized complete-pair attempt03 is RUNNING with
+  `python out/experiments/flash-complete-pair-post-recovery.py 03`,
+  shell `sh_2405cf9b80017BvHP8KZo3Lh9U`, outer timeout 9000000ms.
+  Await the completion notification. No COM/ADB/Odin/progress polling or
+  competing device operation while active. Outcome PENDING. Derived driver
+  hash 2ec7a617..., frozen original
+  sender31cb...; passive I/O diagnostics/inverted-write mutation and original
+  real-body controls pass. Two earlier host exact-render refusals retained;
+  final host03 passes. Original full locked hash, current DVIF, whole USERDATA
+  before BOOT, and session-end-before-reboot gates remain. No automatic retry.
+  Separate post-BL DVIF stays deferred; built-in prewrite binding remains.
+  Public-safe terminal result path:
+  `out/experiments/ios27-matched-pair-device-attempt-03/result.json`.
+- Offline `G975FXXUHHXJ1` check: S-Boot contains the `Secure Download : Enabled`
+  literal; existing owner screen shows it alongside `OEM LOCK: OFF(U)`. Stock
+  `vbmeta` matches BOOT directly and matches RECOVERY through chained metadata.
+  No verified route from these changes to Secure Download Off, no new handset
+  access, and no change to the partial-USERDATA stop line. Recovery sideload is
+  documented externally for this model; this project's pair remains untested.
+  Evidence: `docs/evidence/2026-12-04-secure-download-avb.md`.
 - OWNER SCREEN ANSWER: "Downloading senza errori". No further handset action
   requested/performed. Offline diagnosis ONLY; no COM open, payload, retry,
   reboot, restore or driver change since the partial failure.

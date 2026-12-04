@@ -10,11 +10,16 @@ EFI loader and 4 MiB firmware compiled. No iOS boot reproduced; no firmware prov
 The first attempt [stopped before upload](docs/evidence/2026-12-04-matched-pair-prewrite-refusal.json).
 The [second attempt](docs/evidence/2026-12-04-partial-userdata-transfer-failure.json)
 received acknowledgements for **240 MiB of USERDATA**, then failed on I/O.
-Treat USERDATA as partially overwritten. **BOOT was not sent; no reboot or iOS
-execution occurred.** No automatic retry/resume or stock restore has started.
-The owner reports Download still visible without an error. A
+Treat USERDATA as partially overwritten. **BOOT was not sent and the sender
+requested no reboot.** No iOS execution was observed. The owner initially saw
+Download without an error. A
 [270-MiB host diagnostic](docs/evidence/2026-12-04-partial-transfer-host-diagnosis.json)
 passes, but does not identify or fix the actual I/O failure.
+Odin subsequently [acknowledged the separately authorized VBMETA and RECOVERY
+flash](docs/evidence/2026-12-04-twrp-vbmeta-odin.json). That transaction did not
+send USERDATA or BOOT. After the owner reported readiness from the requested
+TWRP-to-Download sequence, the new complete-pair attempt started; its result
+is pending.
 
 The fixed **27.2 / 24B119 / iPhone12,1 / n104ap** OS, SystemOS and AppOS inputs
 are now [privately verified](docs/evidence/2026-12-03-ios27-root-input-set.json):
