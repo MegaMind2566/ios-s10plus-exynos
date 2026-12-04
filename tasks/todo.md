@@ -47,8 +47,10 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
       passed after the prior Odin failure. The system reboot command succeeded.
 - [x] Observe the handset's actual boot stage. XNU and launchd ran; PID 1
       aborted with `SIGABRT`, [documented from the display](../docs/evidence/2026-12-04-ios27-first-runtime-init-panic.json).
-- [ ] Obtain runtime diagnostics for the PID 1 abort and verify subsequent
-      userspace. A graphical session has not been observed.
+- [x] Localize the video blackout: [launchd finished early boot, aborted,
+      and XNU could not open its core file](../docs/evidence/2026-12-04-ios27-video-pid1-exit.json).
+- [ ] Check for surviving USERDATA logs in read-only recovery to diagnose the
+      PID 1 abort. A graphical session has not been observed.
 
 ## macOS metadata preflight
 

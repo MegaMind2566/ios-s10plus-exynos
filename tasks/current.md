@@ -2,17 +2,23 @@
 
 ## Latest execution handoff
 
+- **Owner video:** USERDATA HFS root mounted read-write, journal replay
+  completed, preinstalled cache passed admission, and launchd reported
+  early boot complete. At 199 seconds, `launchd[1]` exits with `SIGABRT`
+  and no description, and its core dump fails at open with `ENOENT`.
+  The display is black by the 199.25-second sample. This matches the earlier
+  photo's exit signature without identifying the same boot. No UI was seen.
+  Evidence: `docs/evidence/2026-12-04-ios27-video-pid1-exit.json`.
+  SYSTEM console setup was rejected with error 22, and the offline matched
+  root lacks `/private/var/cores`. Next check already-persisted USERDATA
+  diagnostic files in bound TWRP recovery without mounting. Windows sees no
+  matching USB interface; the owner needs to enter TWRP. No flash is active.
 - **First actual runtime evidence:** the owner's post-reboot photo shows XNU's
   `initproc exited` panic, PID 1, signal namespace 2 / code 0x6 (`SIGABRT`),
   description `none`. The exact XNU branch requires the PID 1-only
-  `initproc_spawned` marker for reaching launchd's `main()`. No UI or later
-  daemon execution is shown. Abort cause remains unknown.
+  `initproc_spawned` marker for reaching launchd's `main()`. The photo alone
+  does not show later daemon execution. Abort cause remains unknown.
   Evidence: `docs/evidence/2026-12-04-ios27-first-runtime-init-panic.json`.
-  The exact loader opts into SYSTEM console logging, but this project did
-  not provision its auxiliary HFS/log area. The actual presence of saved logs
-  or a PID 1 crash file is unknown. A post-photo host-only scan sees no
-  matching USB interface. Next diagnostic requires the owner in TWRP for
-  bounded read-only checks; no device command or new flash is active.
 - TWRP/ADB run02 **wrote and independently read back the entire matched pair**.
   USERDATA 34,359,738,368 bytes verified at 14:42:58 UTC before BOOT began;
   BOOT 23,552,800 bytes verified at 14:43:00 UTC. Both SHA-256s match the

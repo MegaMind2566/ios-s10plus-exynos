@@ -18,7 +18,10 @@ bytes from separately reopened on-device partitions. USERDATA passed before
 BOOT began. After the system reboot, the owner's
 [display photo](evidence/2026-12-04-ios27-first-runtime-init-panic.json) shows
 the first real XNU/launchd execution on this handset and a PID 1 abort.
-Later userspace, a graphical session and stock restoration remain unverified.
+The [owner's video](evidence/2026-12-04-ios27-video-pid1-exit.json) shows
+the HFS mount, launch-cache handoff, launchd's early-boot milestone and
+the same PID 1 exit signature just before the display goes black.
+A graphical session and stock restoration remain unverified.
 The earlier Odin transfer failure
 at 240 MiB remains [recorded separately](evidence/2026-12-04-post-recovery-odin-transfer-failure.json).
 Only existing named partitions were targeted. Raw offsets remain unmeasured,
@@ -3094,10 +3097,39 @@ The exact compiled loader contains `b2l_system_log=1`. The pinned
 requires both an appropriate SYSTEM/HFS auxiliary layout and an already
 provisioned B2L log header. This project did not provision that region, and a
 panic can prevent final in-memory log bytes from reaching disk. The BOOT
-input also contains the PID 1 core-generation result strings; no core file
-is known to exist. Check the named SYSTEM log headers in recovery before
-attempting a bounded capture. No device command, mount change or write was
-performed after reviewing this photo.
+input also contains the PID 1 core-generation result strings. The later
+video shows the outcomes of both diagnostic paths.
+
+### Video: userspace boot tasks, PID 1 exit and black display
+
+The [sampled video](evidence/2026-12-04-ios27-video-pid1-exit.json) shows
+USERDATA mounted read-write as HFS, journal replay completed and the
+preinstalled bootstrap admitted (`check=0 ready=1`). The helper's actual
+execution remains unobserved. After a preboot lookup error, dyld reports a
+mapped cache, the cache loader reports sending the matched cache to launchd,
+and launchd reports `Early boot complete. Continuing system boot.`
+
+At 199.00 seconds into the clip, the display logs `launchd[1]` exiting with
+namespace 2, subcode `0x6` and no description. XNU attempts a core dump and
+cannot open `/private/var/cores/launchd.core` (`ENOENT`). The installed root
+image's offline HFS catalog lacks the `/private/var/cores` directory. The
+[pinned exit path](https://github.com/apple-oss-distributions/xnu/blob/ac9718fb1af618d5ce8678d0dc6e8a58f252216f/bsd/kern/kern_exit.c#L1983-L2028)
+attempts the dump after the exit and before panicking, so the dump failure does
+not identify the abort trigger. The display is black by the 199.25-second
+sample and remains black in the later sampled frames. The clip begins with
+the console already active, and the photo has no independent boot identifier.
+
+At startup the console reports `SYSTEM auxiliary layout rejected error=22`.
+The [pinned UFS path](https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/xnu-overlay/bsd/dev/b2l_ufs_disk.c#L394-L419)
+returns before starting the disk console in this case. Prioritize a bounded,
+no-mount USERDATA check for already-persisted launchd or project diagnostic
+files in recovery. The [upstream HFS recovery result](https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/docs/build-0052.md#L107-L121)
+shows that catalog/overflow reads can recover a launchd log on another
+build; unreplayed journal changes may be missing. Its live exporter hardcodes
+the author's transport and invokes the ADB CLI for binary reads. A live check
+here requires the known recovery binding, the existing binary-safe shell v2
+transport, and explicit limits on reads and selected outputs. No handset
+command ran during video review.
 
 ### Reproducing the completed Linux host checks
 

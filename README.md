@@ -5,12 +5,13 @@ Independent research toward **iOS 27 on Samsung Galaxy S10+ SM-G975F/DS**
 
 ## Status - 2026-12-04
 
-**The handset ran XNU and reached `launchd`'s `main()`. PID 1 then aborted
-with `SIGABRT`, triggering a kernel panic.**
-The [owner's display photo](docs/evidence/2026-12-04-ios27-first-runtime-init-panic.json)
-shows `initproc exited`, namespace 2, subcode `0x6` and no description. The
-pinned XNU source selects that message after PID 1 sets the launchd-started
-marker. The abort cause, later userspace and the graphical interface are unverified.
+**The handset mounted the iOS root and ran userspace boot tasks. `launchd`
+reported early boot complete, then PID 1 aborted with `SIGABRT`.**
+The [owner's video](docs/evidence/2026-12-04-ios27-video-pid1-exit.json)
+shows the exit and a failed core dump at 3:19, immediately before the display
+goes black. The [panic photo](docs/evidence/2026-12-04-ios27-first-runtime-init-panic.json)
+shows the same exit reason. The abort trigger is unknown; no graphical
+session was observed.
 
 Recovery [verified the complete 32-GiB root and 23,552,800-byte BOOT
 image](docs/evidence/2026-12-04-twrp-adb-pair-readback.json) from the device
@@ -27,12 +28,12 @@ The fixed **27.2 / 24B119 / iPhone12,1 / n104ap** OS, SystemOS and AppOS inputs
 are now [privately verified](docs/evidence/2026-12-03-ios27-root-input-set.json):
 **15,460,204,544 plaintext component bytes**, including full authenticated AEA
 decryption and unchanged manifest references for OS/SystemOS. The complete base
-HFS root and its matched bootstrap derivative are now accepted; runtime remains unverified.
+HFS root and its matched bootstrap derivative passed offline verification.
 
 All **229,736 unique regular files / 21,493,446,736 logical bytes** are now
 [exported and independently rehashed](docs/evidence/2026-12-03-root-content-export-01.json)
-in a private local content store. These stores now back the accepted populated
-HFS root; system integration and iOS runtime remain unverified.
+in a private local content store. These stores back the accepted populated
+HFS root.
 
 The [native range reader](docs/evidence/2026-12-03-hfs-data-blob-reader.json)
 now passes fatal sanitizer/error controls and independent readback of nine
@@ -101,9 +102,8 @@ It is a 64-MiB host fixture, not the iOS root or on-device journaling.
 
 Measured N104 software traits now pass real DeviceTree host controls. The separate
 [read-only diagnostic](docs/evidence/2026-12-03-n104-source-integration.md) compiled,
-was ad-hoc signed and inspected natively; **308 Python tests** pass on the runner.
-Neither it nor iOS has been executed. That earlier job delivered no matched
-BOOT/root; the later component progress is recorded above.
+was ad-hoc signed and inspected natively; **308 Python tests** passed on the runner.
+That earlier job did not run it or deliver a matched BOOT/root.
 
 The owner reports stock firmware, an unlocked bootloader and **Download/Odin
 mode**, correcting the earlier recovery description. The initial Windows query
@@ -130,11 +130,10 @@ proof that iOS 27 works on this handset. See the [pinned sources](SOURCES.md).
 
 ## Next step
 
-Diagnose the PID 1 abort. The matched loader enables the optional persistent
-console, which needs a provisioned auxiliary SYSTEM region. Its presence and
-any PID 1 crash artifact are unverified. The pinned port reports USB/ADB in
-Android recovery; Windows did not detect a matching interface at the panic
-screen. A follow-up recovery read is needed to check for saved diagnostics.
+Check for diagnostic files already saved to USERDATA in a bounded read-only
+recovery session. The filmed boot rejected the auxiliary SYSTEM console layout,
+and XNU could not open `/private/var/cores/launchd.core` after the exit.
+Windows saw no recovery USB interface during video review.
 
 Before Odin attempt03, Download DVIF matched **SM-G975F / G975FXXUHHXJ1**. The
 second owner screen shows FRP OFF/OEM OFF(U); KG OFF is owner-reported. At the

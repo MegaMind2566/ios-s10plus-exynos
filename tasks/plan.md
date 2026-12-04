@@ -157,4 +157,8 @@ The [prewrite continuation](../docs/evidence/2026-12-04-twrp-adb-pair-readback.j
 removed the exact bind and mount and verified both complete images independently.
 The [actual handset screen](../docs/evidence/2026-12-04-ios27-first-runtime-init-panic.json)
 then shows XNU running and PID 1 aborting after launchd reaches `main()`.
-Need a saved runtime diagnostic to identify the abort trigger.
+The [owner video](../docs/evidence/2026-12-04-ios27-video-pid1-exit.json) captures
+the HFS root mount, launch-cache handoff, and launchd reporting early boot
+complete before PID 1 aborts with the same reason. The display goes black
+after XNU fails to open the core file. The next diagnostic is a bounded recovery
+read for surviving USERDATA logs.
