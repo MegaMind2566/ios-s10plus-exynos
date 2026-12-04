@@ -2724,6 +2724,46 @@ transfer format remains unverified; no BOOT-only flash, driver change or
 BL/modem/NV/EFS write is proposed. All 408 Python regressions passed in 27.336s.
 See [stock-PIT selection and Download findings](evidence/2026-12-04-stock-pit-selection-and-download-info.json).
 
+The next original host-only `odin-root-archive.py` streams the unchanged accepted
+root into one fixed `userdata.img.lz4` member without another raw copy. It uses
+the existing liblz4 1.9.4 with the measured stock frame parameters: one-MiB
+independent blocks, explicit 64-bit raw size and enabled content checksum.
+The compressed member must fit standard USTAR's 8,589,934,591-byte size field;
+GNU/PAX extensions are refused. No sparse/DONT_CARE zero ranges or concatenated
+frames are emitted. Complete input hashing and a reopened, checksum-enabled full
+decode must reproduce the accepted root's exact 32-GiB length/SHA256 before a
+candidate name can exist.
+
+Five real-library Linux controls pass after a missing-body RED, including a
+native 32-GiB **header-only** control, mixed-payload/zero roundtrip and short/hash/
+limit/corruption/truncation/padding refusals. Removing the input hash predicate
+is detected. Windows regressions remain 408 tests, now passed in 26.848s.
+Native host reproduction, from the repository root in the existing Linux
+environment:
+
+```sh
+python3 tests/odin_root_archive_control.py
+```
+
+The first actual archive command was incorrectly supervised by a 120-second
+outer tool timeout, shorter than its unchanged 3600-second native limit. Its
+1,326,537,447-byte partial remains unaccepted. An attempted process adoption
+also failed: the initial diagnostic matched its own command text, not a surviving
+worker. The corrected self-excluding snapshot establishes zero workers and no
+native completion receipt. Neither failure accepts an archive or alters the
+read-only source. Fresh batch02 uses a 4,000,000-ms outer tool timeout, the same
+3600-second native budget and all original integrity/USTAR limits. It is still
+pending; await its completion notification, not repeated progress queries.
+
+The unchanged staged Odin is reopened asInvoker. Only its identical previously
+reviewed informational warning is dismissed. Its Options tab is selected through
+the documented native tab message: Re-Partition, Flash Lock and Nand Erase are
+all unchecked. Auto Reboot/F. Reset Time retain their checked defaults; no option,
+firmware field or Start action has been changed. Keep both firmware fields empty
+until the complete root candidate passes; then bind it to the existing matched
+BOOT-only transport TAR as one complete intended operation, never a BOOT-only
+fallback. See [archive host controls](evidence/2026-12-04-root-archive-host-control.json).
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

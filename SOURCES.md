@@ -813,6 +813,20 @@ defines bounded binary reads/writes and disposal. Context7 returned no relevant
 SerialPort library, so the official API page was fetched directly; actual
 Framework-host compilation/control results are recorded separately.
 
+The original complete-root archive adapter uses the existing liblz4 1.9.4,
+whose public API and frame-format reference are pinned at
+[`5ff839680134437dbf4678f3d0c7b371d84f4964`](https://github.com/lz4/lz4/tree/5ff839680134437dbf4678f3d0c7b371d84f4964).
+Reviewed `lib/lz4frame.h` and `doc/lz4_Frame_format.md`; retain both notices and
+`lib/LICENSE` privately. Context7 supplied current documentation, not indexed
+1.9.4 text; exact pinned declarations were inspected separately.
+One-MiB independent blocks, explicit 64-bit content size and content checksum
+match the already extracted stock BOOT/recovery frame headers. Original host
+controls prove native codec roundtrip and refusal behavior, not Odin/device
+acceptance. No third-party implementation or new library install is included.
+Microsoft's [TabCtrl_SetCurFocus documentation](https://learn.microsoft.com/en-us/windows/win32/api/commctrl/nf-commctrl-tabctrl_setcurfocus)
+also documents the owned GUI's tab-selection notification behavior. Selecting
+Options and reading its checkboxes is not a Start/flash action.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party

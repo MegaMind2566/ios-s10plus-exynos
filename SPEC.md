@@ -1549,3 +1549,24 @@ not a DVIF field. The stock reference does not establish a working large-image
 transfer or guarantee recovery. Require a supported path for the entire accepted
 32-GiB root, including reconstruction of zero bytes, and its matched BOOT before
 the conditionally authorized write. A BOOT-only shortcut remains out of scope.
+
+## Complete-root Odin transport candidate
+
+Use the already installed liblz4 1.9.4 to encode the accepted root as one complete
+frame: independent one-MiB blocks, explicit 64-bit content size, content checksum,
+no dictionary/block checksum. These parameters match the retained stock frames.
+Keep the raw root unchanged; do not emit sparse/DONT_CARE ranges or concatenate
+frames. A fixed `userdata.img.lz4` member must fit standard USTAR's 8-GiB-minus-one
+size field; refuse rather than silently using GNU/PAX size extensions.
+
+Stream directly into a fresh private partial TAR, without another raw image or
+compressed intermediate copy. Bound codec buffers, input length, output writes
+and native time. Check the complete input hash during compression. Require an
+independent complete checksum-enabled decode from the reopened TAR to reproduce
+the exact accepted raw length/SHA256, including every zero byte, before accepting
+a candidate name. Source identities must remain unchanged.
+
+Real-codec host controls and a detected source-hash-guard mutation precede the
+actual candidate. Host acceptance is not Odin parser/device acceptance or runtime.
+Retain the complete matched BOOT and restoration inputs; never Start with only
+the BOOT or use the PIT/repartition/BL/modem/NV/EFS fields as a workaround.

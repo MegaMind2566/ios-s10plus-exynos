@@ -2,6 +2,40 @@
 
 ## Latest execution handoff
 
+- User reaffirmed "procedi e vediamo come va": continue complete-package flash/
+  actual test with prior constraints, no extra confirmations or live PIT step.
+  New original `scripts/odin-root-archive.py` + explicit Linux control
+  `tests/odin_root_archive_control.py` PASS5 native tests, missing-body RED and
+  source-hash-guard mutation; source0ad28e3f..., testc01b9815....
+  Existing liblz4 1.9.4; source/API pin5ff839680134437dbf4678f3d0c7b371d84f4964.
+  Stock frame: independent1MiB/content-size64/content-checksum, fixed userdata.img.lz4,
+  standard USTAR max8589934591 compressed bytes; no GNU/PAX or skipped raw zeros.
+  Public header/format/BSD notices retained in ignored
+  `out/experiments/odin-root-archive-source-01`. Windows408 regressions PASS26.848s.
+  Actual archive batch01 FAILED due mistaken outer tool120s timeout, not a
+  root/hash refusal. Private1326537447-byte partial retained, no accepted archive
+  or native completion receipt. Adoption attempt FAILED because first diagnostic
+  matched itself; corrected self-excluding snapshot proves ZERO native workers.
+  Do not reuse01 partial or rerun that adoption script.
+  Corrected `out/experiments/package-complete-root-odin.py 02` is NOW IN BACKGROUND,
+  shell `sh_23ed15623001VRoCnGSUodgF8H`, outer timeout4000000ms, same native3600s.
+  Wait for completion notification; DO NOT poll or start duplicate compression.
+  It writes only new private `root-odin-package-02`, max8GiB compressed member,
+  no extra32GiB raw copy. Requires entire input hash, reopened full32GiB decode/
+  SHA256 including zeros, unchanged source identities and complete archive hash
+  before `complete-NOT-FLASH-CLEARED/userdata.tar`. If USTAR cap refuses, preserve
+  failure; do not silently switch formats or call an incomplete archive accepted.
+  Owned existing Odin has been REOPENED; current owned PID receipt is
+  `odin-transport-readiness-01/launched-process-02.private.json` (old one is stale).
+  Identical informational warning dismissed only; Options tab currently selected.
+  Re-Partition/Flash Lock/Nand Erase all0; Auto Reboot/F.ResetTime remain1 defaults.
+  All firmware fields still empty, no Start/partition write. Only load full matched
+  pair after actual root archive success, then verify exact fields/unsafe options
+  and current Download recognition before conditionally authorized complete flash.
+  Existing matched BOOT TAR at `matched-boot-01/matched-BOOT-only.NOT-FLASH-CLEARED.tar`
+  SHA25606c566528ca848c9081726dea092a9325a09d7d92d37a710df1566c303f9b9bc.
+  Do not Start with BOOT alone, load stock CSC/BL/PIT, change drivers or repartition.
+  Latest host evidence: `docs/evidence/2026-12-04-root-archive-host-control.json`.
 - Latest owner steering: USE RETAINED STOCK PIT; do NOT run
   `out/experiments/read-live-pit.py` or add further PIT-only device tests. Owner states
   layout remains original stock. Existing hash-matched6224-byte PIT maps
