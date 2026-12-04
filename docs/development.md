@@ -2601,6 +2601,32 @@ repeated. This supplies no raw start offsets, Download FRP/KG/reactivation state
 working restoration transport or phone-write clearance.
 See [minimal live refresh](evidence/2026-12-04-minimal-live-capacity-refresh.json).
 
+The second population has now completed all 517,662 nodes in 4,783.66 seconds.
+Complete independent program/payload/metadata/bitmap/journal readback passes in
+93.27 seconds; read-only fsck passes in 39.89 seconds. The final native verifier
+then reaches its unchanged 900-second limit, without output or sanitizer marker.
+Its failed receipt and complete image remain private and unaccepted; no bootstrap
+mutation or phone operation follows. See the [retained timeout](evidence/2026-12-04-root-population-verifier-timeout.json).
+
+Exact-source bounded profiling identifies one-record catalog-vector reallocations:
+the last sample requests 90,897,924,096 cumulative bytes and spends 50.99 seconds
+in large reallocations versus 5.54 in pread. A fresh exact-source derivative adds
+only geometric catalog capacity using `hfs-verify-array.h`, retaining every original
+predicate/refusal, the original allocation owner and fatal sanitizers. Native
+750,000-item/content/error controls, count-capacity guard mutation and all 408
+Python tests pass; source/binary compilation alone does not accept the large root.
+The original corrupted first prefix is never reused. The fully written second
+image may receive a new read-only raw/fsck/native validation with complete before/
+after SHA256, preserving its failed receipt and the original verifier binary.
+The same instrumenter and 60-second budget now complete the entire image in
+40.53 seconds, with ten large reallocations/25,141,248 requested bytes and only
+0.01364 seconds in those reallocations. All eleven old/new inert cases have exact
+matching exit/stdout/stderr, including the original journal need-init refusal;
+every input hash is unchanged. The new acceptance run keeps the original
+900-second native limits and reruns the full raw/fsck/uninstrumented validation
+read-only before any accepted name. See
+[source/measurement/control evidence](evidence/2026-12-04-hfs-verifier-array-repair.json).
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

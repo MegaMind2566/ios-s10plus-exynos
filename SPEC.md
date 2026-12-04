@@ -1478,3 +1478,28 @@ deferred by the owner, NOT RUN rather than passed. Existing native image checks
 and complete fresh-root reconciliation remain required; do not resume the failed
 image, accept it because diagnostics were deferred or describe source repair
 and small-image agreement as proof that the complete large tree now works.
+
+## Final read-only verifier scalability after complete population
+
+The second writer completes all 517,662 nodes; independent full raw reconciliation
+and read-only fsck pass, but the last native verifier reaches its 900-second limit.
+Keep that failure and all bytes. Diagnose the exact verifier before retrying;
+do not rerun population, resume the first corrupted prefix, remove a validation
+stage, extend its budget to conceal the cause or install bootstrap files yet.
+
+If measured repeated catalog-vector reallocation is the bottleneck, a separate
+hash-pinned private derivative may reserve geometric array capacity only for
+catalog items. Keep every original parser/refusal predicate and string, per-check
+allocation ownership, error cleanup, fatal sanitizers, all other arrays/functions
+and original verifier binary unchanged. Require count/capacity/multiplication
+overflow checks, unchanged capacity and retained owned contents on allocation
+failure, native large-count/error controls and a detected mutation.
+
+Compare exact-source native timing before/after under the same bounded conditions,
+then require unchanged positive and malformed native filesystem outcomes. The
+completed second image may undergo a new, entirely read-only validation run,
+bound to its complete before/after hash and source identities. Require the full
+original program/payload/bitmap/journal reconciliation, read-only fsck and repaired
+native verifier before creating new accepted names and a separate success receipt.
+Do not overwrite the failed run's receipt or treat an unmodified image as accepted
+merely because its earlier write command completed.

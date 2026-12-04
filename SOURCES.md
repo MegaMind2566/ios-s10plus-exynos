@@ -789,6 +789,17 @@ boundary doubles; actual XNU compilation/runtime is not inferred from that test.
 The new profile changes only the measured detached data/directory pin arrays;
 the original implementation bodies and all old profiles remain byte-identical.
 
+The completed second root writer passes independent raw reconciliation and fsck,
+but its final native verifier times out. Exact-source profiling measures repeated
+catalog-array reallocations, not another writer sanitizer failure. The separate
+array-capacity derivative is grounded in glibc's documented
+[`realloc` copying/failure contract](https://sourceware.org/glibc/manual/latest/html_node/Changing-Block-Size.html):
+failed realloc preserves the old allocation. Context7 returned current docs,
+not separately indexed 2.39 text. The existing per-check owner is unchanged;
+all original verifier predicates/refusal strings are retained. Native 750,000-item
+growth/error controls and mutation pass; whole-root read-only acceptance remains
+separate from those helper controls and the successful source compilation.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party

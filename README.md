@@ -44,7 +44,12 @@ stopped after the 270,000-node checkpoint on a fatal library memory error.
 Its partial is retained and unaccepted. An exact-source
 [B-tree map-index repair](docs/evidence/2026-12-03-hfs-btree-map-repair.json)
 now builds and preserves the five native control images byte for byte.
-A fresh full-root population is running; large-tree acceptance is still pending.
+The [second full population](docs/evidence/2026-12-04-root-population-verifier-timeout.json)
+has written all 517,662 nodes and passed complete independent readback plus
+read-only fsck. Its last native verifier timed out. The
+[catalog-array repair](docs/evidence/2026-12-04-hfs-verifier-array-repair.json)
+now verifies the complete image in 40.5 seconds with all original predicates;
+new full read-only acceptance is running and the root is not yet accepted.
 
 The matched diagnostic-root kernel and original helper now
 [build natively and are received privately](docs/evidence/2026-12-03-matched-root-components-received.json).
@@ -53,8 +58,8 @@ pass. These components alone establish neither a complete system nor iOS runtime
 The [matched N104 loader](docs/evidence/2026-12-03-matched-efi-build.json),
 [reassembled 4-MiB FD](docs/evidence/2026-12-03-matched-firmware-assembly.json) and
 [23,552,800-byte BOOT component](docs/evidence/2026-12-03-matched-boot-component.json)
-now pass real builds/assembly and independent readback. The complete root run
-still awaits acceptance; this BOOT component alone is not flash-cleared.
+now pass real builds/assembly and independent readback. Complete-root acceptance
+is still pending; this BOOT component alone is not flash-cleared.
 
 The [numeric inode sidecar](docs/evidence/2026-12-03-root-inode-stats-03.json)
 now covers all **491,798 source inodes**, with every regular-file mode
@@ -105,7 +110,7 @@ proof that iOS 27 works on this handset. See the [pinned sources](SOURCES.md).
 ## Next step
 
 The matched BOOT component is now built and independently read back. Next:
-complete base-root acceptance, its narrow diagnostic-file derivative and minimal
+resolve final base-root verification, then its narrow diagnostic-file derivative and minimal
 live target/layout/lock/transport checks before any conditionally authorized write.
 The earlier [baseline BOOT and TAR candidates][complete-boot] remain untouched.
 Input-use clearance remains unclaimed.

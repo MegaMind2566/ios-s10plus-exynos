@@ -2,6 +2,50 @@
 
 ## Latest execution handoff
 
+- Array-verifier validation SUCCESS00:38:37UTC: all11 old/new inert decisions/
+  stdout/stderr identical; same60s instrumenter completes whole32GiB root in
+  40.53s, ten large reallocations/25141248 requested bytes/0.01364s realloc.
+  Complete root hash still `eada37269f729af17d9dc4a2add3854f7dd40b185a9f924c628d0f9e036492e1`.
+  Actual `accept-native-root-readonly.py` is now RUNNING in background, new
+  `root-native-validation-03`, using original raw verifier and unchanged900s
+  fsck/native budgets; wait for its result, never poll. No root image write,
+  repeated population, accepted base or bootstrap install yet.
+  On SUCCESS run already reviewed `install-matched-root-bootstrap.py`, now bound
+  to accepted validation03 paths/receipt and standalone new verifier. Keep02
+  timeout receipt and all completed image bytes unchanged.
+  Evidence: `docs/evidence/2026-12-04-hfs-verifier-array-repair.json`.
+- Exact verifier profile confirms the vector bottleneck: last sample86,016
+  large reallocations/90,897,924,096 requested bytes,50.99s in realloc versus5.54s
+  pread; same image SHA256 before/after
+  `eada37269f729af17d9dc4a2add3854f7dd40b185a9f924c628d0f9e036492e1`.
+  New original array helper + exact-source transformer are implemented after
+  native/Python RED.750000-item/error controls and capacity-guard mutation PASS;
+  4 focused /408 full Python tests PASS. Fresh standalone verifier builds with
+  unchanged predicates/strings/ownership/fatal sanitizers; SHA256
+  `885a624c99f5e50d9b6d3901d67fd8ad70bd3d38e04de1b4bbc6e9b9be741741`.
+  `out/experiments/validate-hfs-verifier-array.py` is now in background:11 inert
+  original-versus-new cases and identical60s root timing, full image hash both
+  ends. Wait for notification; no duplicate/poll.
+  Reviewed `accept-native-root-readonly.py` is ready but NOT RUN; it requires
+  those controls and a completed fixed timing run, then repeats full raw/fsck/
+  native validation read-only and writes a NEW `root-native-validation-03`
+  acceptance receipt/links. The failed02 receipt/image are never overwritten.
+  Actual bootstrap recipe now points to that future accepted03 pair and the
+  new checked standalone verifier, same900s bound. It still MUST NOT RUN before
+  actual read-only acceptance. Public changes remain uncommitted at this point.
+- Root population02 has now ENDED, status FAILED only at the final native
+  read-only verifier's900s timeout/exit124 (00:20:49UTC). Writer exit0 in4783.66s:
+  all517662 nodes,229736 files,25857 hardlink aliases and4670085748 RF bytes.
+  Complete independent raw program/payload/metadata/bitmap/journal readback PASS
+  in93.27s; readonly fsck PASS/appears OK in39.89s. No sanitizer output, but the
+  final unchanged-hash acceptance/complete links were not reached. Retain the
+  fully written second image; do NOT rerun population or preinstall yet.
+  Bounded exact-source verifier allocation/I/O profiling is now in background
+  via `out/experiments/profile-hfs-verifier.py`; wait for its notification.
+  Source lead: catalog items reallocates by one record for each object.
+  New array-helper/transform tests currently RED (helper/transform missing);
+  no optimization is accepted or verifier predicate changed.
+  Evidence: `docs/evidence/2026-12-04-root-population-verifier-timeout.json`.
 - Minimal live refresh00:00UTC SUCCESS: stock/unlocked-orange target unchanged,
   BOOT alias`sda14` capacity57671680 and USERDATA`sda31`119126622208 via current
   by-name +kernel `/proc/partitions`. Matched BOOT independently fits;32GiB root
