@@ -13,6 +13,11 @@ goes black. The [panic photo](docs/evidence/2026-12-04-ios27-first-runtime-init-
 shows the same exit reason. The abort trigger is unknown; no graphical
 session was observed.
 
+The [read-only TWRP capture](docs/evidence/2026-12-04-ios27-twrp-userdata-diagnostics.json)
+recovered three `launchd` logs that end at the same `spawning` event for
+`com.apple.UserEventAgent-System`. The files do not record the spawn result
+or why PID 1 aborted.
+
 Recovery [verified the complete 32-GiB root and 23,552,800-byte BOOT
 image](docs/evidence/2026-12-04-twrp-adb-pair-readback.json) from the device
 against the accepted SHA-256s before the system reboot. BOOT was written only
@@ -130,10 +135,9 @@ proof that iOS 27 works on this handset. See the [pinned sources](SOURCES.md).
 
 ## Next step
 
-Check for diagnostic files already saved to USERDATA in a bounded read-only
-recovery session. The filmed boot rejected the auxiliary SYSTEM console layout,
-and XNU could not open `/private/var/cores/launchd.core` after the exit.
-Windows saw no recovery USB interface during video review.
+Identify the trigger by observing PID 1's call stack at the abort or the result
+of its last spawn attempt. The recovered logs and checked journal entries do
+not contain either. A further device-write experiment needs separate approval.
 
 Before Odin attempt03, Download DVIF matched **SM-G975F / G975FXXUHHXJ1**. The
 second owner screen shows FRP OFF/OEM OFF(U); KG OFF is owner-reported. At the

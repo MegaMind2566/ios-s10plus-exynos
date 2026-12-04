@@ -3131,6 +3131,43 @@ here requires the known recovery binding, the existing binary-safe shell v2
 transport, and explicit limits on reads and selected outputs. No handset
 command ran during video review.
 
+### Read-only TWRP capture: UserEventAgent-System spawn transition
+
+The owner re-entered TWRP. The [capture](evidence/2026-12-04-ios27-twrp-userdata-diagnostics.json)
+bound the existing USB recovery endpoint, confirmed USERDATA unmounted in
+both recovery mount tables and verified the installed diagnostic job and
+helper hashes. The narrow binary HFSX catalog lookup reused the pinned port's
+fork/B-tree reader and the local raw ADB shell v2 transport. Five host controls
+and an offline matched-root lookup passed. The file capture read 270,336 bytes
+of USERDATA in 47 requests with unchanged primary and alternate volume headers.
+
+The three `launchd.log` files have identical text after removing event times.
+One rotation matches three of the video boot event times. All end at
+`WILL_SPAWN` / `spawn scheduled` / `spawning` for `com.apple.UserEventAgent-System`.
+The separate cache-loader log reports successful delivery of the matched
+cache. The selected job matches its original cache entry and its program is
+a regular executable in the offline root. Job import and the last logged
+spawn transition do not establish that the syscall reached XNU, that the
+service started, or why PID 1 aborted. No core file or project diagnostic
+output was found in the selected paths.
+
+The active journal header was valid and nonempty. The first header probe
+refused a 98,304-byte block-list header under its 64-KiB assumption; pinned
+[HFS buffer sizing](https://github.com/apple-oss-distributions/hfs/blob/124b970fd5390f1c2cd6f985478616a04f6eeb1f/core/hfs_journal.c#L1544-L1613)
+accounts for the larger runtime size. The separate active-range capture read
+774,144 bytes and validated six block lists and 45 payload checksums offline.
+The first comparison also refused sector-zero payloads; six of them contain
+the expected primary HFSX volume header. The last journal catalog entries
+match all four captured files' live fork descriptors and none of the active
+journal payloads target their data extents. This is a bounded comparison of
+the declared active journal and selected files. No journal was applied.
+
+The measured gap is the PID 1 abort call site and the outcome of the last
+spawn attempt. The pinned port's existing selected-process crash trace
+includes `UserEventAgent` and omits `launchd`; start from that gate and the
+guarded spawn return path when considering a later diagnostic build. No
+compatibility change is supported by the saved logs alone.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

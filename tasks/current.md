@@ -2,6 +2,16 @@
 
 ## Latest execution handoff
 
+- **Read-only TWRP capture passed:** recovered three distinct 10,700-byte
+  `launchd` logs and the 373-byte cache-loader log. One rotation matches
+  three boot event times in the video. All three end at the same
+  `com.apple.UserEventAgent-System` spawn transition, without a result or
+  abort backtrace. Its launch-cache entry matches the original.
+  Active journal inspection verified six block lists and all four selected
+  log fork descriptors, with no pending payload targeting their data.
+  No core file in the catalog; the abort trigger remains unknown.
+  Evidence: `docs/evidence/2026-12-04-ios27-twrp-userdata-diagnostics.json`.
+  The phone was last bound in TWRP; no mount, write or reboot was requested.
 - **Owner video:** USERDATA HFS root mounted read-write, journal replay
   completed, preinstalled cache passed admission, and launchd reported
   early boot complete. At 199 seconds, `launchd[1]` exits with `SIGABRT`
@@ -10,9 +20,7 @@
   photo's exit signature without identifying the same boot. No UI was seen.
   Evidence: `docs/evidence/2026-12-04-ios27-video-pid1-exit.json`.
   SYSTEM console setup was rejected with error 22, and the offline matched
-  root lacks `/private/var/cores`. Next check already-persisted USERDATA
-  diagnostic files in bound TWRP recovery without mounting. Windows sees no
-  matching USB interface; the owner needs to enter TWRP. No flash is active.
+  root lacks `/private/var/cores`.
 - **First actual runtime evidence:** the owner's post-reboot photo shows XNU's
   `initproc exited` panic, PID 1, signal namespace 2 / code 0x6 (`SIGABRT`),
   description `none`. The exact XNU branch requires the PID 1-only

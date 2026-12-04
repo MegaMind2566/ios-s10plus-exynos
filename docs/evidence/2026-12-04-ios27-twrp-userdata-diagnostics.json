@@ -1,0 +1,61 @@
+{
+  "scope": "read-only USERDATA diagnostics after the owner re-entered TWRP following the filmed PID 1 abort",
+  "status": "SAVED_LAUNCHD_LOGS_END_AT_USEREVENTAGENT_SYSTEM_SPAWN_TRANSITION",
+  "related_video_observation": "2026-12-04-ios27-video-pid1-exit.json",
+  "capture_observed_at_utc": "2026-12-04T16:11:25.480720+00:00",
+  "recovery": {
+    "version": "3.7.0_9-2",
+    "product": "beyond2lte",
+    "same_recovery_usb_transport_before_and_after": true,
+    "userdata_alias": "sda31",
+    "userdata_capacity_bytes": 119126622208,
+    "userdata_unmounted_in_shell_and_init": true
+  },
+  "hfs_snapshot": {
+    "volume_bytes": 34359738368,
+    "allocation_block_bytes": 4096,
+    "clean_unmount_flag": false,
+    "both_header_copies_stable_during_capture": true,
+    "installed_diagnostic_job_and_helper_sha256_match": true,
+    "core_directory_and_file_absent_in_catalog": true,
+    "persist_directory_tracev3_entries_observed": 0,
+    "focused_reader_host_tests_passed": 5,
+    "wire_bytes": 270336,
+    "read_requests": 47
+  },
+  "files": {
+    "launchd.log": 10700,
+    "launchd.log.1": 10700,
+    "launchd.log.2": 10700,
+    "launchd_cache_loader.log": 373
+  },
+  "log_findings": {
+    "launchd_logs_each_have_lines": 96,
+    "distinct_launchd_log_texts_after_removing_event_times": 1,
+    "rotation_matching_three_video_boot_event_times": "launchd.log.2",
+    "cache_loader_reported_successful_delivery_of_matched_cache": true,
+    "last_service_label": "com.apple.UserEventAgent-System",
+    "last_three_events": ["WILL_SPAWN", "spawn scheduled", "spawning"],
+    "spawn_result_or_service_execution_recorded": false,
+    "pid1_abort_reason_or_backtrace_recorded": false,
+    "selected_job_unchanged_from_original_launch_cache": true,
+    "job_program_is_regular_executable_in_offline_matched_root": true
+  },
+  "active_journal_observation": {
+    "compared_at_utc": "2026-12-04T16:23:22.867674+00:00",
+    "captured_bytes": 774144,
+    "wrapped": false,
+    "header_checksum_valid": true,
+    "block_list_header_bytes": 98304,
+    "validated_block_lists": 6,
+    "validated_payloads": 45,
+    "payload_bytes_each": 4096,
+    "block_zero_volume_header_updates_validated": 6,
+    "latest_catalog_forks_matching_the_captured_logs": 4,
+    "journal_targets_overlapping_those_log_data_forks": 0,
+    "journal_applied": false
+  },
+  "abort_trigger": "UNKNOWN",
+  "device_write_mount_change_or_reboot_requested": false,
+  "raw_logs_journal_timestamps_and_identifiers_exported_to_repository": false
+}

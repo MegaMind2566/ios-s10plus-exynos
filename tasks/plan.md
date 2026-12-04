@@ -160,5 +160,7 @@ then shows XNU running and PID 1 aborting after launchd reaches `main()`.
 The [owner video](../docs/evidence/2026-12-04-ios27-video-pid1-exit.json) captures
 the HFS root mount, launch-cache handoff, and launchd reporting early boot
 complete before PID 1 aborts with the same reason. The display goes black
-after XNU fails to open the core file. The next diagnostic is a bounded recovery
-read for surviving USERDATA logs.
+after XNU fails to open the core file. The
+[bounded TWRP capture](../docs/evidence/2026-12-04-ios27-twrp-userdata-diagnostics.json)
+recovers three launchd logs ending at `UserEventAgent-System` spawning.
+Identifying the abort trigger requires a spawn result or PID 1 call stack.

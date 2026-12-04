@@ -49,8 +49,10 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
       aborted with `SIGABRT`, [documented from the display](../docs/evidence/2026-12-04-ios27-first-runtime-init-panic.json).
 - [x] Localize the video blackout: [launchd finished early boot, aborted,
       and XNU could not open its core file](../docs/evidence/2026-12-04-ios27-video-pid1-exit.json).
-- [ ] Check for surviving USERDATA logs in read-only recovery to diagnose the
-      PID 1 abort. A graphical session has not been observed.
+- [x] [Recover surviving USERDATA logs in read-only TWRP](../docs/evidence/2026-12-04-ios27-twrp-userdata-diagnostics.json).
+      All three `launchd` logs stop at `UserEventAgent-System` spawning.
+- [ ] Identify the PID 1 abort trigger. No spawn result, abort call stack or
+      graphical session has been observed.
 
 ## macOS metadata preflight
 
