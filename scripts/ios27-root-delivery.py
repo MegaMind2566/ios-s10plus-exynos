@@ -20,13 +20,16 @@ build = load("matched_root_build", "ios27-root-build.py")
 old = load("existing_private_delivery", "private-kernel-delivery.py")
 
 
-def validated_candidates(work, report):
+def validated_candidates(work, report, *, public_lockdown_state=False):
     revisions = {name: pin for name, (_, pin) in build.base.SOURCES.items()}
     if (report.get("status") != "COMPLETED" or report.get("kernel_build") != "BUILT_LOADER_PARSE_CHECKED"
             or report.get("profile") != build.profile.PROFILE
             or report.get("baseline_inputs_unchanged") is not True
             or report.get("source_revisions") != revisions):
         raise build.base.ProbeError("matched_root_build_not_accepted")
+    if ("public_lockdown_state" in report) != public_lockdown_state or (
+            public_lockdown_state and report["public_lockdown_state"].get("linked_oids_checked") is not True):
+        raise build.base.ProbeError("matched_lockdown_variant_mismatch")
     kernel, metadata = build.base.kernel_output(work)
     if metadata != report.get("kernel_candidate"):
         raise build.base.ProbeError("matched_kernel_receipt_mismatch")
@@ -41,10 +44,13 @@ def validated_candidates(work, report):
             or bootstrap.get("cache_sha256") != build.profile.CACHE_SHA256
             or bootstrap.get("job_sha256") != build.profile.JOB_SHA256):
         raise build.base.ProbeError("matched_helper_or_cache_receipt_mismatch")
+    if public_lockdown_state and (actual["bytes"] != build.INSTALLED_HELPER_BYTES
+                                  or actual["sha256"] != build.INSTALLED_HELPER_SHA256):
+        raise build.base.ProbeError("installed_helper_identity_mismatch")
     return kernel, metadata, helper, actual
 
 
-def collect(output, public_recipient):
+def collect(output, public_recipient, *, public_lockdown_state=False):
     transfer = old.transfer
     transfer.recipient(public_recipient)
     if not build.base.host.collect()["metadata_checks_passed"]:
@@ -56,10 +62,12 @@ def collect(output, public_recipient):
     output.mkdir(parents=True, mode=0o700)
     age = old.prepare_age(output / "age-tool")
     old.verify_recipient(age, public_recipient, output)
-    report = build.base.collect(output / "probe", build.RootExperiment)
+    experiment = build.PublicLockdownExperiment if public_lockdown_state else build.RootExperiment
+    report = build.base.collect(output / "probe", experiment)
     if report["status"] != "COMPLETED":
         return {"status": "BUILD_FAILED", "build": report, "plaintext_exported": False}
-    kernel, metadata, helper, helper_metadata = validated_candidates(output / "probe", report)
+    kernel, metadata, helper, helper_metadata = validated_candidates(
+        output / "probe", report, public_lockdown_state=public_lockdown_state)
     if transfer.digest(age) != old.AGE_BINARY_SHA256:
         raise build.base.ProbeError("age_binary_changed")
     sealed = output / "sealed"
@@ -94,8 +102,11 @@ def collect(output, public_recipient):
 def main(argv=None):
     parser = build.base.Parser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--public-lockdown-state", action="store_true")
     try:
-        result = collect(parser.parse_args(argv).output, os.environ.get("AGE_RECIPIENT", ""))
+        args = parser.parse_args(argv)
+        result = collect(args.output, os.environ.get("AGE_RECIPIENT", ""),
+                         public_lockdown_state=args.public_lockdown_state)
     except (build.base.ProbeError, old.probe.ProbeError, old.transfer.TransferError, OSError, ValueError):
         result = {"status": "FAILED", "error": "matched_delivery_refused", "plaintext_exported": False}
     print(json.dumps(result, sort_keys=True))

@@ -7,6 +7,11 @@
           "description": "age post-quantum public recipient only; never a private identity",
           "required": true,
           "type": "string"
+        },
+        "public_lockdown_state": {
+          "description": "Build the read-only 24B119 Lockdown Mode sysctl compatibility variant",
+          "type": "boolean",
+          "default": false
         }
       }
     }
@@ -45,7 +50,7 @@
         },
         {
           "name": "Build, validate and encrypt matched components",
-          "run": "python3 scripts/ios27-root-delivery.py --output out/ios27-root-delivery-01",
+          "run": "python3 scripts/ios27-root-delivery.py --output out/ios27-root-delivery-01 ${{ inputs.public_lockdown_state && '--public-lockdown-state' || '' }}",
           "env": {"AGE_RECIPIENT": "${{ inputs.recipient }}"},
           "timeout-minutes": 40
         },

@@ -1,3 +1,4 @@
+import hashlib
 import importlib.util
 from pathlib import Path
 import tempfile
@@ -46,6 +47,54 @@ class RootBuildTests(unittest.TestCase):
             self.assertEqual(experiment.report["root_bootstrap"], matched["root_bootstrap"])
             self.assertEqual(experiment.report["profile"], build.profile.PROFILE)
             self.assertFalse(experiment.report["full_modern_policy_implemented"])
+
+
+class PublicLockdownTests(unittest.TestCase):
+    source = b"/* fixture */\n\n__startup_func\nvoid\nlockdown_mode_init(void)\n{}\n"
+    helper = {"bytes": 69200,
+              "sha256": "70dd6dd0f12140981f129b8be9b2a66df70de24dd91befdb915d0ed3f83a6c7e"}
+
+    def test_only_the_opt_in_build_adds_the_read_only_quad_to_prepared_xnu(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "out") as temporary:
+            output = Path(temporary)
+            path = output / "prepared/xnu/bsd/kern/lockdown_mode.c"
+            path.parent.mkdir(parents=True)
+            path.write_bytes(self.source)
+            receipt = {"status": "PREPARED", "profile": build.profile.PROFILE,
+                       "patch_count": 59, "profile_files": {}, "root_bootstrap": {"helper": self.helper}}
+            with mock.patch.object(build.RootExperiment, "prepare_sources", return_value=receipt), \
+                    mock.patch.object(build, "LOCKDOWN_SOURCE_SHA256", hashlib.sha256(self.source).hexdigest()):
+                result = build.PublicLockdownExperiment(output).prepare_sources({})
+            prepared = path.read_bytes()
+            board = b"#if defined(ARM64_BOARD_CONFIG_B2L)\n"
+            start = prepared.index(board)
+            end = prepared.index(b"#endif\n\n", start) + len(b"#endif\n\n")
+            self.assertEqual(prepared[:start] + prepared[end:], self.source)
+            leaf = prepared[start:end]
+            self.assertIn(b"SYSCTL_PROC(_security_mac, OID_AUTO, lockdown_mode_state_public,", leaf)
+            self.assertIn(b"CTLTYPE_QUAD | CTLFLAG_RD | CTLFLAG_LOCKED", leaf)
+            self.assertIn(b'&lockdown_mode_state, 0, sysctl_handle_int2quad, "Q"', b" ".join(leaf.split()))
+            self.assertNotIn(b"CTLFLAG_WR", leaf)
+            self.assertEqual(result["profile"], build.profile.PROFILE)
+            self.assertEqual(result["profile_files"]["bsd/kern/lockdown_mode.c"],
+                             hashlib.sha256(prepared).hexdigest())
+
+    def test_foreign_helper_in_opt_in_build_leaves_the_prepared_source_untouched(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "out") as temporary:
+            output = Path(temporary)
+            path = output / "prepared/xnu/bsd/kern/lockdown_mode.c"
+            path.parent.mkdir(parents=True)
+            path.write_bytes(self.source)
+            receipt = {"status": "PREPARED", "profile": build.profile.PROFILE, "patch_count": 59,
+                       "root_bootstrap": {"helper": {**self.helper, "sha256": "ab"*32}}}
+            with mock.patch.object(build.RootExperiment, "prepare_sources", return_value=receipt), \
+                    self.assertRaisesRegex(build.base.ProbeError, "installed_helper_identity_mismatch"):
+                build.PublicLockdownExperiment(output).prepare_sources({})
+            self.assertEqual(path.read_bytes(), self.source)
+
+    def test_changed_lockdown_source_is_refused(self):
+        with self.assertRaisesRegex(build.profile.RootProfileError, "source_identity_mismatch"):
+            build.transform_lockdown_mode(self.source)
 
 
 if __name__ == "__main__":
