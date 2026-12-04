@@ -62,6 +62,33 @@ class RootDeliveryTests(unittest.TestCase):
                 with self.assertRaises(delivery.build.base.ProbeError):
                     delivery.validated_candidates(work, altered)
 
+    def test_opt_in_delivery_requires_verified_linked_oids(self):
+        report = self.report()
+        work = ROOT / "out/producer-unit-fixture"
+        for marker in (None, {"linked_oids_checked": False}):
+            with self.subTest(marker=marker), \
+                    mock.patch.object(delivery.build.base, "kernel_output") as locate:
+                if marker is not None:
+                    report["public_lockdown_state"] = marker
+                with self.assertRaisesRegex(delivery.build.base.ProbeError, "matched_lockdown_variant_mismatch"):
+                    delivery.validated_candidates(work, report, public_lockdown_state=True)
+                locate.assert_not_called()
+
+    def test_opt_in_delivery_rechecks_the_exact_installed_helper(self):
+        work = ROOT / "out/producer-unit-fixture"
+        report = self.report()
+        report["public_lockdown_state"] = {"linked_oids_checked": True}
+        helper = report["root_bootstrap"]["helper"]
+        with mock.patch.object(delivery.build.base, "kernel_output",
+                               return_value=(work / "fixture", report["kernel_candidate"])), \
+                mock.patch.object(delivery.build.profile, "helper_metadata", return_value=helper):
+            with self.assertRaisesRegex(delivery.build.base.ProbeError, "installed_helper_identity_mismatch"):
+                delivery.validated_candidates(work, report, public_lockdown_state=True)
+            helper["sha256"] = "70dd6dd0f12140981f129b8be9b2a66df70de24dd91befdb915d0ed3f83a6c7e"
+            self.assertEqual(delivery.validated_candidates(work, report, public_lockdown_state=True)[3], helper)
+            with self.assertRaisesRegex(delivery.build.base.ProbeError, "matched_lockdown_variant_mismatch"):
+                delivery.validated_candidates(work, report)
+
     def test_failed_build_never_reaches_either_encryption(self):
         with tempfile.TemporaryDirectory(dir=ROOT / "out") as temporary, \
                 mock.patch.object(delivery.build.base.host, "collect", return_value={"metadata_checks_passed": True}), \
@@ -91,6 +118,9 @@ class RootDeliveryTests(unittest.TestCase):
         workflow = json.loads((ROOT / ".github/workflows/ios27-root-delivery.yml").read_text())
         self.assertEqual(workflow["permissions"], {"contents": "read"})
         self.assertEqual(set(workflow["on"]), {"workflow_dispatch"})
+        opt_in = workflow["on"]["workflow_dispatch"]["inputs"]["public_lockdown_state"]
+        self.assertEqual(opt_in["type"], "boolean")
+        self.assertFalse(opt_in["default"])
         job = workflow["jobs"]["deliver"]
         self.assertEqual(job["runs-on"], "xcode-27")
         self.assertIn("visibility == 'public'", job["if"])

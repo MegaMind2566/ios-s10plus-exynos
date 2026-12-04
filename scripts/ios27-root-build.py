@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Compile a matched diagnostic-root kernel/helper; no phone or binary export."""
+import hashlib
 import importlib.util
 import json
 from pathlib import Path
@@ -18,6 +19,23 @@ parent = load("root_guarded_build", "ios27-spawn-build.py")
 base = parent.base
 profile = load("root_source_profile", "prepare-ios27-root.py")
 diagnostic = load("root_diagnostic_build", "ios27-diagnostic-build.py")
+LOCKDOWN_SOURCE_SHA256 = "9c04766eec41ae0ee8749ab698d605604f600ccb37f6d181e2d673f3fba04dcf"
+INSTALLED_HELPER_BYTES = 69200
+INSTALLED_HELPER_SHA256 = "70dd6dd0f12140981f129b8be9b2a66df70de24dd91befdb915d0ed3f83a6c7e"
+
+
+def transform_lockdown_mode(source):
+    text = profile.source_text(source, LOCKDOWN_SOURCE_SHA256)
+    anchor = "__startup_func\nvoid\nlockdown_mode_init(void)"
+    declaration = """#if defined(ARM64_BOARD_CONFIG_B2L)
+/* iOS 27 reads the existing state through a 64-bit sysctl. */
+SYSCTL_PROC(_security_mac, OID_AUTO, lockdown_mode_state_public,
+    CTLTYPE_QUAD | CTLFLAG_RD | CTLFLAG_LOCKED, &lockdown_mode_state, 0,
+    sysctl_handle_int2quad, "Q", "Lockdown Mode state (64-bit)");
+#endif
+
+"""
+    return profile.replace_once(text, anchor, declaration + anchor).encode("utf-8")
 
 
 class RootExperiment(parent.SpawnExperiment):
@@ -46,11 +64,54 @@ class RootExperiment(parent.SpawnExperiment):
         return receipt
 
 
+class PublicLockdownExperiment(RootExperiment):
+    def prepare_sources(self, sources):
+        receipt = super().prepare_sources(sources)
+        helper = receipt["root_bootstrap"]["helper"]
+        if helper["bytes"] != INSTALLED_HELPER_BYTES or helper["sha256"] != INSTALLED_HELPER_SHA256:
+            raise base.ProbeError("installed_helper_identity_mismatch")
+        prepared = self.output / "prepared"
+        relative = "bsd/kern/lockdown_mode.c"
+        source = prepared / "xnu" / relative
+        if not source.is_file() or source.resolve() != source:
+            raise base.ProbeError("lockdown_source_file_refused")
+        try:
+            updated = transform_lockdown_mode(source.read_bytes())
+        except profile.RootProfileError as error:
+            raise base.ProbeError(str(error)) from None
+        receipt["status"] = "ADAPTING_PUBLIC_LOCKDOWN_STATE"
+        profile.base.write_receipt(prepared, receipt)
+        source.write_bytes(updated)
+        if source.read_bytes() != updated:
+            raise base.ProbeError("lockdown_source_write_mismatch")
+        digest = hashlib.sha256(updated).hexdigest()
+        receipt["profile_files"][relative] = digest
+        receipt["public_lockdown_state"] = {"original_sha256": LOCKDOWN_SOURCE_SHA256, "prepared_sha256": digest}
+        receipt["status"] = "PREPARED"
+        profile.base.write_receipt(prepared, receipt)
+        self.report["public_lockdown_state"] = receipt["public_lockdown_state"]
+        return receipt
+
+    def compile(self, preflight):
+        super().compile(preflight)
+        self.report.update(kernel_build="MAKE_SUCCEEDED_INSPECTION_PENDING", phase="public_lockdown_oid_inspect")
+        kernel = self.output / self.report["kernel_candidate"]["path"]
+        data = kernel.read_bytes()
+        for name in (b"lockdown_mode_state", b"lockdown_mode_state_public"):
+            if b"\0_sysctl__security_mac_" + name + b"\0" not in data:
+                raise base.ProbeError("linked_lockdown_oid_missing")
+        self.report["public_lockdown_state"]["linked_oids_checked"] = True
+        self.report["kernel_build"] = "BUILT_LOADER_PARSE_CHECKED"
+
+
 def main(argv=None):
     parser = base.Parser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--public-lockdown-state", action="store_true")
     try:
-        report = base.collect(parser.parse_args(argv).output, RootExperiment)
+        args = parser.parse_args(argv)
+        experiment = PublicLockdownExperiment if args.public_lockdown_state else RootExperiment
+        report = base.collect(args.output, experiment)
     except (base.ProbeError, OSError, ValueError):
         report = {"status": "FAILED", "error": "root_build_refused", "kernel_build": "NOT_RUN"}
     print(json.dumps(report, sort_keys=True))
