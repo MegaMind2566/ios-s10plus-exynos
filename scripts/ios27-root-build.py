@@ -22,6 +22,9 @@ diagnostic = load("root_diagnostic_build", "ios27-diagnostic-build.py")
 LOCKDOWN_SOURCE_SHA256 = "9c04766eec41ae0ee8749ab698d605604f600ccb37f6d181e2d673f3fba04dcf"
 INSTALLED_HELPER_BYTES = 69200
 INSTALLED_HELPER_SHA256 = "70dd6dd0f12140981f129b8be9b2a66df70de24dd91befdb915d0ed3f83a6c7e"
+FRAMEBUFFER_SWAP_PATH = "iokit/Kernel/arm/B2LFramebuffer.cpp"
+FRAMEBUFFER_SWAP_ORIGINAL_SHA256 = "751d0682409199ee391593b475ea3358f52f63b4dff3b49b954339964a404735"
+FRAMEBUFFER_SWAP_ADAPTED_SHA256 = "1f6a39792b33caa3a4e40bd0fc1db0fc54474f073ff2ca8c62d7b4d62637b2ca"
 
 
 def transform_lockdown_mode(source):
@@ -36,6 +39,36 @@ SYSCTL_PROC(_security_mac, OID_AUTO, lockdown_mode_state_public,
 
 """
     return profile.replace_once(text, anchor, declaration + anchor).encode("utf-8")
+
+
+def transform_framebuffer_swap(source):
+    text = profile.source_text(source, FRAMEBUFFER_SWAP_ORIGINAL_SHA256)
+    size = "#define B2L_FB_SWAP_REC_SIZE          0x588\n"
+    text = profile.replace_once(text, size, size + "#define B2L_FB_IOS27_SWAP_REC_SIZE    0x6e0\n")
+    old = (
+        "\t\tuint8_t rec[B2L_FB_SWAP_REC_SIZE];\n"
+        "\t\tif (args->structureInputDescriptor != NULL ||\n"
+        "\t\t    args->structureInput == NULL || args->structureInputSize != B2L_FB_SWAP_REC_SIZE) {"
+    )
+    new = """\t\tuint8_t rec[B2L_FB_SWAP_REC_SIZE];
+\t\tconst bool ios27Record = args->structureInputSize == B2L_FB_IOS27_SWAP_REC_SIZE;
+\t\tif (ios27Record && (args->scalarInputCount != 0 || args->scalarOutputCount != 0 ||
+\t\t    args->structureOutputSize != 0 || args->structureOutputDescriptor != NULL ||
+\t\t    args->structureOutputDescriptorSize != 0)) {
+\t\t\treturn kIOReturnBadArgument;
+\t\t}
+\t\t/* 24B119 selector 5 uses the same four-layer CPU scanout fields
+\t\t * in a larger in-band record. The blitter only consumes the
+\t\t * common fields; retain its existing bounded snapshot. */
+\t\tif (args->structureInputDescriptor != NULL || args->structureInput == NULL ||
+\t\t    (!ios27Record && args->structureInputSize != B2L_FB_SWAP_REC_SIZE)) {"""
+    return profile.replace_once(text, old, new).encode("utf-8")
+
+
+def framebuffer_swap_identity():
+    return {"original_sha256": FRAMEBUFFER_SWAP_ORIGINAL_SHA256,
+            "prepared_sha256": FRAMEBUFFER_SWAP_ADAPTED_SHA256,
+            "selector": 5, "old_record_bytes": 0x588, "ios27_record_bytes": 0x6e0}
 
 
 class RootExperiment(parent.SpawnExperiment):
@@ -104,13 +137,48 @@ class PublicLockdownExperiment(RootExperiment):
         self.report["kernel_build"] = "BUILT_LOADER_PARSE_CHECKED"
 
 
+class FramebufferSwapExperiment(PublicLockdownExperiment):
+    def prepare_sources(self, sources):
+        receipt = super().prepare_sources(sources)
+        prepared = self.output / "prepared"
+        source = prepared / "xnu" / FRAMEBUFFER_SWAP_PATH
+        if not source.is_file() or source.resolve() != source:
+            raise base.ProbeError("framebuffer_swap_source_file_refused")
+        try:
+            updated = transform_framebuffer_swap(source.read_bytes())
+        except profile.RootProfileError as error:
+            raise base.ProbeError(str(error)) from None
+        digest = hashlib.sha256(updated).hexdigest()
+        if digest != FRAMEBUFFER_SWAP_ADAPTED_SHA256:
+            raise base.ProbeError("framebuffer_swap_host_identity_mismatch")
+        receipt["status"] = "ADAPTING_FRAMEBUFFER_SWAP"
+        profile.base.write_receipt(prepared, receipt)
+        source.write_bytes(updated)
+        if source.read_bytes() != updated:
+            raise base.ProbeError("framebuffer_swap_source_write_mismatch")
+        receipt["profile_files"][FRAMEBUFFER_SWAP_PATH] = digest
+        receipt["framebuffer_swap"] = framebuffer_swap_identity()
+        receipt["status"] = "PREPARED"
+        profile.base.write_receipt(prepared, receipt)
+        self.report["framebuffer_swap"] = receipt["framebuffer_swap"]
+        return receipt
+
+
+def experiment_for(*, public_lockdown_state=False, ios27_swap_record=False):
+    if ios27_swap_record:
+        return FramebufferSwapExperiment
+    return PublicLockdownExperiment if public_lockdown_state else RootExperiment
+
+
 def main(argv=None):
     parser = base.Parser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--public-lockdown-state", action="store_true")
+    parser.add_argument("--ios27-swap-record", action="store_true")
     try:
         args = parser.parse_args(argv)
-        experiment = PublicLockdownExperiment if args.public_lockdown_state else RootExperiment
+        experiment = experiment_for(public_lockdown_state=args.public_lockdown_state,
+                                    ios27_swap_record=args.ios27_swap_record)
         report = base.collect(args.output, experiment)
     except (base.ProbeError, OSError, ValueError):
         report = {"status": "FAILED", "error": "root_build_refused", "kernel_build": "NOT_RUN"}
