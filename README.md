@@ -5,21 +5,20 @@ Independent research toward **iOS 27 on Samsung Galaxy S10+ SM-G975F/DS**
 
 ## Status - 2026-12-04
 
-**Complete matched root and BOOT checked; device attempt failed during USERDATA.**
-EFI loader and 4 MiB firmware compiled. No iOS boot reproduced; no firmware provided.
-The first attempt [stopped before upload](docs/evidence/2026-12-04-matched-pair-prewrite-refusal.json).
-The [second attempt](docs/evidence/2026-12-04-partial-userdata-transfer-failure.json)
-received acknowledgements for **240 MiB of USERDATA**, then failed on I/O.
-Treat USERDATA as partially overwritten. **BOOT was not sent and the sender
-requested no reboot.** No iOS execution was observed. The owner initially saw
-Download without an error. A
-[270-MiB host diagnostic](docs/evidence/2026-12-04-partial-transfer-host-diagnosis.json)
-passes, but does not identify or fix the actual I/O failure.
-Odin subsequently [acknowledged the separately authorized VBMETA and RECOVERY
-flash](docs/evidence/2026-12-04-twrp-vbmeta-odin.json). That transaction did not
-send USERDATA or BOOT. After the owner reported readiness from the requested
-TWRP-to-Download sequence, the new complete-pair attempt started; its result
-is pending.
+**Odin acknowledged TWRP and VBMETA; the iOS 27.2 transfer failed again.**
+The [fresh root-first attempt](docs/evidence/2026-12-04-post-recovery-odin-transfer-failure.json)
+acknowledged **240 MiB of USERDATA** before a 1-MiB serial write returned
+`ERROR_OPERATION_ABORTED` after 30.002 seconds. The cause of the stall remains
+unknown. Treat USERDATA as partially overwritten. BOOT was never sent, the
+sender requested no reboot, and iOS runtime was not tested.
+
+The matched root, BOOT, EFI loader and 4 MiB firmware have passed host checks.
+The [first attempt](docs/evidence/2026-12-04-matched-pair-prewrite-refusal.json)
+stopped before upload. The [second attempt](docs/evidence/2026-12-04-partial-userdata-transfer-failure.json)
+stopped at the same acknowledgement count; a
+[270-MiB host control](docs/evidence/2026-12-04-partial-transfer-host-diagnosis.json)
+crosses that boundary. The separate [TWRP/VBMETA acknowledgement](docs/evidence/2026-12-04-twrp-vbmeta-odin.json)
+does not establish an independent handset byte readback. No firmware is provided.
 
 The fixed **27.2 / 24B119 / iPhone12,1 / n104ap** OS, SystemOS and AppOS inputs
 are now [privately verified](docs/evidence/2026-12-03-ios27-root-input-set.json):
@@ -129,23 +128,21 @@ proof that iOS 27 works on this handset. See the [pinned sources](SOURCES.md).
 
 ## Next step
 
-The complete matched root and BOOT are now built and independently read back.
-Download DVIF now matches **SM-G975F / G975FXXUHHXJ1**. The second owner screen
-shows FRP OFF/OEM OFF(U); KG OFF is owner-reported. At the owner's request, reuse
-the [existing stock PIT and prior live aliases/capacities](docs/evidence/2026-12-04-stock-pit-selection-and-download-info.json),
+The complete matched root and BOOT are built and independently read back on the
+host. Before attempt03, Download DVIF matched **SM-G975F / G975FXXUHHXJ1**. The
+second owner screen shows FRP OFF/OEM OFF(U); KG OFF is owner-reported. At the
+owner's request, reuse the
+[existing stock PIT and prior live aliases/capacities](docs/evidence/2026-12-04-stock-pit-selection-and-download-info.json),
 without another live PIT session or repartitioning. Raw offsets remain unmeasured.
-The compressed root exceeds standard USTAR's member limit. An original fixed
-[raw sender](docs/evidence/2026-12-04-direct-odin-transport-controls.json) now passes
-host controls; the actual transfer failed after eight acknowledged root sequences.
-Stop device writes pending diagnosis and recovery planning. Do not resume from
-the reported byte count, append to an unknown device state, send BOOT alone,
-change PIT/drivers, or merely raise timeouts to force another attempt.
-The [owner's existing Odin interface](docs/evidence/2026-12-04-odin-interface-readiness.json)
-now opens from unchanged private copies without elevation or a driver change.
-All five firmware fields are empty; Start was never pressed. The startup
-warning is not a Download lock-state or working-transport result.
-That owned GUI was subsequently closed to release the port for the DVIF-only
-query; no protocol session, firmware upload, Start action or partition write ran.
+The compressed root exceeds standard USTAR's member limit. The current Odin
+transfer is stopped after the second failure at eight acknowledged root sequences.
+The authenticated TWRP image includes an ADB recovery service, but a live
+recovery connection and a complete transfer via ADB are untested. A switch of
+transport or a stock restore is a separate decision; 240 MiB is not a resume offset.
+In the earlier [Odin readiness check](docs/evidence/2026-12-04-odin-interface-readiness.json),
+the owner's existing tool opened without elevation or a driver change. The
+five firmware fields stayed empty and Start was not pressed during that check.
+The owned GUI was closed to release the port for the DVIF-only query.
 The earlier [baseline BOOT and TAR candidates][complete-boot] remain untouched.
 Input-use clearance remains unclaimed.
 A kernel-only package is a prerequisite experiment, not the requested iOS 27

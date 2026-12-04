@@ -142,3 +142,8 @@ post-BL DVIF query. Reuse the retained stock layout and existing Windows driver.
    and send BOOT only after complete root acknowledgement.
 4. Require the complete-pair and session-end acknowledgement gates before reboot.
    Record execution independently; the prior 240-MiB attempt remains a failure.
+
+Outcome: Odin acknowledged VBMETA and RECOVERY. The fresh complete-pair attempt
+stalled at the same 240-MiB USERDATA acknowledgement count, with BOOT and reboot
+gates unmet. [Attempt03 evidence](../docs/evidence/2026-12-04-post-recovery-odin-transfer-failure.json).
+Recovery ADB was assessed offline only; it is outside this Odin write scope.

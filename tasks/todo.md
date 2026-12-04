@@ -40,10 +40,11 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
       Require official recovery hash/signature and exact two-member readback.
 - [x] Run the one authorized recovery/VBMETA flash through the owned Odin GUI.
       Require the known modem, exact AP path, protected options and terminal receipt.
-- [ ] Verify actual recovery boot, then fresh Download and full root-first transfer
-      with unchanged hash/target guards and clear diagnostics on failure.
-- [ ] Record full acknowledgement, independent readback if available, and actual
-      handset behavior after the separately gated reboot.
+- [x] Run the fresh root-first Odin attempt after the owner reports readiness.
+      Attempt03 failed on serial write after 240 MiB of USERDATA acknowledgements.
+- [ ] Complete the matched pair, independently read it back if available, and
+      observe the guarded boot. Blocked by the
+      [repeat transfer failure](../docs/evidence/2026-12-04-post-recovery-odin-transfer-failure.json).
 
 ## macOS metadata preflight
 

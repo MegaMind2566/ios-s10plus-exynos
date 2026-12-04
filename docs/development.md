@@ -20,13 +20,12 @@ unmeasured; only existing named-partition targeting is in scope. Complete-root
 transfer, restoration transport, input-use clearance and actual 27.x
 userspace/ABI/runtime remain open. The existing
 [stock recovery inputs](evidence/2026-12-02-stock-recovery-reference.md) are reused
-without another archive audit. The
-[actual second attempt](evidence/2026-12-04-partial-userdata-transfer-failure.json)
-has now failed after 240 MiB of USERDATA acknowledgements. Treat that partition
-as partially overwritten; BOOT was not sent and no reboot was requested.
-[Offline boundary controls](evidence/2026-12-04-partial-transfer-host-diagnosis.json)
-pass, but the actual I/O cause is unresolved. Stop further device writes;
-no restoration or driver change has occurred.
+without another archive audit. After Odin acknowledged the separate recovery
+AP, the [third attempt](evidence/2026-12-04-post-recovery-odin-transfer-failure.json)
+again failed after 240 MiB of USERDATA acknowledgements. The observer isolated a
+cancelled serial payload write; the cause remains unresolved. Treat USERDATA as
+partially overwritten. BOOT was never sent, the sender requested no reboot and
+iOS runtime was not tested. No further flash or restoration has started.
 
 ## Initial audit verdict (before the later builds)
 
@@ -2978,7 +2977,36 @@ earlier exact driver-source anchor mismatches are retained; the final host
 control passes the original sender/transcript and transformed PowerShell
 parser checks. Python regressions: **408 pass**. Require owner-observed TWRP
 and fresh Download entry, then keep the original full locked-hash, target,
-ACK and reboot gates. This is a new transfer from byte zero, not a resumption.
+ACK and reboot gates. The owner replied “pronto” to the TWRP-to-Download
+instructions, and Windows saw the same modem before the transfer. No
+independent TWRP runtime probe was made.
+
+### Post-recovery complete-pair result and ADB feasibility
+
+[Attempt03](evidence/2026-12-04-post-recovery-odin-transfer-failure.json) started
+USERDATA from byte zero with the accepted images locked and full-hashed, the live
+DVIF bound inside the attempt, and setup acknowledged. Eight 30-MiB sequences
+were acknowledged. During sequence nine the sender called `SerialStream.Write`
+with a 1-MiB payload. It returned `IOException` after **30,002 ms** at a
+configured 30,000-ms write timeout. The native stack includes `EndWrite`, and
+HRESULT `0x800703E3` maps to Win32 `ERROR_OPERATION_ABORTED` (995). This
+localizes attempt03 to serial output; it does not diagnose attempt02's exact
+operation, establish a 240-MiB implementation limit, or explain why the write
+stalled. The exact packet index and additional stored bytes are unknown.
+BOOT and the guarded reboot were not reached. The handset's post-failure mode
+was not checked, and the complete pair was not read back or booted.
+
+Offline inspection of the authenticated TWRP ramdisk finds the recovery `adbd`
+service, its USB configuration, a `shell_v2` literal, BusyBox `1.22.1`, and the
+BOOT/USERDATA fstab aliases. An ADB recovery shell would avoid the Odin serial
+session and the USTAR member limit. ADB sideload is an OTA-package service and
+was not evaluated as a raw-image installer. A separate recovery test would
+first have to verify the live recovery shell, target identity, aliases,
+capacities, mount state and binary transport without writing a partition. Any
+authorized transfer would need to account for every byte from zero, verify
+USERDATA by destination readback before BOOT, and verify BOOT before reboot.
+The post-failure diagnosis used local records and the recovery archive only;
+no ADB session or further handset write was started.
 
 ### Reproducing the completed Linux host checks
 

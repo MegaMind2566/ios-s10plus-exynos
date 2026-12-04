@@ -2,6 +2,21 @@
 
 ## Latest execution handoff
 
+- Complete-pair attempt03 **FAILED at 09:24:53 UTC** after 8 USERDATA sequence
+  acknowledgements (251,658,240 bytes / 240 MiB), the same count as attempt02.
+  The new observer identifies a 1-MiB `SerialStream.Write` in sequence nine:
+  `IOException`, `0x800703E3` (Win32 995), after 30,002 ms. Cause of the stall
+  and unacknowledged bytes are unknown. Treat USERDATA as partially overwritten.
+  BOOT was never sent, the sender requested no reboot, and iOS runtime was not
+  tested. The job exited; the post-failure handset screen has not been checked.
+  See `docs/evidence/2026-12-04-post-recovery-odin-transfer-failure.json`.
+  The original failure logs and complete source images are retained privately.
+  No recovery/pair retry, stock restore or driver change is active.
+- Authenticated TWRP ramdisk inspection finds recovery ADB and both partition
+  aliases. Live recovery ADB and full-size transfer remain NOT RUN. The
+  authorized Odin experiment is closed; another write or a transport change
+  requires a separate decision. Do not use the acknowledgement count as a
+  resume offset or send BOOT alone.
 - Owner requests one authorized TWRP + modified VBMETA flash, then the
   complete matched USERDATA + BOOT transfer via Odin. Owner separately reports
   flashing BL to regain Download after an update-error screen seen after a
@@ -28,13 +43,9 @@
   an owner report in context, not independent TWRP image/runtime readback.
   Host-only snapshot shows the same private modem and zero Odin processes.
   Exclusive `post-twrp-owner-ready.private.json` records that basis.
-  The one newly authorized complete-pair attempt03 is RUNNING with
-  `python out/experiments/flash-complete-pair-post-recovery.py 03`,
-  shell `sh_2405cf9b80017BvHP8KZo3Lh9U`, outer timeout 9000000ms.
-  Await the completion notification. No COM/ADB/Odin/progress polling or
-  competing device operation while active. Outcome PENDING. Derived driver
-  hash 2ec7a617..., frozen original
-  sender31cb...; passive I/O diagnostics/inverted-write mutation and original
+  The one newly authorized complete-pair attempt03 ran with the derived
+  driver hash 2ec7a617... and frozen original sender 31cb....
+  Passive I/O diagnostics/inverted-write mutation and original
   real-body controls pass. Two earlier host exact-render refusals retained;
   final host03 passes. Original full locked hash, current DVIF, whole USERDATA
   before BOOT, and session-end-before-reboot gates remain. No automatic retry.
@@ -48,9 +59,8 @@
   access, and no change to the partial-USERDATA stop line. Recovery sideload is
   documented externally for this model; this project's pair remains untested.
   Evidence: `docs/evidence/2026-12-04-secure-download-avb.md`.
-- OWNER SCREEN ANSWER: "Downloading senza errori". No further handset action
-  requested/performed. Offline diagnosis ONLY; no COM open, payload, retry,
-  reboot, restore or driver change since the partial failure.
+- HISTORICAL ATTEMPT02 SCREEN ANSWER: "Downloading senza errori". At that
+  checkpoint only offline diagnosis followed the partial failure.
   New `tests/odin_matched_stream_boundary_test.cs`26a33a... PASS against SAME
   frozen sender31cb... + original test40c3.... Generated270MiB+17 root crosses
   240/256MiB in10 sequences, full independent fixture/wire hashes and BOOT order.
@@ -71,8 +81,8 @@
   Source volume USB/NTFS/Healthy/Online is not proof of no I/O fault.
   Actual cause remainsUNRESOLVED. Need private per-I/O-boundary/native exception
   diagnostics plus explicit recovery/restart decision BEFORE considering any
-  further handset write. No recorder or attempt03 implemented. Stock recovery
-  remains available as INPUTS, not guaranteed/authorized automatic restoration.
+  further handset write. The recorder was implemented later for attempt03.
+  Stock recovery inputs remain available; restoration was not attempted.
   Evidence: `docs/evidence/2026-12-04-partial-transfer-host-diagnosis.json`.
 - STOP: ATTEMPT02 FAILED08:09:21UTC AFTER REAL USERDATA PAYLOAD:
   RootBytesAcknowledged=251658240 (240MiB,8*30MiB), PayloadWriteStarted=true.
@@ -92,10 +102,10 @@
   Power-Troubleshooter/Kernel-PnP System events in bounded failure-window queries.
   One host snapshot after failure:2 Download interfaces/1 modem/0 AndroidADB;
   enumeration is not working transfer proof. Owner later reports Download
-  without errors (see latest entry); no more lock photos or device probes.
+  without errors at that checkpoint; no additional lock photos or device probes.
   Stock rollback inputs remain available; don't promise universal recovery or
-  silently write BL/CP/CSC/PIT. Actual iOS runtime NOT RUN. Batch03 NOT IMPLEMENTED
-  OR AUTHORIZED AS AN AUTOMATIC RETRY; current private driver accepts01/02 only.
+  silently write BL/CP/CSC/PIT. Actual iOS runtime NOT RUN. Attempt03 above was
+  separately authorized; the attempt01/02 driver was not reused.
   Evidence: `docs/evidence/2026-12-04-partial-userdata-transfer-failure.json`.
 - Owner reconnected USB and said "Fatto". Host-only precheck now sees2 OK
   Download interfaces,1 OK modem,0 Odin processes; no diagnostic session sent.

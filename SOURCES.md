@@ -859,8 +859,11 @@ Microsoft's [`SerialPort.BaseStream`](https://learn.microsoft.com/en-us/dotnet/a
 and [`WriteTimeout`](https://learn.microsoft.com/en-us/dotnet/api/system.io.ports.serialport.writetimeout)
 pages document the stream boundary and timeout property. Context7 again returns
 no matching .NET SerialPort library; the official pages are read directly.
-The actual failure log lacks the native stack/handle, so these contracts cannot
-identify which source, serial or progress I/O operation failed.
+Attempt02 lacks the native stack/handle. Attempt03 records `SerialStream.Write`
+and `EndWrite` with `0x800703E3` (Win32
+[`ERROR_OPERATION_ABORTED`, 995](https://learn.microsoft.com/en-us/windows/win32/debug/system-error-codes--500-999-)).
+That identifies the failed operation; it does not identify why it stalled or
+why Windows returned the cancellation.
 
 The owner-selected recovery experiment uses the [TeamWin `beyond2lte` release
 page](https://dl.twrp.me/beyond2lte/twrp-3.7.0_9-2-beyond2lte.img.tar.html)
@@ -873,6 +876,13 @@ an S-Boot Secure Download toggle. Microsoft's
 [`WM_SETTEXT`](https://learn.microsoft.com/en-us/windows/win32/winmsg/wm-settext) and
 [`WM_GETTEXT`](https://learn.microsoft.com/en-us/windows/win32/winmsg/wm-gettext)
 define the owned Odin control path after the file-dialog/UIA refusals.
+
+For the offline recovery alternative, AOSP ADB revision
+`1cf2f017d312f73b3dc53bda85ef2610e35a80e9` documents
+[non-PTY shell and OTA sideload](https://android.googlesource.com/platform/packages/modules/adb/+/1cf2f017d312f73b3dc53bda85ef2610e35a80e9/docs/user/adb.1.md)
+and [separate shell v2 streams and exit status](https://android.googlesource.com/platform/packages/modules/adb/+/1cf2f017d312f73b3dc53bda85ef2610e35a80e9/docs/dev/services.md).
+These are reference contracts. The verified TeamWin ramdisk inventory is
+specific to the packaged recovery; no live service or full-size transfer was tested.
 
 ## Decisions not yet made
 
