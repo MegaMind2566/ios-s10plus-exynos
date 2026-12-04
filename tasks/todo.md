@@ -45,7 +45,10 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
 - [x] Complete USERDATA then BOOT and verify both full image hashes from the
       handset. The separate [TWRP/ADB attempt](../docs/evidence/2026-12-04-twrp-adb-pair-readback.json)
       passed after the prior Odin failure. The system reboot command succeeded.
-- [ ] Observe the handset's actual boot stage and determine whether iOS executes.
+- [x] Observe the handset's actual boot stage. XNU and launchd ran; PID 1
+      aborted with `SIGABRT`, [documented from the display](../docs/evidence/2026-12-04-ios27-first-runtime-init-panic.json).
+- [ ] Obtain runtime diagnostics for the PID 1 abort and verify subsequent
+      userspace. A graphical session has not been observed.
 
 ## macOS metadata preflight
 

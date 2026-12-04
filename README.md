@@ -5,13 +5,17 @@ Independent research toward **iOS 27 on Samsung Galaxy S10+ SM-G975F/DS**
 
 ## Status - 2026-12-04
 
-**The matched iOS 27.2 USERDATA and BOOT images were written and read back
-through TWRP/ADB. iOS execution has not yet been observed.**
+**The handset ran XNU and reached `launchd`'s `main()`. PID 1 then aborted
+with `SIGABRT`, triggering a kernel panic.**
+The [owner's display photo](docs/evidence/2026-12-04-ios27-first-runtime-init-panic.json)
+shows `initproc exited`, namespace 2, subcode `0x6` and no description. The
+pinned XNU source selects that message after PID 1 sets the launchd-started
+marker. The abort cause, later userspace and the graphical interface are unverified.
+
 Recovery [verified the complete 32-GiB root and 23,552,800-byte BOOT
 image](docs/evidence/2026-12-04-twrp-adb-pair-readback.json) from the device
-against the accepted SHA-256s. BOOT was written only after USERDATA passed.
-The system reboot command returned success at 14:43 UTC; that alone does not
-establish which boot stage the handset reached. No firmware is provided.
+against the accepted SHA-256s before the system reboot. BOOT was written only
+after USERDATA passed. No firmware is provided.
 
 The [first Odin attempt](docs/evidence/2026-12-04-matched-pair-prewrite-refusal.json)
 stopped before upload. The [second](docs/evidence/2026-12-04-partial-userdata-transfer-failure.json)
@@ -126,10 +130,11 @@ proof that iOS 27 works on this handset. See the [pinned sources](SOURCES.md).
 
 ## Next step
 
-Observe what the handset displays after the verified pair's system reboot.
-A post-reboot Windows snapshot shows no matching Samsung, Apple or Google
-USB interface; the pinned port describes USB/ADB support in Android recovery
-only. This snapshot cannot identify the handset's actual boot stage.
+Diagnose the PID 1 abort. The matched loader enables the optional persistent
+console, which needs a provisioned auxiliary SYSTEM region. Its presence and
+any PID 1 crash artifact are unverified. The pinned port reports USB/ADB in
+Android recovery; Windows did not detect a matching interface at the panic
+screen. A follow-up recovery read is needed to check for saved diagnostics.
 
 Before Odin attempt03, Download DVIF matched **SM-G975F / G975FXXUHHXJ1**. The
 second owner screen shows FRP OFF/OEM OFF(U); KG OFF is owner-reported. At the

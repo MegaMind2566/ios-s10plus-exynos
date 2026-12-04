@@ -2,14 +2,25 @@
 
 ## Latest execution handoff
 
+- **First actual runtime evidence:** the owner's post-reboot photo shows XNU's
+  `initproc exited` panic, PID 1, signal namespace 2 / code 0x6 (`SIGABRT`),
+  description `none`. The exact XNU branch requires the PID 1-only
+  `initproc_spawned` marker for reaching launchd's `main()`. No UI or later
+  daemon execution is shown. Abort cause remains unknown.
+  Evidence: `docs/evidence/2026-12-04-ios27-first-runtime-init-panic.json`.
+  The exact loader opts into SYSTEM console logging, but this project did
+  not provision its auxiliary HFS/log area. The actual presence of saved logs
+  or a PID 1 crash file is unknown. A post-photo host-only scan sees no
+  matching USB interface. Next diagnostic requires the owner in TWRP for
+  bounded read-only checks; no device command or new flash is active.
 - TWRP/ADB run02 **wrote and independently read back the entire matched pair**.
   USERDATA 34,359,738,368 bytes verified at 14:42:58 UTC before BOOT began;
   BOOT 23,552,800 bytes verified at 14:43:00 UTC. Both SHA-256s match the
   accepted host artifacts. The system reboot command returned success after
   both readbacks and the shell exit. The job exited; no flash is active.
   A 14:44:01 UTC host-only snapshot found no matching Samsung/Apple/Google
-  USB interfaces. The handset's screen and iOS runtime are NOT OBSERVED:
-  acquire the owner's actual screen observation before classifying boot.
+  USB interfaces. At that checkpoint the handset display was still unknown.
+  The later owner photo is recorded above.
   Evidence: `docs/evidence/2026-12-04-twrp-adb-pair-readback.json`.
 - Owner explicitly approved one full TWRP/ADB attempt after the read-only
   check. Use the existing binary-safe ADB service. Normally release only

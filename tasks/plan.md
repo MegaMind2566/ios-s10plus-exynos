@@ -155,4 +155,6 @@ through TWRP/ADB. The [first launch](../docs/evidence/2026-12-04-twrp-adb-prewri
 passed the USB fixture and refused a second mount on the target before writing.
 The [prewrite continuation](../docs/evidence/2026-12-04-twrp-adb-pair-readback.json)
 removed the exact bind and mount and verified both complete images independently.
-Await observed handset boot after the accepted reboot command.
+The [actual handset screen](../docs/evidence/2026-12-04-ios27-first-runtime-init-panic.json)
+then shows XNU running and PID 1 aborting after launchd reaches `main()`.
+Need a saved runtime diagnostic to identify the abort trigger.

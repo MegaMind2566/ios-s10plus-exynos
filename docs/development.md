@@ -15,8 +15,11 @@ bytes remain private.
 [The authorized TWRP/ADB flash](evidence/2026-12-04-twrp-adb-pair-readback.json)
 has now written and rehashed all 34,359,738,368 root bytes and 23,552,800 BOOT
 bytes from separately reopened on-device partitions. USERDATA passed before
-BOOT began. The system reboot command returned success; actual iOS execution
-and stock restoration remain unverified. The earlier Odin transfer failure
+BOOT began. After the system reboot, the owner's
+[display photo](evidence/2026-12-04-ios27-first-runtime-init-panic.json) shows
+the first real XNU/launchd execution on this handset and a PID 1 abort.
+Later userspace, a graphical session and stock restoration remain unverified.
+The earlier Odin transfer failure
 at 240 MiB remains [recorded separately](evidence/2026-12-04-post-recovery-odin-transfer-failure.json).
 Only existing named partitions were targeted. Raw offsets remain unmeasured,
 and the retained [stock recovery inputs](evidence/2026-12-02-stock-recovery-reference.md)
@@ -3068,9 +3071,33 @@ The [terminal evidence](evidence/2026-12-04-twrp-adb-pair-readback.json) records
 the accepted reboot command at 14:43 UTC. The 14:44 UTC Windows snapshot sees
 no matching Samsung/Apple/Google USB interface. The
 [pinned port's device notes](https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/README.md#L124)
-report USB/ADB only in Android recovery; the absence of that interface does
-not identify the current boot stage. Await the handset screen or runtime
-diagnostic before claiming iOS execution.
+report USB/ADB only in Android recovery; the absence of that interface did
+not identify the boot stage. The owner's subsequent photo did.
+
+### First observed runtime: launchd abort
+
+The [owner's display photo](evidence/2026-12-04-ios27-first-runtime-init-panic.json)
+shows the B2L critical exit banner for PID 1 and XNU's `initproc exited` panic.
+In pinned XNU,
+[`kern.initproc_spawned`](https://github.com/apple-oss-distributions/xnu/blob/ac9718fb1af618d5ce8678d0dc6e8a58f252216f/bsd/kern/kern_exit.c#L1413-L1427)
+starts at zero and can only be set by PID 1; the source describes it as
+the marker that launchd reached `main()`. The
+[panic branch](https://github.com/apple-oss-distributions/xnu/blob/ac9718fb1af618d5ce8678d0dc6e8a58f252216f/bsd/kern/kern_exit.c#L1994-L2002)
+distinguishes `initproc exited` from `initproc failed to start`. The verified
+BOOT input contains both branches and the B2L marker strings. Namespace 2 is
+`OS_REASON_SIGNAL` and subcode 6 is `SIGABRT`. The photo gives no abort
+description or call site. The profile/version is tied to the installed pair;
+the separate userspace identity diagnostic was not observed.
+
+The exact compiled loader contains `b2l_system_log=1`. The pinned
+[persistent-console contract](https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/docs/persistent-console.md)
+requires both an appropriate SYSTEM/HFS auxiliary layout and an already
+provisioned B2L log header. This project did not provision that region, and a
+panic can prevent final in-memory log bytes from reaching disk. The BOOT
+input also contains the PID 1 core-generation result strings; no core file
+is known to exist. Check the named SYSTEM log headers in recovery before
+attempting a bounded capture. No device command, mount change or write was
+performed after reviewing this photo.
 
 ### Reproducing the completed Linux host checks
 
