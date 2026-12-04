@@ -160,5 +160,31 @@ class FramebufferSwapBuildTests(unittest.TestCase):
             build.transform_framebuffer_swap(self.source)
 
 
+class HfsAttributesBuildTests(unittest.TestCase):
+    def test_explicit_hfs_variant_inherits_the_verified_framebuffer_variant(self):
+        experiment = build.experiment_for(ios27_hfs_attributes=True)
+        self.assertIs(experiment, build.HfsAttributesExperiment)
+        self.assertTrue(issubclass(experiment, build.FramebufferSwapExperiment))
+        self.assertIs(build.experiment_for(ios27_swap_record=True), build.FramebufferSwapExperiment)
+
+    def test_hfs_volume_advertises_only_the_two_existing_extended_attributes(self):
+        relative = "bsd/vfs/vfs_attrlist.c"
+        source = b"\t\tvs.f_attributes.validattr.commonattr |= VFS_DFLT_ATTR_CMN;\n"
+        _, edits = build.HFS_ATTRIBUTE_EDITS[relative]
+        with mock.patch.dict(build.HFS_ATTRIBUTE_EDITS,
+                             {relative: (hashlib.sha256(source).hexdigest(), edits)}):
+            output = build.transform_hfs_attribute_source(relative, source)
+        addition = output.removeprefix(source)
+        self.assertTrue(output.startswith(source))
+        self.assertIn(b"FSOPT_ATTR_CMN_EXTENDED", addition)
+        self.assertIn(b"MNT_ROOTFS", addition)
+        self.assertIn(b'f_fstypename, "hfs"', addition)
+        self.assertIn(b"validattr.forkattr |= ATTR_CMNEXT_REALDEVID | ATTR_CMNEXT_LINKID", addition)
+        self.assertNotIn(b"nativeattr", addition)
+        self.assertNotIn(b"ATTR_CMNEXT_CLONEID", addition)
+        with self.assertRaisesRegex(build.profile.RootProfileError, "source_identity_mismatch"):
+            build.transform_hfs_attribute_source(relative, source)
+
+
 if __name__ == "__main__":
     unittest.main()

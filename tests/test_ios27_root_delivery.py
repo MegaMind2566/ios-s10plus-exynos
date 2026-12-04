@@ -134,6 +134,30 @@ class RootDeliveryTests(unittest.TestCase):
         encrypt.assert_not_called()
         run.assert_not_called()
 
+    def test_hfs_variant_requires_exact_source_and_verified_linked_receipt(self):
+        work = ROOT / "out/producer-unit-fixture"
+        report = self.report()
+        report["root_bootstrap"]["helper"]["sha256"] = delivery.build.INSTALLED_HELPER_SHA256
+        report["public_lockdown_state"] = {"linked_oids_checked": True}
+        report["framebuffer_swap"] = delivery.build.framebuffer_swap_identity()
+        report["bearssl_source_url"] = delivery.build.FRAMEBUFFER_BEARSSL_MIRROR
+        expected = delivery.build.hfs_attributes_identity(linked=True)
+        helper = report["root_bootstrap"]["helper"]
+        with mock.patch.object(delivery.build.base, "kernel_output",
+                               return_value=(work / "fixture", report["kernel_candidate"])) as locate, \
+                mock.patch.object(delivery.build.profile, "helper_metadata", return_value=helper):
+            for record in (None, {**expected, "linked_startup_markers_checked": False},
+                           {**expected, "prepared_files": {}}):
+                if record is not None:
+                    report["hfs_attributes"] = record
+                with self.assertRaisesRegex(delivery.build.base.ProbeError, "matched_hfs_attributes_variant_mismatch"):
+                    delivery.validated_candidates(work, report, ios27_hfs_attributes=True)
+            report["hfs_attributes"] = expected
+            with self.assertRaisesRegex(delivery.build.base.ProbeError, "matched_hfs_attributes_variant_mismatch"):
+                delivery.validated_candidates(work, report, ios27_swap_record=True)
+            locate.assert_not_called()
+            self.assertEqual(delivery.validated_candidates(work, report, ios27_hfs_attributes=True)[3], helper)
+
     def test_age_staging_error_remains_sanitized_nonzero_and_never_builds(self):
         output = io.StringIO()
         with tempfile.TemporaryDirectory(dir=ROOT / "out") as temporary, \
@@ -156,6 +180,9 @@ class RootDeliveryTests(unittest.TestCase):
         framebuffer = workflow["on"]["workflow_dispatch"]["inputs"]["ios27_swap_record"]
         self.assertEqual(framebuffer["type"], "boolean")
         self.assertFalse(framebuffer["default"])
+        hfs_attributes = workflow["on"]["workflow_dispatch"]["inputs"]["ios27_hfs_attributes"]
+        self.assertEqual(hfs_attributes["type"], "boolean")
+        self.assertFalse(hfs_attributes["default"])
         job = workflow["jobs"]["deliver"]
         self.assertEqual(job["runs-on"], "xcode-27")
         self.assertIn("visibility == 'public'", job["if"])

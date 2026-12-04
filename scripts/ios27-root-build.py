@@ -27,6 +27,70 @@ FRAMEBUFFER_SWAP_ORIGINAL_SHA256 = "751d0682409199ee391593b475ea3358f52f63b4dff3
 FRAMEBUFFER_SWAP_ADAPTED_SHA256 = "1f6a39792b33caa3a4e40bd0fc1db0fc54474f073ff2ca8c62d7b4d62637b2ca"
 FRAMEBUFFER_BEARSSL_MIRROR = "https://github.com/status-im/BearSSL.git"
 
+VOLUME_COMMON_ATTRIBUTES = "\t\tvs.f_attributes.validattr.commonattr |= VFS_DFLT_ATTR_CMN;\n"
+HFS_EXTENDED_ATTRIBUTES = """#if defined(ARM64_BOARD_CONFIG_B2L)
+		/* CoreServicesInternal in 24B119 filters its extended attributes
+		 * by this volume mask. VFS already supplies these two values. */
+		if ((options & FSOPT_ATTR_CMN_EXTENDED) && (vfs_flags(mnt) & MNT_ROOTFS) &&
+		    strcmp(vfs_statfs(mnt)->f_fstypename, "hfs") == 0) {
+			vs.f_attributes.validattr.forkattr |= ATTR_CMNEXT_REALDEVID | ATTR_CMNEXT_LINKID;
+		}
+#endif
+"""
+FIRST_FRAME = (
+    '            if(shown&&!fConsolePaused){b2l_early_gui_present();fConsolePaused=true;'
+    'IOLog("B2L FB: first IOSurface frame copied to physical scanout\\n");}\n'
+    '            __asm__ volatile("dsb sy":::"memory");\n'
+    '            IOLockUnlock(fLock);\n'
+)
+TIMED_FIRST_FRAME = """            const bool firstCopy = shown && !fConsolePaused;
+            if (firstCopy) {
+                b2l_early_gui_present();
+                fConsolePaused = true;
+                IOLog("B2L FB: first IOSurface frame copied to physical scanout\\n");
+            }
+            __asm__ volatile("dsb sy":::"memory");
+            IOLockUnlock(fLock);
+            if (firstCopy) {
+                const uint64_t ticks = mach_continuous_time();
+                uint64_t perf[6];
+                b2l_arm64e_perf_snapshot(perf);
+                IOLog("B2L IOS27 STARTUP: phase=scanout continuous_ticks=%llu samples=%llu "
+                    "wrapper_ns=%llu vm_ns=%llu hash_ns=%llu\\n",
+                    (unsigned long long)ticks, (unsigned long long)perf[0],
+                    (unsigned long long)perf[1], (unsigned long long)perf[2], (unsigned long long)perf[3]);
+            }
+"""
+HFS_ATTRIBUTE_EDITS = {
+    "bsd/vfs/vfs_attrlist.c": (
+        "ac3fe4827e77cd0f98af117e0107e8788723435490b7b4a514d12c666b225fc3",
+        ((VOLUME_COMMON_ATTRIBUTES, VOLUME_COMMON_ATTRIBUTES + HFS_EXTENDED_ATTRIBUTES),),
+    ),
+    "bsd/kern/bsd_init.c": (
+        "94be8ae50d2aa16ea44bbbe34cb9075e1f8bc2222edb19f269fb17495c706cd2",
+        (
+            ("#include <kern/clock.h>\n", "#include <kern/clock.h>\n#include <mach/mach_time.h>\n"),
+            ("\tb2l_persona_before_init();\n",
+             "\tb2l_persona_before_init();\n"
+             '\tprintf("B2L IOS27 STARTUP: phase=before_init continuous_ticks=%llu\\n",\n'
+             "\t    (unsigned long long)mach_continuous_time());\n"),
+        ),
+    ),
+    FRAMEBUFFER_SWAP_PATH: (
+        FRAMEBUFFER_SWAP_ADAPTED_SHA256,
+        (
+            ("#include <arm64/b2l_diag.h>\n",
+             "#include <arm64/b2l_diag.h>\n#include <arm64/b2l_arm64e_compat.h>\n#include <mach/mach_time.h>\n"),
+            (FIRST_FRAME, TIMED_FIRST_FRAME),
+        ),
+    ),
+}
+HFS_ATTRIBUTE_PREPARED_SHA256 = {
+    "bsd/vfs/vfs_attrlist.c": "3f2783088235f921800d22fbf535d0f07afc80e64f2ea44a92b765814f8626f2",
+    "bsd/kern/bsd_init.c": "7fd5b62455174ec6b50d97ad67861bce3a5082e035c57468acd63a5d0fc69356",
+    FRAMEBUFFER_SWAP_PATH: "a349218b614b337f808ee6f5cc9fa6923e31d954bd0a17fd7614bd8acf6ff17e",
+}
+
 
 def transform_lockdown_mode(source):
     text = profile.source_text(source, LOCKDOWN_SOURCE_SHA256)
@@ -70,6 +134,20 @@ def framebuffer_swap_identity():
     return {"original_sha256": FRAMEBUFFER_SWAP_ORIGINAL_SHA256,
             "prepared_sha256": FRAMEBUFFER_SWAP_ADAPTED_SHA256,
             "selector": 5, "old_record_bytes": 0x588, "ios27_record_bytes": 0x6e0}
+
+
+def transform_hfs_attribute_source(relative, source):
+    digest, edits = HFS_ATTRIBUTE_EDITS[relative]
+    text = profile.source_text(source, digest)
+    for old, new in edits:
+        text = profile.replace_once(text, old, new)
+    return text.encode("utf-8")
+
+
+def hfs_attributes_identity(*, linked=False):
+    return {"extended_volume_attribute_bits": 0x50,
+            "prepared_files": HFS_ATTRIBUTE_PREPARED_SHA256.copy(),
+            "linked_startup_markers_checked": linked}
 
 
 class RootExperiment(parent.SpawnExperiment):
@@ -174,7 +252,49 @@ class FramebufferSwapExperiment(PublicLockdownExperiment):
         return receipt
 
 
-def experiment_for(*, public_lockdown_state=False, ios27_swap_record=False):
+class HfsAttributesExperiment(FramebufferSwapExperiment):
+    def prepare_sources(self, sources):
+        receipt = super().prepare_sources(sources)
+        prepared = self.output / "prepared"
+        updates = {}
+        for relative, expected in HFS_ATTRIBUTE_PREPARED_SHA256.items():
+            path = prepared / "xnu" / relative
+            if not path.is_file() or path.resolve() != path:
+                raise base.ProbeError("hfs_attributes_source_file_refused")
+            try:
+                updated = transform_hfs_attribute_source(relative, path.read_bytes())
+            except profile.RootProfileError as error:
+                raise base.ProbeError(str(error)) from None
+            if hashlib.sha256(updated).hexdigest() != expected:
+                raise base.ProbeError("hfs_attributes_host_identity_mismatch")
+            updates[path] = updated
+
+        receipt["status"] = "ADAPTING_IOS27_HFS_ATTRIBUTES"
+        profile.base.write_receipt(prepared, receipt)
+        for path, updated in updates.items():
+            path.write_bytes(updated)
+            if path.read_bytes() != updated:
+                raise base.ProbeError("hfs_attributes_source_write_mismatch")
+        receipt["profile_files"].update(HFS_ATTRIBUTE_PREPARED_SHA256)
+        receipt["hfs_attributes"] = hfs_attributes_identity()
+        receipt["status"] = "PREPARED"
+        profile.base.write_receipt(prepared, receipt)
+        self.report["hfs_attributes"] = receipt["hfs_attributes"]
+        return receipt
+
+    def compile(self, preflight):
+        super().compile(preflight)
+        self.report.update(kernel_build="MAKE_SUCCEEDED_INSPECTION_PENDING", phase="hfs_startup_marker_inspect")
+        data = (self.output / self.report["kernel_candidate"]["path"]).read_bytes()
+        if not all(b"B2L IOS27 STARTUP: phase=" + phase in data for phase in (b"before_init ", b"scanout ")):
+            raise base.ProbeError("linked_hfs_startup_marker_missing")
+        self.report["hfs_attributes"] = hfs_attributes_identity(linked=True)
+        self.report["kernel_build"] = "BUILT_LOADER_PARSE_CHECKED"
+
+
+def experiment_for(*, public_lockdown_state=False, ios27_swap_record=False, ios27_hfs_attributes=False):
+    if ios27_hfs_attributes:
+        return HfsAttributesExperiment
     if ios27_swap_record:
         return FramebufferSwapExperiment
     return PublicLockdownExperiment if public_lockdown_state else RootExperiment
@@ -185,10 +305,12 @@ def main(argv=None):
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--public-lockdown-state", action="store_true")
     parser.add_argument("--ios27-swap-record", action="store_true")
+    parser.add_argument("--ios27-hfs-attributes", action="store_true")
     try:
         args = parser.parse_args(argv)
         experiment = experiment_for(public_lockdown_state=args.public_lockdown_state,
-                                    ios27_swap_record=args.ios27_swap_record)
+                                    ios27_swap_record=args.ios27_swap_record,
+                                    ios27_hfs_attributes=args.ios27_hfs_attributes)
         report = base.collect(args.output, experiment)
     except (base.ProbeError, OSError, ValueError):
         report = {"status": "FAILED", "error": "root_build_refused", "kernel_build": "NOT_RUN"}
