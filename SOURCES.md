@@ -827,6 +827,17 @@ Microsoft's [TabCtrl_SetCurFocus documentation](https://learn.microsoft.com/en-u
 also documents the owned GUI's tab-selection notification behavior. Selecting
 Options and reading its checkboxes is not a Start/flash action.
 
+The direct raw sender uses the same pinned Heimdall `BridgeManager.cpp` and
+`FileTransferPacket`/`FlashPartFileTransferPacket`/`EndPhoneFileTransferPacket`/
+`SendFilePartResponse` definitions for one-MiB parts, 30-MiB sequences, effective
+tail lengths, fixed phone/device/partition fields and indexed acknowledgements.
+Its old `SendFile` casts file size to 32 bits and is **not reused**. The pinned
+serial reference's `Cmd.cs` separately describes the legacy zero-total setup
+and 64-bit total field. Only original code is compiled; both external broader
+flashers remain unexecuted, with notices retained. The actual `0x00028000`
+session response is recorded as a capability word, not independent proof of
+large-image transfer support. See [scoped controls](docs/evidence/2026-12-04-direct-odin-transport-controls.json).
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party

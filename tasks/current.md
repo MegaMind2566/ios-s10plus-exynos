@@ -2,6 +2,47 @@
 
 ## Latest execution handoff
 
+- Direct control session02 SUCCESS02:36:23UTC, same private DVIF UN/DID rebound
+  without export; measured capability0x00028000 (163840), no64-bit declaration in
+  original variant3-only helper. Session ended cleanly without reboot. No PIT/
+  file transfer. Owned empty Odin02 CLOSED. Session01 render parser failure is
+  retained; no execution there. Fixed single-pass token render + parse precheck.
+  New original `scripts/odin-matched-stream.cs` source31cb6b8c... and
+  `tests/odin_matched_stream_test.cs` current40c3d35b... PASS real-body transcript/
+  both-source hashes/zero blocks/tails/response/progress failure and two mutations
+  (wrong ROOT partition and missing hash). Native32GiB full payload NOT RUN,
+  but64bit total and1093 sequence arithmetic PASS. Real locked readonly Windows
+  FileStreams + actual durable PS delegate PASS02:51:59UTC; fixtures unchanged.
+  Core admits only measured0x28000, requires1MiB/legacy-reset/64bit-total ACKs,
+  USERDATA31 completely before BOOT14; no PIT/BL/modem/NVEFS, no automatic retry;
+  reboot separately gated after both full images and session-end ACK.
+  Reviewed actual driver `out/experiments/flash-complete-matched-pair.py` READY,
+  NOT RUN at this checkpoint. It binds exact accepted root/BOOT receipts and
+  immutable source pins, opens both `FileShare.Read`/readonly handles, full-hashes
+  them before COM opening, rebinds private DVIF identity and writes durable intent/
+  sequence progress. Exclusive private `matched-pair-device-attempt-01` must never
+  be rerun/reused after an unknown hardware outcome. Use outer tool timeout
+  >8400s child (e.g.9000000ms), not120s. Transfer core bound7200s; root32GiB+BOOT
+ 23552800 bytes; request test reboot only after both acknowledged.
+  Evidence: `docs/evidence/2026-12-04-direct-odin-transport-controls.json`.
+- Archive batch02 ended FAILED02:25:48UTC: `ustar_compressed_member_limit`.
+  Full compressed root exceeds standard USTAR8GiB member limit. No complete
+  archive/acceptance/readback exists, no handset access; retain both partials.
+  NO background worker remains. Do not retry compression, relax TAR size guards,
+  truncate root, skip zeros or load the incomplete TAR into Odin.
+  Investigating direct raw Odin protocol on existing Samsung serial driver.
+  New `scripts/odin-session.cs` + `tests/odin_session_test.cs` host RED/GREEN/
+  reboot mutation PASS02:32:48UTC, sourceae8099cd..., test4f26fba0....
+  Control-only fixed handshake/setup/no-reboot-end API, NO PIT/file-transfer.
+  Only variant3 negotiates1MiB and declares complete34383291168 bytes as64-bit.
+  Actual reviewed `out/experiments/negotiate-direct-odin-session.py` ready for
+  one current private DVIF identity rebind + control session, NOT RUN at this
+  checkpoint. It closes only owned empty Odin02 after WM_GETTEXT/log checks.
+  Refuse malformed/changed target or unknown negotiation; no storage-write API.
+  Pinned Heimdall BridgeManager source retained under
+  `out/experiments/odin-raw-source-01`, hash3793c699..., not built/run.
+  Old Heimdall SendFile uses32-bit fileSize; DO NOT reuse it for32GiB. Serial
+  reference's setup packet has64-bit total bytes, but upload is still UNVERIFIED.
 - User reaffirmed "procedi e vediamo come va": continue complete-package flash/
   actual test with prior constraints, no extra confirmations or live PIT step.
   New original `scripts/odin-root-archive.py` + explicit Linux control

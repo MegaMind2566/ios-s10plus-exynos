@@ -2764,6 +2764,47 @@ until the complete root candidate passes; then bind it to the existing matched
 BOOT-only transport TAR as one complete intended operation, never a BOOT-only
 fallback. See [archive host controls](evidence/2026-12-04-root-archive-host-control.json).
 
+Batch02 subsequently refuses `ustar_compressed_member_limit` at 02:25:48 UTC.
+The compressed root exceeds the 8-GiB standard USTAR member ceiling. No complete
+archive name, full decode acceptance or handset access occurred. Preserve both
+partials; do not truncate the image, loosen the TAR guard or retry compression.
+
+The separate original control-only session then rebinds the private DVIF identity
+and returns capability word **0x00028000**, ending without reboot at 02:36:23 UTC.
+The unchanged variant3-only helper does not declare a total on this response.
+An earlier overlapping-placeholder render fails during PowerShell parsing,
+before execution; its receipt is retained. The corrected wrapper performs
+single-pass whole-token rendering and a parse-only check before execution.
+Owned empty Odin02 is closed to release the port; no GUI remains running.
+
+`odin-matched-stream.cs` is a new fixed USERDATA31-then-BOOT14 raw sender, not
+an adopted external flashing library. It admits only that measured capability
+and requires every one-MiB/legacy-reset/64-bit-total setup acknowledgement before
+payload. The real caller binds the exact existing matched image hashes, keeps
+Windows read-only/read-share file handles open for the entire operation and
+rebinds the current private handset identifiers before upload.
+
+Its actual body passes a 31-MiB-plus-17 root/two-sequence and one-MiB-plus-7 BOOT
+transcript, including zero data, tail padding, all fixed fields and fragmented
+responses. Both hash guards, response failures, callback failure and guarded
+post-completion reboot are exercised. Wrong-root-partition and missing-hash
+mutations fail. Separate arithmetic controls cover all 1093 sequences of 32 GiB
+and the complete 34,383,291,168-byte 64-bit total; this is not a full-sized native
+payload transfer. A real Windows FileStream control verifies read-share writer
+denial and the actual PowerShell callback's durable root-then-BOOT progress.
+Sources remain unchanged; no handset write follows from host controls alone.
+
+The prepared actual driver `out/experiments/flash-complete-matched-pair.py` uses
+an exclusively created private intent/output batch and never retries. It hashes
+both locked complete files before COM opening, negotiates the measured profile,
+streams every root byte before BOOT, and requests the authorized test reboot only
+after both full-image and session-end acknowledgements. Protocol rejection before
+payload remains a no-image-write result; interruption after an upload intent is
+UNKNOWN unless native evidence establishes otherwise. Original images, stock
+PIT/BL/modem/NV/EFS and driver bindings stay untouched. Successful acknowledgements
+would still not be independent handset readback or iOS runtime.
+See [direct transport controls](evidence/2026-12-04-direct-odin-transport-controls.json).
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

@@ -1570,3 +1570,51 @@ Real-codec host controls and a detected source-hash-guard mutation precede the
 actual candidate. Host acceptance is not Odin parser/device acceptance or runtime.
 Retain the complete matched BOOT and restoration inputs; never Start with only
 the BOOT or use the PIT/repartition/BL/modem/NV/EFS fields as a workaround.
+
+The actual compressed root exceeds standard USTAR's member ceiling; retain that
+failure and do not truncate it, loosen the TAR guard or reuse the partial.
+Investigate direct raw Odin transport over the existing serial driver instead.
+Before a new uploader implementation, one original control-only session may
+rebind the current private DVIF identity, begin the legacy session, observe its
+capability and, only for variant3, negotiate one-MiB parts and declare the exact
+34,383,291,168-byte complete pair using a 64-bit value. End without reboot.
+Require actual-body transcript/error/mutation controls, fixed opcodes, finite
+I/O and a 15-second session budget. This helper exposes no file-transfer/PIT API;
+its acknowledgement is not actual partition-write or readback acceptance.
+Close only the verified owned empty Odin window, preserve raw replies privately
+and never execute the external broader flasher or change drivers.
+
+The actual control session identifies the same private handset and returns
+capability `0x00028000`; it ends cleanly without reboot. Preserve the variant3
+control helper unchanged: this result did not acknowledge a 64-bit total.
+For a separate original raw sender, admit only this measured capability. Ground
+one-MiB packet negotiation and 30-MiB sequence framing in the pinned Heimdall
+packet definitions, and the legacy reset/64-bit total declaration in the pinned
+serial reference. Require every setup acknowledgement before any image payload;
+unknown capability, packet-size or byte-count replies must refuse.
+
+`MatchedStreamWriter.Prepare` hashes both bounded read-only seekable streams and
+returns a single-use prepared pair. The real caller must bind the exact accepted
+32-GiB root and 23,552,800-byte matched BOOT, hold Windows read-only handles with
+`FileShare.Read` throughout preparation/transfer, rebind the current private DVIF
+identifiers, and refuse other Odin instances. A caller-supplied digest is not
+artifact provenance; the actual driver uses only the existing acceptance pins.
+
+The sender may target only USERDATA31 then BOOT14, device8/phone destination,
+with zero EFS/boot-update/reserved flags. Stream every logical byte, including
+zero blocks, through one-MiB payloads; zero-pad only the last wire packet and
+declare each sequence's exact effective length. Keep total/offset arithmetic
+64-bit; independent host controls must cover the 32-GiB/1093-sequence geometry.
+Verify every response type/index/status and abort without retry after any error.
+Only after complete root acknowledgement may BOOT begin. Only after both
+complete images and session-end acknowledgement may a separate guarded method
+request reboot for the authorized test. No PIT/BL/modem/NV/EFS/repartition API.
+
+Require actual-body inert transcript, both-hash/negative-response/progress-error
+controls and detected wrong-partition/hash-guard mutations. Record durable
+private intent and sequence progress; missing completion after an interrupted
+write is UNKNOWN, never safe to retry automatically. Bound the raw transfer to
+7200 seconds, sequence-end replies to 120 seconds and ordinary write timeouts to
+30 seconds. The outer host supervisor must exceed its 8400-second child bound.
+Bootloader acknowledgements, independent device readback and iOS execution remain
+separate claims; the existing stock restoration route is not guaranteed recovery.
