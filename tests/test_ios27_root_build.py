@@ -111,6 +111,22 @@ class FramebufferSwapBuildTests(unittest.TestCase):
         self.assertIs(build.experiment_for(ios27_swap_record=True), build.FramebufferSwapExperiment)
         self.assertTrue(issubclass(build.FramebufferSwapExperiment, build.PublicLockdownExperiment))
 
+    def test_only_the_framebuffer_variant_fetches_the_same_bearssl_pin_from_the_mirror(self):
+        official_url, revision = build.base.SOURCES["bearssl"]
+        mirror_url = "https://github.com/status-im/BearSSL.git"
+        with tempfile.TemporaryDirectory(dir=ROOT / "out") as temporary, \
+                mock.patch.object(build.base.Experiment, "run") as git, \
+                mock.patch.object(build.base.prep, "validate_repo") as validate:
+            output = Path(temporary).resolve()
+            build.PublicLockdownExperiment(output / "lockdown").checkout("bearssl")
+            variant = build.FramebufferSwapExperiment(output / "framebuffer")
+            bearssl = variant.checkout("bearssl")
+            variant.checkout("hfs")
+        fetches = [call.args[0][-2:] for call in git.call_args_list if call.args[1].endswith("_fetch")]
+        self.assertEqual(fetches, [[official_url, revision], [mirror_url, revision], list(build.base.SOURCES["hfs"])])
+        self.assertIn(mock.call(bearssl, revision), validate.call_args_list)
+        self.assertEqual(variant.report["bearssl_source_url"], mirror_url)
+
     def test_prepared_24b119_adapter_stays_bound_to_the_host_checked_bytes(self):
         with tempfile.TemporaryDirectory(dir=ROOT / "out") as temporary:
             output = Path(temporary).resolve()

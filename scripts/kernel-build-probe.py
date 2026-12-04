@@ -234,8 +234,10 @@ class Experiment:
         except (OSError, subprocess.TimeoutExpired):
             raise ProbeError(phase + "_unavailable") from None
 
-    def checkout(self, name):
+    def checkout(self, name, *, source_url=None):
         url, revision = SOURCES[name]
+        if source_url is not None:
+            url = source_url
         source = self.output / "sources" / name
         source.mkdir(parents=True)
         git = ["/usr/bin/git", "-c", "core.autocrlf=false", "-c", "core.hooksPath=" + os.devnull]
