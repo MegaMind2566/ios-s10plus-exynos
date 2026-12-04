@@ -117,12 +117,18 @@ proof that iOS 27 works on this handset. See the [pinned sources](SOURCES.md).
 ## Next step
 
 The complete matched root and BOOT are now built and independently read back.
-Next: minimal live target/layout/Download-lock/available-transport checks and the
-actual transfer format before any conditionally authorized write.
+Download DVIF now matches **SM-G975F / G975FXXUHHXJ1**. The second owner screen
+shows FRP OFF/OEM OFF(U); KG OFF is owner-reported. At the owner's request, reuse
+the [existing stock PIT and prior live aliases/capacities](docs/evidence/2026-12-04-stock-pit-selection-and-download-info.json),
+without another live PIT session or repartitioning. Raw offsets remain unmeasured.
+Next: resolve the complete 32-GiB root's transfer format and available transport
+before any conditionally authorized write.
 The [owner's existing Odin interface](docs/evidence/2026-12-04-odin-interface-readiness.json)
 now opens from unchanged private copies without elevation or a driver change.
 All five firmware fields are empty; Start was never pressed. The startup
 warning is not a Download lock-state or working-transport result.
+That owned GUI was subsequently closed to release the port for the DVIF-only
+query; no protocol session, firmware upload, Start action or partition write ran.
 The earlier [baseline BOOT and TAR candidates][complete-boot] remain untouched.
 Input-use clearance remains unclaimed.
 A kernel-only package is a prerequisite experiment, not the requested iOS 27

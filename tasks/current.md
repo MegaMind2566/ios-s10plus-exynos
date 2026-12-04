@@ -2,6 +2,50 @@
 
 ## Latest execution handoff
 
+- Latest owner steering: USE RETAINED STOCK PIT; do NOT run
+  `out/experiments/read-live-pit.py` or add further PIT-only device tests. Owner states
+  layout remains original stock. Existing hash-matched6224-byte PIT maps
+  BOOT14/boot.img and USERDATA31/userdata.img; prior live aliases sda14/sda31 and
+  capacities57671680/119126622208 match and both complete components fit.
+  Raw start offsets remain unmeasured, not PASS; target existing partitions only,
+  no absolute-offset/PIT/repartition/BL/modem/NV/EFS writes. No archive re-audit.
+  Second owner screen: SM-G975F, FRP OFF, OEM OFF(U), Secure Download Enabled.
+  Owner explicitly reports KG OFF; not independently read, no more photos needed.
+  DVIF live02 SUCCESS01:37:20UTC: own verified empty Odin closed, unique existing
+  Samsung modem, one fixed4-byte request,173 private response bytes. No session/
+  upload/reboot. Strict projection SUCCESS01:41:55UTC: SM-G975F/SAMSUNG/
+  G975FXXUHHXJ1/profile0002;11 malformed/mismatch controls PASS; identifiers private.
+  Failed live01 retained. Owned staged Odin is CLOSED, not still running.
+  New PIT CSharp host RED/GREEN/reboot mutation PASS01:48:56UTC, but DEVICE
+  EXECUTION NOT RUN/OWNER DEFERRED. Preserve prototype/tests, no further work.
+  Full408 Python regressions completed PASS27.336s; no background shell remains.
+  Essential remaining task: supported COMPLETE32GiB root+matched BOOT transfer
+  using existing software/driver; do not invent root TAR, skip raw zero ranges or
+  flash only BOOT. Stock/Odin recovery inputs reused, restoration not write-tested.
+  No partition write/iOS runtime. Latest evidence:
+  `docs/evidence/2026-12-04-stock-pit-selection-and-download-info.json`.
+- Earlier execution entries below are historical and superseded where noted.
+- Owner supplied actual Download screen; lock fields not visible. Barcode/DID
+  NOT transcribed, saved to Git or published. Host refresh showed2 expected
+  PID685D interfaces; owned Odin showed1 COM label/Added!! and no SetupConnection.
+  Cross-process WM_GETTEXT confirms all5 firmware fields empty; never Start.
+  Pinned public serial-reference `Alephgsm/SharpOdinClient` at
+  `b5faccff3d325185edd9b0e609d20f692a1b675f` in ignored
+  `out/experiments/odin-readonly-source-01`, GPL3 notice retained, not run/built.
+  Original `scripts/odin-dvif.cs` + `tests/odin_dvif_test.cs` host RED/GREEN/
+  command-mutation controls PASS, no COM access. Exact4-byte stateless request,
+  8192-byte/64-read/5-second bounds; no session/PIT/write/reboot API.
+  Actual reviewed `out/experiments/probe-stateless-dvif.py` FAILED01:29:54UTC at
+  `unique_existing_Samsung_modem_refused`, BEFORE owned Odin close, COM creation/
+  opening or capture invocation. No DVIF sent. Fresh Windows snapshot now shows
+  5 Android/ADB-family interfaces, none Download PID685D; no agent mode command.
+  Do not diagnose this as a reason to weaken discovery or send to an Android
+  modem. Need handset left in Download+USB for the next bounded read.
+  Failed private `dvif-live-01` retained. No raw DVIF/PIT exists, locks/layout
+  still unverified, no flash. Owned Odin was not closed by this wrapper.
+  New CSharp/helper/evidence changes are currently UNCOMMITTED; full408 Python
+  regression rerun in background, wait for notification rather than polling.
+  Latest evidence: `docs/evidence/2026-12-04-stateless-dvif-control-and-refusal.json`.
 - Offline matched pair is COMPLETE; only actual handset/transport gates remain.
   Existing owner Odin now opens asInvoker from unchanged private binaries/config;
   startup informational warning only dismissed, no account removal/licence action.

@@ -12,8 +12,12 @@ the [coherent matched pair](evidence/2026-12-04-matched-component-set.json) is n
 privately collected, not an Odin-transport-validated installer. All proprietary
 bytes remain private.
 
-This is not iOS runtime or flash clearance. Live raw offsets/Download locks,
-available restoration/flash transport, input-use clearance and actual 27.x
+This is not iOS runtime or flash clearance. Download DVIF now matches the stock
+model/firmware, the second owner screen shows FRP OFF/OEM OFF(U), and KG OFF is
+owner-reported. The owner selects the existing stock PIT plus previously read
+live aliases/capacities instead of a separate live PIT session. Raw offsets stay
+unmeasured; only existing named-partition targeting is in scope. Complete-root
+transfer, restoration transport, input-use clearance and actual 27.x
 userspace/ABI/runtime remain open. The existing
 [stock recovery inputs](evidence/2026-12-02-stock-recovery-reference.md) are reused
 without another archive audit; no phone write or driver change has occurred.
@@ -2669,6 +2673,56 @@ All five BL/AP/CP/CSC/USERDATA filename fields are empty; no file is selected or
 Start pressed. This proves an available interface, not a Download-mode session,
 live PIT/GPT offsets, FRP/KG state, large-root transfer format or tested recovery.
 See [existing Odin interface](evidence/2026-12-04-odin-interface-readiness.json).
+
+The later owner screen and two Samsung USB interfaces confirm Download mode;
+Odin shows one COM label and `Added!!`, not `SetupConnection`. No lock fields
+are visible in the supplied screen, so no OEM/FRP/KG state is inferred or barcode
+identifier transcribed. Cross-process `WM_GETTEXT` independently confirms all five
+firmware fields empty; `GetWindowText` is not sufficient for another process's
+Edit control. The original owner files/driver remain unchanged.
+
+`odin-dvif.cs` is an original stateless four-byte information-capture body,
+not a flasher or a permissive wrapper around the reference library. It has no
+session/PIT/reboot API and keeps 8192-byte/64-read/five-second bounds. Its actual
+body passes in-memory Framework controls for exact request bytes, response limits,
+fragmentation, I/O/timeout/stream refusals and a detected command mutation.
+Host-only reproduction, with no COM opening:
+
+```powershell
+Add-Type -Path @('scripts/odin-dvif.cs','tests/odin_dvif_test.cs') -ReferencedAssemblies @('System.dll','System.Core.dll')
+[B2L.DvifTests]::Run()
+```
+
+The first live wrapper refused at unique current Download-modem discovery,
+**before closing Odin, creating a serial port or calling the capture body**.
+A subsequent bounded Windows snapshot showed Android/ADB-family interfaces,
+not Download's product code. The cause of the transition is unverified and no
+agent reboot/mode command was sent. At that point no DVIF request, protocol
+session, PIT read or storage write had occurred; discovery was not broadened
+to an arbitrary Android modem. See [host controls and preopen refusal](evidence/2026-12-04-stateless-dvif-control-and-refusal.json).
+
+The owner then returned the handset to Download. A second screen establishes
+SM-G975F, FRP OFF, OEM OFF(U) and Secure Download Enabled; the owner separately
+reports KG OFF. No further photo is required. The unique expected modem returns
+after reconnection. The second bounded DVIF query succeeds after closing only
+the verified owned empty Odin window: one four-byte request, 173 private reply
+bytes, no session/upload/reboot. An exact ASCII frame/field-set projection matches
+SM-G975F/SAMSUNG/G975FXXUHHXJ1/profile0002 and passes eleven malformed/mismatched
+controls. Identifier values and raw bytes are never published; DVIF supplies
+no lock-state clearance. The first refusal remains unchanged.
+
+At the owner's request, **do not run `out/experiments/read-live-pit.py`**.
+The new C# PIT body passes host-only transcript/boundary/refusal controls and
+rejects a reboot-request mutation, but actual PIT acquisition is NOT RUN and
+deferred. Reuse the retained stock PIT, whose 6,224-byte hash still matches
+the prior reference, with already observed live `sda14`/`sda31` aliases and
+57,671,680/119,126,622,208-byte capacities. The matched BOOT/root fit those
+capacities. No firmware archive was reopened or device query repeated for this
+comparison. This selects existing BOOT14/USERDATA31 targeting, not measured raw
+offsets or permission to upload/rewrite the PIT. The actual complete-root
+transfer format remains unverified; no BOOT-only flash, driver change or
+BL/modem/NV/EFS write is proposed. All 408 Python regressions passed in 27.336s.
+See [stock-PIT selection and Download findings](evidence/2026-12-04-stock-pit-selection-and-download-info.json).
 
 ### Reproducing the completed Linux host checks
 

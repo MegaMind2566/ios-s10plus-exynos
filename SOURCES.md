@@ -800,6 +800,19 @@ all original verifier predicates/refusal strings are retained. Native 750,000-it
 growth/error controls and mutation pass; whole-root read-only acceptance remains
 separate from those helper controls and the successful source compilation.
 
+The pre-flash serial-format reference is `Alephgsm/SharpOdinClient` revision
+`b5faccff3d325185edd9b0e609d20f692a1b675f`: its `Odin.cs:DVIF`, `Port/device.cs`
+and `Cmd.cs` distinguish a four-byte stateless information request from session,
+PIT and flash operations. Selected source and GPL-3.0 notice are retained only in
+ignored work areas; the library/commercial successor is not built, run or adopted.
+The new DVIF-only body is original and uses no third-party implementation.
+Its broader source's delays, permissive reads, flashing methods and reboot calls
+are not inherited. Microsoft's
+[`SerialPort` documentation](https://learn.microsoft.com/en-us/dotnet/api/system.io.ports.serialport)
+defines bounded binary reads/writes and disposal. Context7 returned no relevant
+SerialPort library, so the official API page was fetched directly; actual
+Framework-host compilation/control results are recorded separately.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party

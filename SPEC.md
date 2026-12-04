@@ -1503,3 +1503,49 @@ original program/payload/bitmap/journal reconciliation, read-only fsck and repai
 native verifier before creating new accepted names and a separate success receipt.
 Do not overwrite the failed run's receipt or treat an unmodified image as accepted
 merely because its earlier write command completed.
+
+## Stateless pre-flash device-information slice
+
+After both complete matched components pass, use the existing Samsung serial
+driver for one bounded metadata-only `DVIF` query if the current target is still
+the unique expected Download interface. This is not a flash/session/lock bypass
+or permission to change drivers, accounts, PIT, partition contents or boot mode.
+Review/pin the source protocol reference and retain its licence without building
+or running its broader flashing library.
+
+The original helper may write only the fixed four ASCII bytes `DVIF`, once.
+Require a caller-owned non-seekable read/write/timeout stream, 1–1000-ms I/O
+timeouts, 8192 response bytes, at most 64 reads and a five-second receive window.
+Preserve raw replies privately as unaccepted data; quiet capture alone is not a
+valid frame, device identity, OEM/FRP/KG clearance or permission to flash.
+Require real-body in-memory exact/next/fragmentation/error/stream controls and
+a fixed-request mutation before any COM opening. No general command parameter,
+session/PIT/write/reboot API or automatic retry belongs to this helper.
+
+Bind any actual port to the unique live Samsung Download VID/PID and the known
+owned Odin COM label. Require all five firmware fields empty and no begun Odin
+session before closing only the staged owned GUI to release the port. Refuse
+before opening a port if the target has left Download mode; never fall back to
+an arbitrary Android modem or relax discovery to make a connection succeed.
+
+## Owner-selected stock PIT reuse, without a separate live PIT session
+
+On 2026-12-04 the owner states that the partition table remains the original
+stock layout and explicitly requests reusing the existing firmware's PIT instead
+of another device test. Do not execute the newly prepared live-PIT reader.
+Its in-memory controls passed, but actual device execution remains NOT RUN,
+not an accepted live PIT acquisition.
+
+Use the already extracted, hash-matched `BEYOND2LTE_EUR_OPEN.pit` for the
+BOOT14/`boot.img` and USERDATA31/`userdata.img` mapping. Combine it with the
+existing live Android aliases/capacities and the successful Download DVIF model/
+firmware observation; do not repeat archive checks or ask for another photo.
+This is the selected evidence for targeting existing named partitions, not a
+measurement of raw start offsets. Do not perform absolute-offset writes or
+upload the PIT, enable repartition, or write BL/modem/NV/EFS.
+
+The second owner screen shows FRP OFF and OEM OFF(U); KG OFF is owner-reported,
+not a DVIF field. The stock reference does not establish a working large-image
+transfer or guarantee recovery. Require a supported path for the entire accepted
+32-GiB root, including reconstruction of zero bytes, and its matched BOOT before
+the conditionally authorized write. A BOOT-only shortcut remains out of scope.
