@@ -2,6 +2,21 @@
 
 ## Latest execution handoff
 
+- **24B119 Lockdown Mode compatibility pair verified offline.** The
+  installed-profile kernel lacks the public query; static inspection of the
+  actual 24B119 `launchd`/libsystem cache resolves an eight-byte
+  `sysctlbyname` and its `abort_report_np` error path. This is a confirmed
+  compatibility gap and a plausible explanation for PID 1's `SIGABRT`.
+  The opt-in B2L kernel adds one read-only OID to expose the live state.
+  Native run 47379613986 passed 413 tests and built XNU. Both linked OIDs
+  were checked locally. The complete pair uses the new 23,552,960-byte BOOT
+  and the entire rehashed, unchanged 32-GiB USERDATA. No Odin archive or
+  new filesystem copy is needed. The previous pair remains available.
+  Evidence: `docs/evidence/2026-12-04-ios27-public-lockdown-state.json`.
+  TWRP last rebound read-only at 17:09:01 UTC, expected `sda14` and `sda31`,
+  both capacities and USERDATA unmounted. The experiment has no write
+  approval yet. An approved later run must bind the new BOOT pins in the
+  existing complete-pair transport before writing USERDATA or BOOT.
 - **Read-only TWRP capture passed:** recovered three distinct 10,700-byte
   `launchd` logs and the 373-byte cache-loader log. One rotation matches
   three boot event times in the video. All three end at the same

@@ -18,6 +18,12 @@ recovered three `launchd` logs that end at the same `spawning` event for
 `com.apple.UserEventAgent-System`. The files do not record the spawn result
 or why PID 1 aborted.
 
+A [new complete candidate](docs/evidence/2026-12-04-ios27-public-lockdown-state.json)
+adds the missing read-only 64-bit Lockdown Mode query used by 24B119. Its
+kernel built natively and both BOOT and the unchanged USERDATA passed offline
+verification. TWRP rechecked the named target partitions read-only. This
+candidate has not been installed or booted.
+
 Recovery [verified the complete 32-GiB root and 23,552,800-byte BOOT
 image](docs/evidence/2026-12-04-twrp-adb-pair-readback.json) from the device
 against the accepted SHA-256s before the system reboot. BOOT was written only
@@ -135,9 +141,9 @@ proof that iOS 27 works on this handset. See the [pinned sources](SOURCES.md).
 
 ## Next step
 
-Identify the trigger by observing PID 1's call stack at the abort or the result
-of its last spawn attempt. The recovered logs and checked journal entries do
-not contain either. A further device-write experiment needs separate approval.
+With separate owner approval, install the new complete USERDATA + BOOT pair
+through the verified TWRP transport and observe whether it passes the previous
+PID 1 abort. If the abort recurs, capture the failing call and PID 1 backtrace.
 
 Before Odin attempt03, Download DVIF matched **SM-G975F / G975FXXUHHXJ1**. The
 second owner screen shows FRP OFF/OEM OFF(U); KG OFF is owner-reported. At the

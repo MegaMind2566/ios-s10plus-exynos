@@ -3168,6 +3168,69 @@ includes `UserEventAgent` and omits `launchd`; start from that gate and the
 guarded spawn return path when considering a later diagnostic build. No
 compatibility change is supported by the saved logs alone.
 
+### 24B119 public Lockdown Mode query
+
+The pinned HakiOS report documents a missing-query abort at the same boot
+message on a different board. The actual matched `launchd` imports
+`os_lockdown_mode_enabled`, and a bounded read of the accepted cache finds
+that export and a code reference to the exact public name in
+`libsystem_darwin`. The resolved `dispatch_once` block invokes the query
+body. It calls the actual `sysctlbyname` export with an eight-byte output
+length and no new value, then compares the 64-bit result to one. The
+`-1` return branches to the error path that calls `abort_report_np`.
+The [source and host evidence](evidence/2026-12-04-ios27-public-lockdown-state.json)
+also verifies a single direct launchd call through the exact import stub;
+the early-boot log message is in a separate function. The old linked kernel
+contains the legacy OID and has no public OID. The saved handset logs still
+do not establish when that call ran or that it caused `SIGABRT`.
+
+The matched-root build accepts an explicit `--public-lockdown-state` flag
+(or `public_lockdown_state` on the existing manual delivery workflow).
+It adds one B2L-only registration in the exact pinned `lockdown_mode.c`,
+reusing `sysctl_handle_int2quad` and the live `lockdown_mode_state`. The
+legacy leaf, initial state, setters, dispatch checks and MAC policy are
+preserved. The variant requires the exact 69,200-byte helper admitted by
+the accepted root; the bootstrap pins, EFI profile and all 59 preceding
+patches are the same as in the original build.
+
+The local source comparison covered 6,245 prepared files. Only
+`bsd/kern/lockdown_mode.c` differed. The reduced native host control
+exercised the actual widening, userspace copy-out and write-check code
+with boundary adapters under fatal ASan/UBSan/LSan. The original B2L
+profile fails the expected-name lookup; the variant negotiates and
+returns eight bytes for both states, reports `ENOMEM` for a short buffer
+and refuses a write with `EPERM` before copy-in. The legacy 32-bit view
+still returns both states and the non-B2L compile has no new leaf.
+
+The same local USERDATA was rehashed in full and the helper, job and cache
+were checked against their existing pins. The first readback attempt
+stopped at a Windows path-stat versus descriptor-stat `ctime` difference.
+Comparing `ctime` within each API and matching file ID, size and `mtime`
+across the APIs allowed the full, unchanged SHA-256 to be checked without
+mounting the image or repeating root population or fsck.
+
+The [native delivery run](https://github.com/MegaMind2566/ios-s10plus-exynos/actions/runs/47379613986)
+passed 413 regression tests and built an 18,979,456-byte XNU. The real EFI
+parser accepted the same ten segments natively and after local receipt.
+Local Mach-O inspection resolved both OID symbols, and the delivered
+69,200-byte helper is byte-identical to the one already on the accepted
+USERDATA. Only the two authenticated ciphertexts were uploaded; their
+temporary artifact was removed after verified receipt.
+
+The new BOOT uses the prior Android prefix byte for byte, with a fresh
+unpersonalized v2 header and the verified XNU trailer. The 23,552,960-byte
+BOOT was reopened and compared against the kernel, embedded 4-MiB firmware,
+loader and prior prefix. The firmware inspector rechecked the N104
+profile and Windows UFP exclusions. The complete 32-GiB USERDATA is the
+same accepted host file; its five bootstrap additions and prior fsck/native
+acceptance are retained. The private pair has a fresh acceptance manifest.
+
+At 17:09 UTC, the read-only TWRP binding confirmed both expected aliases
+and capacities, USERDATA unmounted in both mount tables and the retained
+stock rollback reference present. There was no mount change, partition
+write or reboot. The next install requires separate owner approval and
+the new BOOT length/hash on both ends of the existing recovery writer.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

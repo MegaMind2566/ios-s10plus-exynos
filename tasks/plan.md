@@ -164,3 +164,13 @@ after XNU fails to open the core file. The
 [bounded TWRP capture](../docs/evidence/2026-12-04-ios27-twrp-userdata-diagnostics.json)
 recovers three launchd logs ending at `UserEventAgent-System` spawning.
 Identifying the abort trigger requires a spawn result or PID 1 call stack.
+
+## Repair the missing public Lockdown Mode query
+
+Check the 24B119 caller and the pinned kernel's sysctl dispatch, then add a
+separate opt-in variant of the matched-root kernel with the native read-only
+64-bit view of the existing state. Require the exact installed helper and
+preserve the existing default build. Verify the declaration against the
+pinned implementation and build/inspect the complete matched candidate
+offline. The independent port's symptom is a lead; the handset's abort
+still needs a post-install observation to establish causality.

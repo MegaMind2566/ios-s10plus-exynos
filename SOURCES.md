@@ -888,6 +888,22 @@ diagnostic measured input truncation at Control-Z and output LF-to-CRLF
 expansion. The local server's raw shell v2 stream preserved all 4 KiB and the
 remote exit status. These results do not validate a full-size transfer.
 
+For the PID 1 follow-up, the pinned [HakiOS 24B119 bring-up notes](https://github.com/oosexgang/hakios-xnu-kernel/blob/d07af09f92ab284d73f00969803dbda04d59b796/Documentation/darwin26-boot.md#L143-L153)
+attribute their launchd abort at early boot completion to a missing
+`security.mac.lockdown_mode_state_public` query. The [patch at that pin](https://github.com/oosexgang/hakios-xnu-kernel/blob/d07af09f92ab284d73f00969803dbda04d59b796/kernel/patches/0006-bsd-process.patch#L1551-L1575)
+documents the 64-bit userspace result. No HakiOS implementation was imported.
+The [pinned XNU state and legacy OID](https://github.com/apple-oss-distributions/xnu/blob/ac9718fb1af618d5ce8678d0dc6e8a58f252216f/bsd/kern/lockdown_mode.c#L38-L54),
+[`SYSCTL_PROC` declaration](https://github.com/apple-oss-distributions/xnu/blob/ac9718fb1af618d5ce8678d0dc6e8a58f252216f/bsd/sys/sysctl.h#L527-L546),
+and [existing widening handler](https://github.com/apple-oss-distributions/xnu/blob/ac9718fb1af618d5ce8678d0dc6e8a58f252216f/bsd/kern/kern_newsysctl.c#L1500-L1539)
+support the B2L compatibility leaf. Its write access remains governed by
+[unchanged sysctl dispatch](https://github.com/apple-oss-distributions/xnu/blob/ac9718fb1af618d5ce8678d0dc6e8a58f252216f/bsd/kern/kern_newsysctl.c#L1852-L1857).
+The [pinned dyld shared-cache pointer layout](https://github.com/apple-oss-distributions/dyld/blob/fd8d0c4d52320ebf64db34f3cb280310d905c5ae/include/mach-o/fixup-chains.h#L275-L299)
+informed the second pass at locally resolving the caller's block and stubs.
+Apple's [open-source Libc reference](https://github.com/apple-oss-distributions/Libc/blob/71bbe350ab79eef58113991d817ccc6165061a64/stdlib/FreeBSD/abort.c#L178-L192)
+records `abort_report_np` calling `abort`; this public revision is a reference,
+while the call into that symbol was observed in the actual 24B119 cache.
+Context7 was unavailable due to quota; these sources were checked directly.
+
 ## Decisions not yet made
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party

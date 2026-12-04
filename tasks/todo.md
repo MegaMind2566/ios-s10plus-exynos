@@ -53,6 +53,12 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
       All three `launchd` logs stop at `UserEventAgent-System` spawning.
 - [ ] Identify the PID 1 abort trigger. No spawn result, abort call stack or
       graphical session has been observed.
+- [x] Repair the missing 24B119 public Lockdown Mode query in an opt-in kernel
+      variant and verify the legacy interface and actual state in
+      [host controls](../docs/evidence/2026-12-04-ios27-public-lockdown-state.json).
+- [x] Build and inspect the [complete Lockdown Mode candidate](../docs/evidence/2026-12-04-ios27-public-lockdown-state.json)
+      and verify TWRP target binding read-only.
+- [ ] Obtain explicit approval, then install and observe the candidate.
 
 ## macOS metadata preflight
 

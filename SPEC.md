@@ -1663,3 +1663,26 @@ must withhold BOOT until USERDATA readback matches and the host records it
 durably. Require the exact BOOT readback and successful shell exit before
 requesting a system reboot. Reboot acceptance and observed iOS runtime are
 separate results. Keep identity data, payloads, and raw errors private.
+
+## iOS 27 public Lockdown Mode state compatibility
+
+The recovered `launchd` logs stop at the first saved system-service spawn
+transition. A separately attributed 24B119 port records a launchd abort at
+the same boot phase when `security.mac.lockdown_mode_state_public` is absent.
+The installed-profile XNU pin has only the older integer leaf. Treat this
+as a specific missing interface to repair; only a later boot can show that
+it caused the handset's `SIGABRT`.
+
+- In an explicit matched-root kernel variant, add one B2L-only, read-only
+  64-bit leaf under the existing `security.mac` node. Use the existing XNU
+  widening handler and live Boolean state. Preserve the legacy leaf, state
+  initialization, setters, dispatch checks, and policy decisions.
+- Require hash-pinned source, all 59 patches, the unchanged matched-root
+  profile, and the already accepted helper identity in this variant. Verify
+  byte-for-byte preservation of all other inputs and build through the normal
+  native entry point. Preserve the default build and its delivery contract.
+- Host controls cover exact scope, both state values, size negotiation and
+  read-only dispatch. Any native delivery uses the existing free standard
+  runner and encrypted-only transfer. A new complete pair may reuse the
+  exact accepted USERDATA and firmware; a build, delivery, or package does
+  not authorize a handset write.
