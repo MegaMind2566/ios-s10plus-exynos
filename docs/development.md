@@ -6,8 +6,11 @@ The actual matched kernel/helper, N104 EFI/FD and **23,552,800-byte BOOT**
 now pass compilation/receipt and independent readback. The complete **32-GiB
 base root** is [accepted](evidence/2026-12-04-native-root-accepted.json) after
 full program/payload/metadata/bitmap/journal reconciliation and read-only fsck/
-native checks with unchanged full hash. Its separate three-file bootstrap
-derivative is running, not yet accepted. All proprietary bytes remain private.
+native checks with unchanged full hash. The fresh matched three-file bootstrap
+derivative also [passes full acceptance](evidence/2026-12-04-matched-root-accepted.json);
+the [coherent matched pair](evidence/2026-12-04-matched-component-set.json) is now
+privately collected, not an Odin-transport-validated installer. All proprietary
+bytes remain private.
 
 This is not iOS runtime or flash clearance. Live raw offsets/Download locks,
 available restoration/flash transport, input-use clearance and actual 27.x
@@ -2635,9 +2638,37 @@ Both native 900-second limits remain unchanged. The complete image SHA256 stays
 original inputs and the failed timeout receipt remain unchanged. Fresh accepted
 names live under `root-native-validation-03/complete`; the original first
 corrupted prefix is never reused. See [complete base-root acceptance](evidence/2026-12-04-native-root-accepted.json).
-Only now is the fixed-path bootstrap installer running on another fresh32-GiB
-copy, requiring complete original-program reconciliation and the exact five
-owned additions before that matched derivative can be accepted.
+The subsequent fixed-path bootstrap installer now passes on another fresh
+32-GiB copy: 686.03 seconds to clone/preinstall, 99.58 for complete independent
+original-program/delta readback, 35.52 fsck and 27.33 native verification.
+Exactly two owned directories and three owned files are added with the declared
+root modes/owners/link counts/inherited parent seconds. All original payloads,
+hardlinks, allocation bits and full journal still reconcile; existing catalog/
+attribute bytes change only at the declared parent counters. Complete final hash
+is `d975c29ad1fd20b407f3c840c5fa71892a53095978da04b5696d2b0c239914c8`;
+base/program/map/template/source identities are unchanged.
+See [matched-root acceptance](evidence/2026-12-04-matched-root-accepted.json).
+
+The private component collector binds that accepted root's helper/job/cache/
+kernel receipts to the actual reopened BOOT and embedded FD/loader. A changed
+kernel expectation refuses before output creation; the real pair passes and
+is collected as same-file private aliases plus a NOT-FLASH-CLEARED manifest,
+without another 32-GiB copy or redundant root rehash. Raw transfer must reconstruct
+zero ranges as well as payloads. No unverified large-root Odin archive is created.
+Current raw offsets, Download lock states and the available restoration/flash
+transport remain mandatory; no BL/PIT/repartition/modem/NV/EFS write is proposed.
+See [offline matched pair](evidence/2026-12-04-matched-component-set.json).
+
+The owner's existing Odin/exact DLLs/INI are now copied unchanged into a private
+readiness folder and opened asInvoker, with no elevation or original config
+change. Only that launched process's UI is inspected. Its informational account/
+model warning is dismissed, not treated as lock clearance or permission to remove
+accounts. A full 364-control query refuses its 300-control cap; a narrower query
+keeps that cap and reads 24 buttons/file fields/tabs/log controls instead.
+All five BL/AP/CP/CSC/USERDATA filename fields are empty; no file is selected or
+Start pressed. This proves an available interface, not a Download-mode session,
+live PIT/GPT offsets, FRP/KG state, large-root transfer format or tested recovery.
+See [existing Odin interface](evidence/2026-12-04-odin-interface-readiness.json).
 
 ### Reproducing the completed Linux host checks
 

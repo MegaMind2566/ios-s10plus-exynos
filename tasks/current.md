@@ -2,6 +2,39 @@
 
 ## Latest execution handoff
 
+- Offline matched pair is COMPLETE; only actual handset/transport gates remain.
+  Existing owner Odin now opens asInvoker from unchanged private binaries/config;
+  startup informational warning only dismissed, no account removal/licence action.
+  All5 BL/AP/CP/CSC/USERDATA file fields verified empty; Start never pressed.
+  The364-control main-UI shape refused300; narrower24-control query kept the cap.
+  Raw UI/logs stay in private `odin-transport-readiness-01`; the owned GUI remains
+  open, its PID in `launched-process.private.json`. No background shell job remains.
+  Do not call UI availability a working flash/recovery transport or lock check.
+  Next indispensable owner action: Download/Odin screen's PRODUCT NAME, OEM LOCK,
+  FRP LOCK and KG/RMM STATE, with identifiers omitted/redacted. Then continue
+  necessary live raw layout and actual transport/format checks, no Start yet.
+  Do not repeat stock audits, previous denied Android probes, or flash BOOT alone.
+  Latest evidence: `docs/evidence/2026-12-04-odin-interface-readiness.json`.
+- Matched ROOT SUCCESS01:03:03UTC, fresh `root-matched-bootstrap-01/complete/`.
+  Image `iOS27-matched-diagnostic-root-NOT-FLASH-CLEARED.img`,34359738368 bytes,
+  SHA256 `d975c29ad1fd20b407f3c840c5fa71892a53095978da04b5696d2b0c239914c8`.
+  Clone/preinstall686.03s, full raw/delta99.58s, fsck35.52s, native27.33s.
+  Exactly5 additions and all original485862 ranges/5275 chains/full bitmap/
+  journal PASS; base and all source identities unchanged. Paired collector then
+  passed real mismatched-kernel/pre-output refusal and actual positive closure.
+  Private `matched-component-set-01/complete-NOT-FLASH-CLEARED/` now contains
+  same-file `boot.img`, `userdata.img`, `matched-components.private.json`.
+  BOOT23552800 bytes SHA256 `caff165bfeaa55242a9bc1ab45b387255ce821ea63bbc675392ee68308d3f795`.
+  No extra32GiB copy, root rehash, binary upload or unverified Odin root TAR.
+  Evidence: `docs/evidence/2026-12-04-{matched-root-accepted,matched-component-set}.json`.
+  Base acceptance already committed/pushed in `01ab9dc`.
+  Only host UI readiness is now running in background through
+  `inspect-existing-odin-ui.py`: owner-existing Odin/dlls/ini copied unchanged
+  into private `odin-transport-readiness-01`, launch asInvoker, inspect only its
+  PID's controls. No file load, Start, mode change, elevation or driver change.
+  Wait for notification, not polling. Odin component pin681ca9899151...
+  Raw layout starts, Download lock states and actual restoration/flash transport
+  still block all phone writes. Keep stock/Odin inputs, no archive re-audit.
 - Complete base root ACCEPTED00:45:25UTC via `accept-native-root-readonly.py`.
   Full raw reconciliation87.48s, fsck38.95s, native37.09s; all485862 ranges,
   5275 chains,229736 files, source metadata, bitmap and full journal PASS.

@@ -5,14 +5,14 @@ Independent research toward **iOS 27 on Samsung Galaxy S10+ SM-G975F/DS**
 
 ## Status - 2026-12-04
 
-**Complete base root and matched BOOT checked; bootstrap derivative/flashing NOT READY.**
+**Complete matched root and BOOT checked; handset flashing/runtime NOT READY.**
 EFI loader and 4 MiB firmware compiled. No iOS boot reproduced; no firmware provided.
 
 The fixed **27.2 / 24B119 / iPhone12,1 / n104ap** OS, SystemOS and AppOS inputs
 are now [privately verified](docs/evidence/2026-12-03-ios27-root-input-set.json):
 **15,460,204,544 plaintext component bytes**, including full authenticated AEA
 decryption and unchanged manifest references for OS/SystemOS. The complete base
-HFS root is now accepted; the bootstrap derivative and runtime remain separate.
+HFS root and its matched bootstrap derivative are now accepted; runtime remains unverified.
 
 All **229,736 unique regular files / 21,493,446,736 logical bytes** are now
 [exported and independently rehashed](docs/evidence/2026-12-03-root-content-export-01.json)
@@ -51,8 +51,10 @@ read-only fsck. Its last native verifier timed out. The
 verifies the complete image in 40.5 seconds with all original predicates.
 The [new full read-only acceptance](docs/evidence/2026-12-04-native-root-accepted.json)
 now passes every program/payload/bitmap/journal check, fsck and uninstrumented
-native verifier with the entire 32-GiB image hash unchanged. The separate fresh
-three-file bootstrap derivative is running, not yet accepted.
+native verifier with the entire 32-GiB image hash unchanged. The
+[fresh matched bootstrap root](docs/evidence/2026-12-04-matched-root-accepted.json)
+also passes complete original-program reconciliation and the exact five additions
+(two directories, three files), fsck and native verification with unchanged final hash.
 
 The matched diagnostic-root kernel and original helper now
 [build natively and are received privately](docs/evidence/2026-12-03-matched-root-components-received.json).
@@ -61,8 +63,10 @@ pass. These components alone establish neither a complete system nor iOS runtime
 The [matched N104 loader](docs/evidence/2026-12-03-matched-efi-build.json),
 [reassembled 4-MiB FD](docs/evidence/2026-12-03-matched-firmware-assembly.json) and
 [23,552,800-byte BOOT component](docs/evidence/2026-12-03-matched-boot-component.json)
-now pass real builds/assembly and independent readback. The matching bootstrap
-derivative is still pending; this BOOT component alone is not flash-cleared.
+now pass real builds/assembly and independent readback. The
+[complete matched component pair](docs/evidence/2026-12-04-matched-component-set.json)
+is privately collected and hash-bound. This is not yet a transport-validated
+Odin installer or flash clearance; no phone write or iOS execution has occurred.
 
 The [numeric inode sidecar](docs/evidence/2026-12-03-root-inode-stats-03.json)
 now covers all **491,798 source inodes**, with every regular-file mode
@@ -112,9 +116,13 @@ proof that iOS 27 works on this handset. See the [pinned sources](SOURCES.md).
 
 ## Next step
 
-The matched BOOT component is now built and independently read back. Next:
-finish the narrow diagnostic-file derivative of the accepted base, then minimal
-live target/layout/lock/transport checks before any conditionally authorized write.
+The complete matched root and BOOT are now built and independently read back.
+Next: minimal live target/layout/Download-lock/available-transport checks and the
+actual transfer format before any conditionally authorized write.
+The [owner's existing Odin interface](docs/evidence/2026-12-04-odin-interface-readiness.json)
+now opens from unchanged private copies without elevation or a driver change.
+All five firmware fields are empty; Start was never pressed. The startup
+warning is not a Download lock-state or working-transport result.
 The earlier [baseline BOOT and TAR candidates][complete-boot] remain untouched.
 Input-use clearance remains unclaimed.
 A kernel-only package is a prerequisite experiment, not the requested iOS 27
