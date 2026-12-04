@@ -95,6 +95,7 @@ class RootDeliveryTests(unittest.TestCase):
         report["root_bootstrap"]["helper"]["sha256"] = delivery.build.INSTALLED_HELPER_SHA256
         expected = delivery.build.framebuffer_swap_identity()
         report["public_lockdown_state"] = {"linked_oids_checked": True}
+        report["bearssl_source_url"] = "https://github.com/status-im/BearSSL.git"
         with mock.patch.object(delivery.build.base, "kernel_output") as locate:
             for record in (None, {**expected, "prepared_sha256": "0"*64}):
                 if record is not None:
@@ -109,6 +110,11 @@ class RootDeliveryTests(unittest.TestCase):
                 delivery.validated_candidates(work, report, ios27_swap_record=True)
             locate.assert_not_called()
         report["public_lockdown_state"]["linked_oids_checked"] = True
+        with mock.patch.object(delivery.build.base, "kernel_output") as locate, \
+                self.assertRaisesRegex(delivery.build.base.ProbeError, "matched_bearssl_transport_mismatch"):
+            delivery.validated_candidates(work, {**report, "bearssl_source_url": "https://www.bearssl.org/git/BearSSL"},
+                                          ios27_swap_record=True)
+        locate.assert_not_called()
         helper = report["root_bootstrap"]["helper"]
         with mock.patch.object(delivery.build.base, "kernel_output",
                                return_value=(work / "fixture", report["kernel_candidate"])), \

@@ -25,6 +25,7 @@ INSTALLED_HELPER_SHA256 = "70dd6dd0f12140981f129b8be9b2a66df70de24dd91befdb915d0
 FRAMEBUFFER_SWAP_PATH = "iokit/Kernel/arm/B2LFramebuffer.cpp"
 FRAMEBUFFER_SWAP_ORIGINAL_SHA256 = "751d0682409199ee391593b475ea3358f52f63b4dff3b49b954339964a404735"
 FRAMEBUFFER_SWAP_ADAPTED_SHA256 = "1f6a39792b33caa3a4e40bd0fc1db0fc54474f073ff2ca8c62d7b4d62637b2ca"
+FRAMEBUFFER_BEARSSL_MIRROR = "https://github.com/status-im/BearSSL.git"
 
 
 def transform_lockdown_mode(source):
@@ -138,6 +139,15 @@ class PublicLockdownExperiment(RootExperiment):
 
 
 class FramebufferSwapExperiment(PublicLockdownExperiment):
+    def checkout(self, name):
+        if name != "bearssl":
+            return super().checkout(name)
+        # The runner's upstream RPC failed twice. This mirror's pinned
+        # commit and complete tree matched the official fetch byte for byte.
+        source = super().checkout(name, source_url=FRAMEBUFFER_BEARSSL_MIRROR)
+        self.report["bearssl_source_url"] = FRAMEBUFFER_BEARSSL_MIRROR
+        return source
+
     def prepare_sources(self, sources):
         receipt = super().prepare_sources(sources)
         prepared = self.output / "prepared"

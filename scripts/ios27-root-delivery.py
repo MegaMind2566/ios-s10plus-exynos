@@ -34,6 +34,8 @@ def validated_candidates(work, report, *, public_lockdown_state=False, ios27_swa
     if ("framebuffer_swap" in report) != ios27_swap_record or (
             ios27_swap_record and report["framebuffer_swap"] != build.framebuffer_swap_identity()):
         raise build.base.ProbeError("matched_framebuffer_variant_mismatch")
+    if ios27_swap_record and report.get("bearssl_source_url") != build.FRAMEBUFFER_BEARSSL_MIRROR:
+        raise build.base.ProbeError("matched_bearssl_transport_mismatch")
     kernel, metadata = build.base.kernel_output(work)
     if metadata != report.get("kernel_candidate"):
         raise build.base.ProbeError("matched_kernel_receipt_mismatch")
