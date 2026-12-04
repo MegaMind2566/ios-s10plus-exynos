@@ -2,6 +2,18 @@
 
 ## Latest execution handoff
 
+- The owner took over the requested BL/TWRP/VBMETA reflash ("faccio io") and
+  later reported USB connected in TWRP. The project did not start or observe
+  that flash. The authorized **read-only recovery ADB check passed**: one
+  USB `recovery` transport, TWRP `3.7.0_9-2` / `beyond2lte`, shell UID 0.
+  BOOT maps to `sda14` and USERDATA to `sda31`, with the prior capacities;
+  USERDATA was mounted read-write at `/data`.
+  The Windows shell client truncated an inert binary fixture at Control-Z
+  and expanded LF on output. A separate raw shell v2 loopback through the
+  existing local ADB server passed byte-exact 4 KiB and remote exit status.
+  Evidence: `docs/evidence/2026-12-04-twrp-adb-readonly.json`.
+  No mount change, partition payload access, reboot or flash was authorized
+  by this check. Full-size transfer and iOS runtime remain NOT RUN.
 - Complete-pair attempt03 **FAILED at 09:24:53 UTC** after 8 USERDATA sequence
   acknowledgements (251,658,240 bytes / 240 MiB), the same count as attempt02.
   The new observer identifies a 1-MiB `SerialStream.Write` in sequence nine:
@@ -12,11 +24,9 @@
   See `docs/evidence/2026-12-04-post-recovery-odin-transfer-failure.json`.
   The original failure logs and complete source images are retained privately.
   No recovery/pair retry, stock restore or driver change is active.
-- Authenticated TWRP ramdisk inspection finds recovery ADB and both partition
-  aliases. Live recovery ADB and full-size transfer remain NOT RUN. The
-  authorized Odin experiment is closed; another write or a transport change
-  requires a separate decision. Do not use the acknowledgement count as a
-  resume offset or send BOOT alone.
+- The authorized Odin experiment is closed. The separate ADB check was read-only.
+  A new recovery write requires explicit authorization and validation; the Odin
+  acknowledgement count is not a resume offset.
 - Owner requests one authorized TWRP + modified VBMETA flash, then the
   complete matched USERDATA + BOOT transfer via Odin. Owner separately reports
   flashing BL to regain Download after an update-error screen seen after a

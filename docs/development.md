@@ -3008,6 +3008,25 @@ USERDATA by destination readback before BOOT, and verify BOOT before reboot.
 The post-failure diagnosis used local records and the recovery archive only;
 no ADB session or further handset write was started.
 
+### Live read-only recovery ADB check
+
+The owner took over the requested reflash, then reported USB connected in
+TWRP. The project did not observe the contents of that flash. The existing
+Google-signed Windows ADB client bound one USB endpoint in `recovery`; its
+shell returned TWRP `3.7.0_9-2`, `beyond2lte`, model `Galaxy S10+`, and effective
+UID 0. The expected aliases resolve to `sda14` (BOOT, 57,671,680 bytes) and
+`sda31` (USERDATA, 119,126,622,208 bytes). The shell's mount namespace showed
+USERDATA mounted read-write at `/data`.
+
+The Windows `adb shell -T` client truncated the 4,096-byte in-memory fixture:
+the recovery counted 26 bytes, and its SHA-256 matched the exact prefix before
+the first `0x1A`. Recovery-generated LF also arrived as CRLF on the host. A
+separate byte-oriented connection to the same local ADB server selected the
+same USB recovery and used raw shell v2 to echo all 4,096 bytes exactly and
+return the expected remote exit status. See the [live read-only receipt](evidence/2026-12-04-twrp-adb-readonly.json).
+No mount was changed and no partition contents were read or written. Large
+payload transfer, independent device readback and iOS execution remain untested.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the

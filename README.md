@@ -135,10 +135,11 @@ owner's request, reuse the
 [existing stock PIT and prior live aliases/capacities](docs/evidence/2026-12-04-stock-pit-selection-and-download-info.json),
 without another live PIT session or repartitioning. Raw offsets remain unmeasured.
 The compressed root exceeds standard USTAR's member limit. The current Odin
-transfer is stopped after the second failure at eight acknowledged root sequences.
-The authenticated TWRP image includes an ADB recovery service, but a live
-recovery connection and a complete transfer via ADB are untested. A switch of
-transport or a stock restore is a separate decision; 240 MiB is not a resume offset.
+transfer stopped after the second failure at eight acknowledged root sequences.
+[Live recovery ADB](docs/evidence/2026-12-04-twrp-adb-readonly.json) now confirms
+TWRP `3.7.0_9-2`, the expected BOOT and USERDATA aliases and a byte-exact 4-KiB
+in-memory test via the local ADB server. TWRP has `/data` mounted read-write.
+A complete transfer via ADB has not been tested or authorized.
 In the earlier [Odin readiness check](docs/evidence/2026-12-04-odin-interface-readiness.json),
 the owner's existing tool opened without elevation or a driver change. The
 five firmware fields stayed empty and Start was not pressed during that check.

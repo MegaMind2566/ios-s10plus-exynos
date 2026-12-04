@@ -881,8 +881,12 @@ For the offline recovery alternative, AOSP ADB revision
 `1cf2f017d312f73b3dc53bda85ef2610e35a80e9` documents
 [non-PTY shell and OTA sideload](https://android.googlesource.com/platform/packages/modules/adb/+/1cf2f017d312f73b3dc53bda85ef2610e35a80e9/docs/user/adb.1.md)
 and [separate shell v2 streams and exit status](https://android.googlesource.com/platform/packages/modules/adb/+/1cf2f017d312f73b3dc53bda85ef2610e35a80e9/docs/dev/services.md).
-These are reference contracts. The verified TeamWin ramdisk inventory is
-specific to the packaged recovery; no live service or full-size transfer was tested.
+The same reference's [transport selection](https://android.googlesource.com/platform/packages/modules/adb/+/1cf2f017d312f73b3dc53bda85ef2610e35a80e9/client/adb_client.cpp)
+and [shell frame definitions](https://android.googlesource.com/platform/packages/modules/adb/+/1cf2f017d312f73b3dc53bda85ef2610e35a80e9/shell_protocol.h)
+guided a live, inert ADB test. On the existing Windows client, a separate
+diagnostic measured input truncation at Control-Z and output LF-to-CRLF
+expansion. The local server's raw shell v2 stream preserved all 4 KiB and the
+remote exit status. These results do not validate a full-size transfer.
 
 ## Decisions not yet made
 
