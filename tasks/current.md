@@ -2,6 +2,25 @@
 
 ## Latest execution handoff
 
+- Complete base root ACCEPTED00:45:25UTC via `accept-native-root-readonly.py`.
+  Full raw reconciliation87.48s, fsck38.95s, native37.09s; all485862 ranges,
+  5275 chains,229736 files, source metadata, bitmap and full journal PASS.
+  Complete32GiB hash `eada37269f729af17d9dc4a2add3854f7dd40b185a9f924c628d0f9e036492e1`.
+  Accepted private paths:
+  `root-native-validation-03/complete/{iOS27-native-root-NOT-FLASH-CLEARED.img,native-cnids.bin}`;
+  map SHA256 `5145a7f7045a7e225e7754dde2e1561a426be3cf922cba9c1ea24f76c92eacc7`.
+  Original failed02 receipt/image and first corrupted partial retained unchanged;
+  no writer rerun. Actual `install-matched-root-bootstrap.py` is now RUNNING in
+  background, fresh `root-matched-bootstrap-01`, not accepted. Wait, never poll.
+  Evidence: `docs/evidence/2026-12-04-native-root-accepted.json`.
+  Verifier repair already committed/pushed in `6754fae`;408 Python tests PASS.
+  Still no handset write; raw layout/Download locks/available transport gates open.
+  Prepared private `collect-matched-components.py` is NOT RUN and requires actual
+  matched-root success. It binds root/helper/job/cache/kernel to the inspected
+  real BOOT/embedded loader, then collects private hardlink aliases plus a
+  NOT-FLASH-CLEARED manifest without another32GiB copy or an unverified Odin
+  root archive. Its next negative control should refuse a mismatched kernel
+  expectation before output creation, then run the unchanged recipe on success.
 - Array-verifier validation SUCCESS00:38:37UTC: all11 old/new inert decisions/
   stdout/stderr identical; same60s instrumenter completes whole32GiB root in
   40.53s, ten large reallocations/25141248 requested bytes/0.01364s realloc.

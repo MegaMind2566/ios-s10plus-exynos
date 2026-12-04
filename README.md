@@ -5,19 +5,19 @@ Independent research toward **iOS 27 on Samsung Galaxy S10+ SM-G975F/DS**
 
 ## Status - 2026-12-04
 
-**Matched kernel, EFI/FD and BOOT checked; complete root/flashing NOT READY.**
+**Complete base root and matched BOOT checked; bootstrap derivative/flashing NOT READY.**
 EFI loader and 4 MiB firmware compiled. No iOS boot reproduced; no firmware provided.
 
 The fixed **27.2 / 24B119 / iPhone12,1 / n104ap** OS, SystemOS and AppOS inputs
 are now [privately verified](docs/evidence/2026-12-03-ios27-root-input-set.json):
 **15,460,204,544 plaintext component bytes**, including full authenticated AEA
-decryption and unchanged manifest references for OS/SystemOS. No accepted
-populated HFS root, complete matched system, iOS runtime or flash clearance exists.
+decryption and unchanged manifest references for OS/SystemOS. The complete base
+HFS root is now accepted; the bootstrap derivative and runtime remain separate.
 
 All **229,736 unique regular files / 21,493,446,736 logical bytes** are now
 [exported and independently rehashed](docs/evidence/2026-12-03-root-content-export-01.json)
-in a private local content store. This is not yet a populated HFS root:
-full metadata, journal handling and system integration remain open.
+in a private local content store. These stores now back the accepted populated
+HFS root; system integration and iOS runtime remain unverified.
 
 The [native range reader](docs/evidence/2026-12-03-hfs-data-blob-reader.json)
 now passes fatal sanitizer/error controls and independent readback of nine
@@ -25,14 +25,14 @@ selected stored values. Its [native HFS data-fork bridge](docs/evidence/2026-12-
 now writes/reopens a fresh inert host image with independent byte/fsck checks.
 The [native namespace layer](docs/evidence/2026-12-03-hfs-native-namespace.json)
 also creates directories, symlinks and genuine hardlink chains, including a
-measured writer byte-order repair. The full iOS root is still not assembled.
+measured writer byte-order repair. Complete-root acceptance is recorded below.
 The separate [ResourceFork bridge](docs/evidence/2026-12-03-hfs-resource-fork-integration.json)
 now preserves a raw fork on the same backing inode without changing ordinary data.
 The [source-attribute bridge](docs/evidence/2026-12-03-hfs-inactive-source-attributes.json)
 preserves raw compression/symlink values under explicit inactive native names.
 The [complete native root program](docs/evidence/2026-12-03-hfs-root-program.json)
-now reconciles every planned node and stored value in 76 MB; execution into an
-HFS image is the next step, not an already completed root.
+reconciles every planned node and stored value in 76 MB; the complete image
+has now passed the separate full-root checks below.
 The [native executor](docs/evidence/2026-12-03-hfs-root-writer.json) now passes
 six combined inert-image controls. The first 32-GiB format timed out and is
 retained. [Bounded host I/O batching](docs/evidence/2026-12-03-hfs-image-cache.json)
@@ -48,8 +48,11 @@ The [second full population](docs/evidence/2026-12-04-root-population-verifier-t
 has written all 517,662 nodes and passed complete independent readback plus
 read-only fsck. Its last native verifier timed out. The
 [catalog-array repair](docs/evidence/2026-12-04-hfs-verifier-array-repair.json)
-now verifies the complete image in 40.5 seconds with all original predicates;
-new full read-only acceptance is running and the root is not yet accepted.
+verifies the complete image in 40.5 seconds with all original predicates.
+The [new full read-only acceptance](docs/evidence/2026-12-04-native-root-accepted.json)
+now passes every program/payload/bitmap/journal check, fsck and uninstrumented
+native verifier with the entire 32-GiB image hash unchanged. The separate fresh
+three-file bootstrap derivative is running, not yet accepted.
 
 The matched diagnostic-root kernel and original helper now
 [build natively and are received privately](docs/evidence/2026-12-03-matched-root-components-received.json).
@@ -58,8 +61,8 @@ pass. These components alone establish neither a complete system nor iOS runtime
 The [matched N104 loader](docs/evidence/2026-12-03-matched-efi-build.json),
 [reassembled 4-MiB FD](docs/evidence/2026-12-03-matched-firmware-assembly.json) and
 [23,552,800-byte BOOT component](docs/evidence/2026-12-03-matched-boot-component.json)
-now pass real builds/assembly and independent readback. Complete-root acceptance
-is still pending; this BOOT component alone is not flash-cleared.
+now pass real builds/assembly and independent readback. The matching bootstrap
+derivative is still pending; this BOOT component alone is not flash-cleared.
 
 The [numeric inode sidecar](docs/evidence/2026-12-03-root-inode-stats-03.json)
 now covers all **491,798 source inodes**, with every regular-file mode
@@ -110,7 +113,7 @@ proof that iOS 27 works on this handset. See the [pinned sources](SOURCES.md).
 ## Next step
 
 The matched BOOT component is now built and independently read back. Next:
-resolve final base-root verification, then its narrow diagnostic-file derivative and minimal
+finish the narrow diagnostic-file derivative of the accepted base, then minimal
 live target/layout/lock/transport checks before any conditionally authorized write.
 The earlier [baseline BOOT and TAR candidates][complete-boot] remain untouched.
 Input-use clearance remains unclaimed.

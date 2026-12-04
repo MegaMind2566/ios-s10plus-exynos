@@ -2,17 +2,18 @@
 
 ## Latest continuation checkpoint
 
-The baseline kernel has now been delivered through authenticated hybrid
-encryption and rechecked locally by the real EFI parser under fatal ASan/UBSan.
-A **23,552,376-byte complete BOOT** and private TAR candidates were built and
-independently read back. The temporary ciphertext artifact was then removed.
-See [delivery](evidence/2026-12-02-kernel-delivery-01.json),
-[actual packaging](evidence/2026-12-02-complete-boot.md) and
-[owner-supplied stock recovery inputs](evidence/2026-12-02-stock-recovery-reference.md).
+The actual matched kernel/helper, N104 EFI/FD and **23,552,800-byte BOOT**
+now pass compilation/receipt and independent readback. The complete **32-GiB
+base root** is [accepted](evidence/2026-12-04-native-root-accepted.json) after
+full program/payload/metadata/bitmap/journal reconciliation and read-only fsck/
+native checks with unchanged full hash. Its separate three-file bootstrap
+derivative is running, not yet accepted. All proprietary bytes remain private.
 
-This is still the **kernel-only baseline**, not iOS 27. Live target/layout,
-verified recovery transport, input-use clearance and actual 27.x userspace/ABI/
-runtime remain open. No phone writes or driver changes have occurred.
+This is not iOS runtime or flash clearance. Live raw offsets/Download locks,
+available restoration/flash transport, input-use clearance and actual 27.x
+userspace/ABI/runtime remain open. The existing
+[stock recovery inputs](evidence/2026-12-02-stock-recovery-reference.md) are reused
+without another archive audit; no phone write or driver change has occurred.
 
 ## Initial audit verdict (before the later builds)
 
@@ -2626,6 +2627,17 @@ every input hash is unchanged. The new acceptance run keeps the original
 900-second native limits and reruns the full raw/fsck/uninstrumented validation
 read-only before any accepted name. See
 [source/measurement/control evidence](evidence/2026-12-04-hfs-verifier-array-repair.json).
+
+The new entirely read-only acceptance now succeeds: complete reconciliation in
+87.48 seconds, fsck in 38.95 and uninstrumented native verification in 37.09.
+Both native 900-second limits remain unchanged. The complete image SHA256 stays
+`eada37269f729af17d9dc4a2add3854f7dd40b185a9f924c628d0f9e036492e1`;
+original inputs and the failed timeout receipt remain unchanged. Fresh accepted
+names live under `root-native-validation-03/complete`; the original first
+corrupted prefix is never reused. See [complete base-root acceptance](evidence/2026-12-04-native-root-accepted.json).
+Only now is the fixed-path bootstrap installer running on another fresh32-GiB
+copy, requiring complete original-program reconciliation and the exact five
+owned additions before that matched derivative can be accepted.
 
 ### Reproducing the completed Linux host checks
 
