@@ -19,6 +19,7 @@ parent = load("root_guarded_build", "ios27-spawn-build.py")
 base = parent.base
 profile = load("root_source_profile", "prepare-ios27-root.py")
 diagnostic = load("root_diagnostic_build", "ios27-diagnostic-build.py")
+ufs = load("root_ufs_read_sync", "ios27-ufs-read-sync.py")
 LOCKDOWN_SOURCE_SHA256 = "9c04766eec41ae0ee8749ab698d605604f600ccb37f6d181e2d673f3fba04dcf"
 INSTALLED_HELPER_BYTES = 69200
 INSTALLED_HELPER_SHA256 = "70dd6dd0f12140981f129b8be9b2a66df70de24dd91befdb915d0ed3f83a6c7e"
@@ -429,8 +430,39 @@ class SoftwareEdrExperiment(HfsAttributesExperiment):
         self.report["kernel_build"] = "BUILT_LOADER_PARSE_CHECKED"
 
 
+def ufs_read_sync_identity():
+    return {"original_sha256": ufs.SOURCE_SHA256, "prepared_sha256": ufs.PREPARED_SHA256}
+
+
+class UfsReadSyncExperiment(SoftwareEdrExperiment):
+    def prepare_sources(self, sources):
+        receipt = super().prepare_sources(sources)
+        prepared = self.output / "prepared"
+        relative = "bsd/dev/" + ufs.SOURCE_NAME
+        path = prepared / "xnu" / relative
+        if not path.is_file() or path.resolve() != path:
+            raise base.ProbeError("ufs_transport_source_file_refused")
+        try:
+            updated = ufs.adapt(path.read_bytes())
+        except ValueError as error:
+            raise base.ProbeError(str(error)) from None
+        receipt["status"] = "ADAPTING_IOS27_UFS_READ_SYNC"
+        profile.base.write_receipt(prepared, receipt)
+        path.write_bytes(updated)
+        if hashlib.sha256(path.read_bytes()).hexdigest() != ufs.PREPARED_SHA256:
+            raise base.ProbeError("ufs_transport_source_write_mismatch")
+        receipt["profile_files"][relative] = ufs.PREPARED_SHA256
+        receipt["ufs_read_sync"] = ufs_read_sync_identity()
+        receipt["status"] = "PREPARED"
+        profile.base.write_receipt(prepared, receipt)
+        self.report["ufs_read_sync"] = receipt["ufs_read_sync"]
+        return receipt
+
+
 def experiment_for(*, public_lockdown_state=False, ios27_swap_record=False, ios27_hfs_attributes=False,
-                   ios27_software_edr=False):
+                   ios27_software_edr=False, ios27_ufs_read_sync=False):
+    if ios27_ufs_read_sync:
+        return UfsReadSyncExperiment
     if ios27_software_edr:
         return SoftwareEdrExperiment
     if ios27_hfs_attributes:
@@ -447,12 +479,14 @@ def main(argv=None):
     parser.add_argument("--ios27-swap-record", action="store_true")
     parser.add_argument("--ios27-hfs-attributes", action="store_true")
     parser.add_argument("--ios27-software-edr", action="store_true")
+    parser.add_argument("--ios27-ufs-read-sync", action="store_true")
     try:
         args = parser.parse_args(argv)
         experiment = experiment_for(public_lockdown_state=args.public_lockdown_state,
                                     ios27_swap_record=args.ios27_swap_record,
                                     ios27_hfs_attributes=args.ios27_hfs_attributes,
-                                    ios27_software_edr=args.ios27_software_edr)
+                                    ios27_software_edr=args.ios27_software_edr,
+                                    ios27_ufs_read_sync=args.ios27_ufs_read_sync)
         report = base.collect(args.output, experiment)
     except (base.ProbeError, OSError, ValueError):
         report = {"status": "FAILED", "error": "root_build_refused", "kernel_build": "NOT_RUN"}

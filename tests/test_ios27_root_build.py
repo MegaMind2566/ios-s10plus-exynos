@@ -204,5 +204,37 @@ class SoftwareEdrBuildTests(unittest.TestCase):
             build.transform_software_edr_source(path, expected.encode())
 
 
+class UfsReadSyncBuildTests(unittest.TestCase):
+    def test_selects_the_cumulative_variant_only_on_request(self):
+        variant = build.experiment_for(ios27_ufs_read_sync=True)
+        self.assertIs(variant, build.UfsReadSyncExperiment)
+        self.assertTrue(issubclass(variant, build.SoftwareEdrExperiment))
+        self.assertIs(build.experiment_for(ios27_software_edr=True), build.SoftwareEdrExperiment)
+
+    def test_prepared_receipt_requires_verified_transport_bytes(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "out") as temporary:
+            output = Path(temporary).resolve()
+            name = "bsd/dev/b2l_ufs_transport.c"
+            source = output / "prepared/xnu" / name
+            source.parent.mkdir(parents=True)
+            source.write_bytes(b"synthetic transport")
+            receipt = {"status": "PREPARED", "profile_files": {}, "patch_count": 59}
+            experiment = build.UfsReadSyncExperiment(output)
+            with mock.patch.object(build.SoftwareEdrExperiment, "prepare_sources", return_value=receipt):
+                with self.assertRaisesRegex(build.base.ProbeError, "unexpected UFS transport source"):
+                    experiment.prepare_sources({})
+                self.assertEqual(source.read_bytes(), b"synthetic transport")
+                self.assertNotIn("ufs_read_sync", experiment.report)
+                candidate = b"synthetic transformed transport"
+                with mock.patch.object(build.ufs, "adapt", return_value=candidate), \
+                        mock.patch.object(build.ufs, "PREPARED_SHA256", hashlib.sha256(candidate).hexdigest()):
+                    prepared = experiment.prepare_sources({})
+                self.assertEqual(source.read_bytes(), candidate)
+                self.assertEqual(prepared["profile_files"][name], hashlib.sha256(candidate).hexdigest())
+                self.assertEqual(prepared["ufs_read_sync"], experiment.report["ufs_read_sync"])
+                self.assertEqual(prepared["status"], "PREPARED")
+                self.assertEqual(prepared["patch_count"], 59)
+
+
 if __name__ == "__main__":
     unittest.main()
