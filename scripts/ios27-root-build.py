@@ -90,6 +90,48 @@ HFS_ATTRIBUTE_PREPARED_SHA256 = {
     "bsd/kern/bsd_init.c": "7fd5b62455174ec6b50d97ad67861bce3a5082e035c57468acd63a5d0fc69356",
     FRAMEBUFFER_SWAP_PATH: "a349218b614b337f808ee6f5cc9fa6923e31d954bd0a17fd7614bd8acf6ff17e",
 }
+SOFTWARE_EDR_CACHE_SHA256 = "59ea527533555bbc4cc8c0c9e6f20cd337b0ad4edb931940f714ed7bcfbc40cf"
+BOOTSTRAP_PIN_HEADER = "bsd/kern/b2l-ios27-bootstrap-pins.h"
+SPAWN_DIAGNOSTIC_HEADER = "bsd/kern/b2l-ios27-spawn-diagnostics.h"
+DIAG_GATE = """/* TUNABLES runs before userspace. Keep the original early boot query. */
+static int b2l_diag_boot_state;
+
+static bool
+b2l_diag_boot_requested(void)
+{
+    int requested = 0;
+    PE_parse_boot_argn("b2l_diag", &requested, sizeof(requested));
+    return requested == 1;
+}
+
+static void
+b2l_diag_init(void)
+{
+    __atomic_store_n(&b2l_diag_boot_state, b2l_diag_boot_requested() ? 1 : -1, __ATOMIC_RELAXED);
+}
+#ifndef B2L_DIAG_HOST_TEST
+STARTUP(TUNABLES, STARTUP_RANK_MIDDLE, b2l_diag_init);
+#endif
+
+static bool
+b2l_diag_enabled(void)
+{
+    int state = __atomic_load_n(&b2l_diag_boot_state, __ATOMIC_RELAXED);
+    return state == 0 ? b2l_diag_boot_requested() : state > 0;
+}
+
+"""
+SOFTWARE_EDR_INPUTS = {
+    BOOTSTRAP_PIN_HEADER: "59176ca36286d67ef47d203a918443b7f32ce06831da789c267314bbc6ab3c73",
+    "bsd/kern/b2l_diag.c": "0425cf8bd915f243cd66cce94e44ae9c9f8738965d148839e7489e764f0c709a",
+    "bsd/kern/kern_exec.c": "321d817dbb6b851f6b9bf71d9c9ca9d41a9a4b30b30c16366eb941415f475acd",
+}
+SOFTWARE_EDR_PREPARED_SHA256 = {
+    BOOTSTRAP_PIN_HEADER: "eba0d710488efba894203d5c530fac60d9ab54ca3baac1dee4e760d21ef4acbc",
+    "bsd/kern/b2l_diag.c": "1ea027e8b4a9d81a4a9e660f508b91936682581f46ed8ea079d867412de2939f",
+    "bsd/kern/kern_exec.c": "2a00a4444c46ac12d5abde6e67992f8698b6a208c1c890ae88ec42bc583930ea",
+    SPAWN_DIAGNOSTIC_HEADER: "4e364cf0286f7b04ff4396cbdf6c836070f2eda1db8b36c078dbe572503defee",
+}
 
 
 def transform_lockdown_mode(source):
@@ -147,7 +189,56 @@ def transform_hfs_attribute_source(relative, source):
 def hfs_attributes_identity(*, linked=False):
     return {"extended_volume_attribute_bits": 0x50,
             "prepared_files": HFS_ATTRIBUTE_PREPARED_SHA256.copy(),
-            "linked_startup_markers_checked": linked}
+             "linked_startup_markers_checked": linked}
+
+
+def transform_software_edr_source(relative, source):
+    text = profile.source_text(source, SOFTWARE_EDR_INPUTS[relative])
+    if relative == BOOTSTRAP_PIN_HEADER:
+        return profile.replace_once(text, profile.digest_array(profile.CACHE_SHA256),
+                                    profile.digest_array(SOFTWARE_EDR_CACHE_SHA256)).encode()
+    if relative == "bsd/kern/b2l_diag.c":
+        anchor = '    int requested=0;PE_parse_boot_argn("b2l_diag",&requested,sizeof(requested));'
+        text = profile.replace_once(text, "#include <kern/clock.h>\n",
+                                    "#include <kern/clock.h>\n#include <kern/startup.h>\n")
+        text = profile.replace_once(text, anchor + "\n    return requested==1?r:-1;",
+                                    "    return b2l_diag_enabled()?r:-1;")
+        profile.check(text.count(anchor + "\n    if(requested!=1)return;") == 2,
+                      "diagnostic_boot_gate_anchor_mismatch")
+        text = text.replace(anchor + "\n    if(requested!=1)return;", "    if(!b2l_diag_enabled())return;")
+        text = profile.replace_once(text, anchor + "if(requested!=1)return;", "    if(!b2l_diag_enabled())return;")
+        return profile.replace_once(text, "static int progress_role(void)\n",
+                                    DIAG_GATE + "static int progress_role(void)\n").encode()
+
+    start = "\nint\nposix_spawn(proc_t ap,"
+    stop = "\n/*\n * proc_exec_switch_task\n"
+    profile.check(text.count(start) == text.count(stop) == 1, "spawn_diagnostic_boundary_mismatch")
+    prefix, region = text.split(start)
+    spawn, suffix = region.split(stop)
+    spawn = profile.replace_once(spawn, "\t} *__spawn_data;\n", """\t} *__spawn_data;
+#if defined(ARM64_BOARD_CONFIG_B2L)
+\tconst struct b2l_ios27_spawn_sample probe = b2l_ios27_spawn_begin(uap->path);
+\tbool image_attempted = false;
+#endif
+""")
+    spawn = profile.replace_once(spawn, "\terror = exec_activate_image(imgp);\n",
+                                 "#if defined(ARM64_BOARD_CONFIG_B2L)\n\timage_attempted = true;\n#endif\n"
+                                 "\terror = exec_activate_image(imgp);\n")
+    spawn = profile.replace_once(spawn, "\tassert(spawn_no_exec || exec_failure_reason == NULL);\n",
+                                 "\tassert(spawn_no_exec || exec_failure_reason == NULL);\n"
+                                 "#if defined(ARM64_BOARD_CONFIG_B2L)\n"
+                                 "\tb2l_ios27_spawn_end(probe, error, image_attempted, exec_done);\n"
+                                 "#endif\n")
+    prefix = profile.replace_once(prefix, "#include <pexpert/device_tree.h>\n",
+                                  '#include <pexpert/device_tree.h>\n'
+                                  '#if defined(ARM64_BOARD_CONFIG_B2L)\n#include <mach/mach_time.h>\n'
+                                  '#include "b2l-ios27-spawn-diagnostics.h"\n#endif\n')
+    return (prefix + start + spawn + stop + suffix).encode()
+
+
+def software_edr_identity(*, linked=False):
+    return {"cache_sha256": SOFTWARE_EDR_CACHE_SHA256, "prepared_files": SOFTWARE_EDR_PREPARED_SHA256.copy(),
+            "linked_cache_pin_and_spawn_markers_checked": linked}
 
 
 class RootExperiment(parent.SpawnExperiment):
@@ -292,7 +383,56 @@ class HfsAttributesExperiment(FramebufferSwapExperiment):
         self.report["kernel_build"] = "BUILT_LOADER_PARSE_CHECKED"
 
 
-def experiment_for(*, public_lockdown_state=False, ios27_swap_record=False, ios27_hfs_attributes=False):
+class SoftwareEdrExperiment(HfsAttributesExperiment):
+    def prepare_sources(self, sources):
+        receipt = super().prepare_sources(sources)
+        prepared = self.output / "prepared"
+        kernel = prepared / "xnu"
+        try:
+            updates = {}
+            for name in SOFTWARE_EDR_INPUTS:
+                path = kernel / name
+                profile.check(path.is_file() and path.resolve() == path, "software_edr_source_file_refused")
+                updates[name] = transform_software_edr_source(name, path.read_bytes())
+            target = kernel / SPAWN_DIAGNOSTIC_HEADER
+            profile.check(not target.exists() and not target.is_symlink(), "spawn_diagnostic_header_exists")
+            updates[SPAWN_DIAGNOSTIC_HEADER] = (ROOT / "scripts" / target.name).read_bytes()
+            profile.check({name: hashlib.sha256(data).hexdigest() for name, data in updates.items()}
+                          == SOFTWARE_EDR_PREPARED_SHA256, "software_edr_host_identity_mismatch")
+        except profile.RootProfileError as error:
+            raise base.ProbeError(str(error)) from None
+
+        receipt["status"] = "ADAPTING_IOS27_SOFTWARE_EDR"
+        profile.base.write_receipt(prepared, receipt)
+        for name, data in updates.items():
+            path = kernel / name
+            with path.open("xb" if name == SPAWN_DIAGNOSTIC_HEADER else "wb") as target:
+                target.write(data)
+            if path.read_bytes() != data:
+                raise base.ProbeError("software_edr_source_write_mismatch")
+        receipt["profile_files"].update(SOFTWARE_EDR_PREPARED_SHA256)
+        receipt["root_bootstrap"]["cache_sha256"] = SOFTWARE_EDR_CACHE_SHA256
+        receipt["software_edr"] = software_edr_identity()
+        receipt["status"] = "PREPARED"
+        profile.base.write_receipt(prepared, receipt)
+        self.report["software_edr"] = receipt["software_edr"]
+        return receipt
+
+    def compile(self, preflight):
+        super().compile(preflight)
+        self.report.update(kernel_build="MAKE_SUCCEEDED_INSPECTION_PENDING", phase="software_edr_linked_inspect")
+        data = (self.output / self.report["kernel_candidate"]["path"]).read_bytes()
+        if (bytes.fromhex(SOFTWARE_EDR_CACHE_SHA256) not in data or bytes.fromhex(profile.CACHE_SHA256) in data
+                or not all(b"B2L IOS27 SPAWN: phase=" + phase in data for phase in (b"entry ", b"return "))):
+            raise base.ProbeError("software_edr_linked_cache_pin_or_spawn_markers_refused")
+        self.report["software_edr"] = software_edr_identity(linked=True)
+        self.report["kernel_build"] = "BUILT_LOADER_PARSE_CHECKED"
+
+
+def experiment_for(*, public_lockdown_state=False, ios27_swap_record=False, ios27_hfs_attributes=False,
+                   ios27_software_edr=False):
+    if ios27_software_edr:
+        return SoftwareEdrExperiment
     if ios27_hfs_attributes:
         return HfsAttributesExperiment
     if ios27_swap_record:
@@ -306,11 +446,13 @@ def main(argv=None):
     parser.add_argument("--public-lockdown-state", action="store_true")
     parser.add_argument("--ios27-swap-record", action="store_true")
     parser.add_argument("--ios27-hfs-attributes", action="store_true")
+    parser.add_argument("--ios27-software-edr", action="store_true")
     try:
         args = parser.parse_args(argv)
         experiment = experiment_for(public_lockdown_state=args.public_lockdown_state,
                                     ios27_swap_record=args.ios27_swap_record,
-                                    ios27_hfs_attributes=args.ios27_hfs_attributes)
+                                    ios27_hfs_attributes=args.ios27_hfs_attributes,
+                                    ios27_software_edr=args.ios27_software_edr)
         report = base.collect(args.output, experiment)
     except (base.ProbeError, OSError, ValueError):
         report = {"status": "FAILED", "error": "root_build_refused", "kernel_build": "NOT_RUN"}

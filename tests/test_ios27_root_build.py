@@ -186,5 +186,23 @@ class HfsAttributesBuildTests(unittest.TestCase):
             build.transform_hfs_attribute_source(relative, source)
 
 
+class SoftwareEdrBuildTests(unittest.TestCase):
+    def test_selects_an_explicit_derivative_of_hfs_attributes(self):
+        variant = build.experiment_for(ios27_software_edr=True)
+        self.assertIs(variant, build.SoftwareEdrExperiment)
+        self.assertTrue(issubclass(variant, build.HfsAttributesExperiment))
+        self.assertIs(build.experiment_for(ios27_hfs_attributes=True), build.HfsAttributesExperiment)
+        self.assertNotEqual(build.SOFTWARE_EDR_CACHE_SHA256, build.profile.CACHE_SHA256)
+
+    def test_cache_pin_edit_replaces_only_the_digest_and_refuses_a_second_input(self):
+        path = "bsd/kern/b2l-ios27-bootstrap-pins.h"
+        original = build.profile.pin_header(build.INSTALLED_HELPER_BYTES, build.INSTALLED_HELPER_SHA256)
+        expected = original.replace(build.profile.digest_array(build.profile.CACHE_SHA256),
+                                    build.profile.digest_array(build.SOFTWARE_EDR_CACHE_SHA256))
+        self.assertEqual(build.transform_software_edr_source(path, original.encode()), expected.encode())
+        with self.assertRaisesRegex(build.profile.RootProfileError, "source_identity_mismatch"):
+            build.transform_software_edr_source(path, expected.encode())
+
+
 if __name__ == "__main__":
     unittest.main()

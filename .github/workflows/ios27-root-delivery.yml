@@ -22,6 +22,11 @@
           "description": "Advertise the existing HFS file identities to 24B119 and record startup timing; includes both prior fixes",
           "type": "boolean",
           "default": false
+        },
+        "ios27_software_edr": {
+          "description": "Use the pinned CPU-only EDR cache and record selected native spawn boundaries; includes HFS attributes",
+          "type": "boolean",
+          "default": false
         }
       }
     }
@@ -60,7 +65,7 @@
         },
         {
           "name": "Build, validate and encrypt matched components",
-          "run": "python3 scripts/ios27-root-delivery.py --output out/ios27-root-delivery-01 ${{ inputs.public_lockdown_state && '--public-lockdown-state' || '' }} ${{ inputs.ios27_swap_record && '--ios27-swap-record' || '' }} ${{ inputs.ios27_hfs_attributes && '--ios27-hfs-attributes' || '' }}",
+          "run": "python3 scripts/ios27-root-delivery.py --output out/ios27-root-delivery-01 ${{ inputs.public_lockdown_state && '--public-lockdown-state' || '' }} ${{ inputs.ios27_swap_record && '--ios27-swap-record' || '' }} ${{ inputs.ios27_hfs_attributes && '--ios27-hfs-attributes' || '' }} ${{ inputs.ios27_software_edr && '--ios27-software-edr' || '' }}",
           "env": {"AGE_RECIPIENT": "${{ inputs.recipient }}"},
           "timeout-minutes": 40
         },
