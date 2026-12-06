@@ -7,7 +7,12 @@ Reference (authoritative, treated as the "docs"): HakiOS
 `oosexgang/hakios-xnu-kernel` @ `e72c3edd61e1fde30a1588fabdfb6c00b97b861e`.
 Status: **design only; no code yet.** Blueprint for implementing the UI path.
 
-## 1. Why the current port shows no UI (confirmed root cause)
+**Later evidence:** Fase 0a was built separately and was not on the handset.
+The [two matched boots](2026-12-06-ios27-dvfs-runtime.md) both delivered a
+main-display layout. The symptom counts below came from a multi-boot decode;
+the proposed causes and HakiOS comparisons are hypotheses for this Galaxy.
+
+## 1. Why the current port might show no UI (pre-flash hypotheses)
 
 Our b2l port runs the **stock** iOS userland with code-sign bypass + a launchd
 launch cache (patches `0004/0007/0012/0019/0058`, persona `0026`), but injects

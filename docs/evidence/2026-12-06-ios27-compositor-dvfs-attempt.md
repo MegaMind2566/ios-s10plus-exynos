@@ -5,6 +5,11 @@ Status: **built/wired; not yet flashed or runtime-verified.** This record
 documents the design, the evidence that reframed it, and the decision to flash
 anyway for empirical confirmation.
 
+**Post-flash correction:** the 245,617-row decode below spans three boots.
+The [per-boot runtime comparison](2026-12-06-ios27-dvfs-runtime.md) replaces
+the aggregate interpretation: the immediate control and DVFS boot both
+delivered a main-display layout. The cause of the missing Setup UI is open.
+
 ## 1. What the previous boot showed (Attempt 1, software-render stand-in)
 
 The `feat/ios27-software-render` kernel (bare `IOAcceleratorES` named `sgx`

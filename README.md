@@ -13,9 +13,15 @@ in this port: its loader fixes `cs_enforcement_disable=1`. Space is the other
 blocker, at 2.40 GiB free against about 70 GiB needed. No iOS 26 image was
 flashed to this Galaxy.
 
-**The first iOS 27.2 frame reached the Galaxy S10+ panel at 10 min 13 s.
-At 1 h 14 min 49 s, native Setup was still not running.** The
-[latest read-only TWRP capture](docs/evidence/2026-12-06-ios27-n104-product-runtime.md)
+**The [iOS 27.2 DVFS boot](docs/evidence/2026-12-06-ios27-dvfs-runtime.md)
+reached first physical scanout at 5 min 0.118 s**, down from 7 min 0.434 s
+on the immediately preceding software-render boot. Both delivered a 720 × 1520
+main-display layout. Setup still had no PID at the last DVFS sample (7 min
+17.236 s); no usable “Hello” screen has been observed.
+
+On the earlier N104 product-ID boot, first scanout took 10 min 13 s.
+At 1 h 14 min 49 s, native Setup was still not running. The
+[read-only TWRP capture](docs/evidence/2026-12-06-ios27-n104-product-runtime.md)
 binds 181,896 events to the installed N104 product-ID correction. All eight
 null-product faults from the [preceding UFS boot](docs/evidence/2026-12-05-ios27-ufs-read-sync-runtime.md)
 are absent from the new traces, including the same time window and processes.

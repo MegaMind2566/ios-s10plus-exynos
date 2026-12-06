@@ -1013,14 +1013,13 @@ OPPs come from the 9820's own device tree,
 `acpm-ipc-channel`, `cal_id` CPUCL0/1/2). The driver asks ACPM for the top row
 once at the end of SMP bring-up; every loop is bounded and every SRAM offset
 range-checked, so a layout mismatch changes no clock rather than blocking boot.
-This is other authors' protocol evidence (Exynos 990 and a sibling 9820 board),
-adapted but not reproduced on the S10+: whether ACPM accepts the request on this
-handset is unverified until a measured boot. HakiOS's own `gpu=0` record
+This is other authors' protocol evidence (Exynos 990 and a sibling 9820 board).
+The [S10+ runtime comparison](docs/evidence/2026-12-06-ios27-dvfs-runtime.md)
+now records all three ACPM replies; the resulting clocks were not measured.
+HakiOS's own `gpu=0` record
 ([`darwin26-boot.md`](https://github.com/oosexgang/hakios-xnu-kernel)) further
-shows that software-rendered 24B119 UI needs a userland injection framework
-(watchdog disable, display-completion and wallpaper hooks, a daemon-level EDR
-drop, `kern.exec_inject` sizing), not a kernel-only accelerator stand-in; that
-framework is not present in this port. See
+describes their software-rendered 24B119 UI on different hardware. Its
+changes do not establish which requirement prevents Setup on this handset. See
 [2026-12-06-ios27-compositor-dvfs-attempt.md](docs/evidence/2026-12-06-ios27-compositor-dvfs-attempt.md).
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party
