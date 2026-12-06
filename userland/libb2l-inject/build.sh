@@ -11,7 +11,7 @@ cd "$(dirname "$0")"
 
 OUT=${OUT:-libb2l-inject.dylib}
 SDK=$(xcrun --sdk iphoneos --show-sdk-path)
-INSTALL_NAME=/usr/lib/libb2l-inject.dylib
+INSTALL_NAME=/usr/local/libexec/libb2l-inject.dylib
 
 # Chained fixups (DYLD_CHAINED_PTR_64) so dyld's arm64e loader accepts it.
 xcrun --sdk iphoneos clang \

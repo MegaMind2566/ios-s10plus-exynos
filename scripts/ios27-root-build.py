@@ -377,8 +377,8 @@ def dvfs_identity(*, linked=False):
 # software-EDR-prepared kern_exec.c (no later transform touches that file).
 EXEC_INJECT_PATH = "bsd/kern/kern_exec.c"
 EXEC_INJECT_INPUT_SHA256 = "2a00a4444c46ac12d5abde6e67992f8698b6a208c1c890ae88ec42bc583930ea"
-EXEC_INJECT_PREPARED_SHA256 = "22a1c37791e1488e6048fe45609435116259154c59765ad7455796da25b4484d"
-EXEC_INJECT_DYLIB_PATH = "/usr/lib/libb2l-inject.dylib"
+EXEC_INJECT_PREPARED_SHA256 = "15a43a8ec940ff7edd799adb19ab0eb80e76df876b20f51d88e7bba1adf18ab9"
+EXEC_INJECT_DYLIB_PATH = "/usr/local/libexec/libb2l-inject.dylib"
 EXEC_INJECT_MARKER = b"B2L INJECT: DYLD_INSERT_LIBRARIES set for"
 EXEC_INJECT_FUNC = """/* B2L Fase 0a UI spike: insert our software-render bring-up library into
  * backboardd at exec. Modelled exactly on b2l_exec_graphics_diag above: the
@@ -389,7 +389,7 @@ EXEC_INJECT_FUNC = """/* B2L Fase 0a UI spike: insert our software-render bring-
 static int
 b2l_exec_inject(struct image_params *imgp, int pointer_size)
 {
-	static const char setting[] = "DYLD_INSERT_LIBRARIES=/usr/lib/libb2l-inject.dylib";
+	static const char setting[] = "DYLD_INSERT_LIBRARIES=/usr/local/libexec/libb2l-inject.dylib";
 	static const char key[] = "DYLD_INSERT_LIBRARIES=";
 	int enabled = 0;
 	if (!PE_parse_boot_argn("b2l_inject", &enabled, sizeof(enabled)) || enabled != 1 ||

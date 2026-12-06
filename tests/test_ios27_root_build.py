@@ -269,7 +269,7 @@ class UfsReadSyncBuildTests(unittest.TestCase):
         # insert variable once, reusing the port's own checked env-string copier.
         self.assertIn('PE_parse_boot_argn("b2l_inject"', build.EXEC_INJECT_FUNC)
         self.assertIn('strcmp(path, "/usr/libexec/backboardd")', build.EXEC_INJECT_FUNC)
-        self.assertIn("DYLD_INSERT_LIBRARIES=/usr/lib/libb2l-inject.dylib", build.EXEC_INJECT_FUNC)
+        self.assertIn("DYLD_INSERT_LIBRARIES=/usr/local/libexec/libb2l-inject.dylib", build.EXEC_INJECT_FUNC)
         self.assertIn("exec_add_user_string(imgp, CAST_USER_ADDR_T(setting)", build.EXEC_INJECT_FUNC)
         # It is called right after the port's graphics-diag hook in kern_exec.c.
         self.assertIn("b2l_exec_graphics_diag(imgp, new_ptr_size);", build.EXEC_INJECT_CALL_REPLACEMENT)

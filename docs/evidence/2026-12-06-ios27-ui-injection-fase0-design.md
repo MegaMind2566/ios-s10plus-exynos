@@ -118,6 +118,37 @@ stock iOS root stays private, never in Git/releases.
 - Delivery/workflow: thread the new flag through `ios27-root-delivery.py` and
   the CI workflow, as done for `--ios27-compositor-dvfs`.
 
+## 5a. This matches the port's own design (docs/0101)
+
+The port already designed exactly this mechanism and built the userspace side,
+then gated activation. `docs/0101-runtime-compat-review.md` (port @ 9c6bae4):
+
+- "Publish two owned, versioned libraries under `/usr/local/libexec`, using the
+  existing root-owned, no-follow, sync-before-publication mechanism. Load them
+  through an exact-path `DYLD_INSERT_LIBRARIES` addition." — the same mechanism
+  as our `b2l_exec_inject`, targeting the same processes (backboardd,
+  SpringBoard, Preferences, iconservicesagent, installd).
+- The port ships the compat dylib sources (`userspace/graphics-compat.m`,
+  `userspace/hfs-install-compat.m`, `userspace/b2l-runtime-mode.h`) built for
+  the iOS arm64e ABI, plus a publisher for owned libraries. But the kernel-side
+  `DYLD_INSERT_LIBRARIES` addition itself is only *proposed* there, not present
+  in the pinned source — which is exactly the gap `b2l_exec_inject` fills.
+
+**Consequences for Fase 0a (corrections to §3/§5):**
+- Publish the payload at **`/usr/local/libexec/libb2l-inject.dylib`** (the
+  port's convention), via the port's existing owned-library publisher, instead
+  of placing it ad hoc at `/usr/lib`. The baked kernel path is updated to match.
+- Prefer **reusing the port's arm64e userspace build + publisher** (the same that
+  builds/publishes `graphics-compat.m`) over a parallel toolchain, so the
+  payload is built and placed the way the port already proves.
+- **Approval gate (important).** 0101 records that "automatic approval review
+  rejected privileged process injection"; activation "requires explicit approval
+  of this mechanism, not just the desired outcome", because it is "persistent
+  code running inside privileged services and UI processes." On this device the
+  owner has explicitly directed Fase 0a, which is that approval; it is recorded
+  here for provenance. Rollback remains the verified BOOT backup: without the
+  boot-arg `b2l_inject=1` and the published library, nothing is inserted.
+
 ## 6. Honest assessment
 
 Feasible and well-grounded: we replicate a recipe proven on the exact 24B119

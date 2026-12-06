@@ -35,8 +35,10 @@ set the Mach-O cpu subtype to **arm64e** (`0x80000002`), then `ldid -S`.
 ```
 
 See `build.sh` for the exact commands. The output must be placed at
-`/usr/lib/libb2l-inject.dylib` in the flashed root image (the path baked into
-the kernel hook).
+`/usr/local/libexec/libb2l-inject.dylib` in the flashed root image (the path
+baked into the kernel hook), using the port's existing owned-library publisher
+(root-owned, no-follow, sync-before-publication), as proposed for the port's own
+compat dylibs in `docs/0101-runtime-compat-review.md`.
 
 ## Not yet wired
 
