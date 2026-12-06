@@ -32,6 +32,11 @@
           "description": "Limit UFS cache maintenance to the transferred span for block reads; includes the software EDR variant",
           "type": "boolean",
           "default": false
+        },
+        "ios27_software_render": {
+          "description": "Publish a bare graphics-accelerator stand-in so 24B119 CoreAnimation composites in software (no GPU); includes the UFS read-sync chain",
+          "type": "boolean",
+          "default": false
         }
       }
     }
@@ -70,7 +75,7 @@
         },
         {
           "name": "Build, validate and encrypt matched components",
-          "run": "python3 scripts/ios27-root-delivery.py --output out/ios27-root-delivery-01 ${{ inputs.public_lockdown_state && '--public-lockdown-state' || '' }} ${{ inputs.ios27_swap_record && '--ios27-swap-record' || '' }} ${{ inputs.ios27_hfs_attributes && '--ios27-hfs-attributes' || '' }} ${{ inputs.ios27_software_edr && '--ios27-software-edr' || '' }} ${{ inputs.ios27_ufs_read_sync && '--ios27-ufs-read-sync' || '' }}",
+          "run": "python3 scripts/ios27-root-delivery.py --output out/ios27-root-delivery-01 ${{ inputs.public_lockdown_state && '--public-lockdown-state' || '' }} ${{ inputs.ios27_swap_record && '--ios27-swap-record' || '' }} ${{ inputs.ios27_hfs_attributes && '--ios27-hfs-attributes' || '' }} ${{ inputs.ios27_software_edr && '--ios27-software-edr' || '' }} ${{ inputs.ios27_ufs_read_sync && '--ios27-ufs-read-sync' || '' }} ${{ inputs.ios27_software_render && '--ios27-software-render' || '' }}",
           "env": {"AGE_RECIPIENT": "${{ inputs.recipient }}"},
           "timeout-minutes": 40
         },

@@ -211,6 +211,22 @@ class UfsReadSyncBuildTests(unittest.TestCase):
         self.assertTrue(issubclass(variant, build.SoftwareEdrExperiment))
         self.assertIs(build.experiment_for(ios27_software_edr=True), build.SoftwareEdrExperiment)
 
+    def test_software_render_variant_layers_on_the_full_chain_without_a_metal_plugin(self):
+        variant = build.experiment_for(ios27_software_render=True)
+        self.assertIs(variant, build.SoftwareRenderExperiment)
+        self.assertTrue(issubclass(variant, build.UfsReadSyncExperiment))
+        identity = build.software_render_identity(linked=True)
+        self.assertEqual(identity["accelerator_service"], "sgx")
+        self.assertFalse(identity["metal_plugin_advertised"])
+        self.assertTrue(identity["linked_marker_checked"])
+        self.assertEqual(identity["prepared_sha256"], build.SOFTWARE_RENDER_PREPARED_SHA256)
+        self.assertNotEqual(build.SOFTWARE_RENDER_PREPARED_SHA256, build.SOFTWARE_RENDER_INPUT_SHA256)
+        # The published stand-in names no Metal or OpenGL ES driver.
+        self.assertNotIn("MetalPluginName", build.SOFTWARE_RENDER_PUBLISH)
+        self.assertIn("OSTypeAlloc(IOAcceleratorES)", build.SOFTWARE_RENDER_PUBLISH)
+        self.assertRaises(build.profile.RootProfileError,
+                          build.transform_software_render, b"not the pinned framebuffer source")
+
     def test_prepared_receipt_requires_verified_transport_bytes(self):
         with tempfile.TemporaryDirectory(dir=ROOT / "out") as temporary:
             output = Path(temporary).resolve()

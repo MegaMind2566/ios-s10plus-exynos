@@ -133,6 +133,52 @@ SOFTWARE_EDR_PREPARED_SHA256 = {
     "bsd/kern/kern_exec.c": "2a00a4444c46ac12d5abde6e67992f8698b6a208c1c890ae88ec42bc583930ea",
     SPAWN_DIAGNOSTIC_HEADER: "4e364cf0286f7b04ff4396cbdf6c836070f2eda1db8b36c078dbe572503defee",
 }
+# Software-render accelerator stand-in, applied on top of the HFS-prepared
+# B2LFramebuffer.cpp (the file as the ufs-read-sync build leaves it).
+SOFTWARE_RENDER_INPUT_SHA256 = "a349218b614b337f808ee6f5cc9fa6923e31d954bd0a17fd7614bd8acf6ff17e"
+SOFTWARE_RENDER_PREPARED_SHA256 = "02b044ad3e28ebfa35aada94c3b58c4f45b3a6375c124b11ab17df5eb39b2d8d"
+SOFTWARE_RENDER_MARKER = b"software accelerator 'sgx' published"
+SOFTWARE_RENDER_CLASS = """
+/* B2L software-render accelerator stand-in. 24B119 CoreAnimation waits about
+ * thirty seconds per process for a graphics-accelerator service to appear
+ * before it falls back to its software renderer; with no GPU here that wait
+ * otherwise stalls the frontboard main-display layout. Publishing a bare
+ * accelerator (named "sgx") ends the wait. Advertising no MetalPluginName /
+ * MetalPluginClassName and no OpenGL ES driver, Metal and GLES pass it over and
+ * CoreAnimation composites in software onto the CPU framebuffer. It registers
+ * no GPU and claims no graphics API. */
+class IOAcceleratorES : public IOService {
+	OSDeclareDefaultStructors(IOAcceleratorES);
+};
+OSDefineMetaClassAndStructors(IOAcceleratorES, IOService);
+"""
+SOFTWARE_RENDER_PUBLISH = """	IOAcceleratorES *accel = OSTypeAlloc(IOAcceleratorES);
+	if (accel != NULL) {
+		if (accel->init() && accel->attach(provider)) {
+			accel->setName("sgx");
+			accel->registerService();
+			IOLog("B2L FB: software accelerator 'sgx' published (no Metal/GLES)\\n");
+		}
+		accel->release();
+	}
+"""
+
+
+def transform_software_render(source):
+    text = profile.source_text(source, SOFTWARE_RENDER_INPUT_SHA256)
+    anchor2 = "OSDefineMetaClassAndStructors(IOMobileFramebufferUserClient, IOUserClient);\n"
+    text = profile.replace_once(text, anchor2, anchor2 + SOFTWARE_RENDER_CLASS)
+    anchor = ('\tregisterService();\n\tIOLog("B2L FB: AppleCLCD %ux%u stride %u at '
+              '0x%llx, default surface %u\\n",')
+    text = profile.replace_once(text, anchor, SOFTWARE_RENDER_PUBLISH + anchor)
+    return text.encode("utf-8")
+
+
+def software_render_identity(*, linked=False):
+    return {"accelerator_service": "sgx", "metal_plugin_advertised": False,
+            "original_sha256": SOFTWARE_RENDER_INPUT_SHA256,
+            "prepared_sha256": SOFTWARE_RENDER_PREPARED_SHA256,
+            "linked_marker_checked": linked}
 
 
 def transform_lockdown_mode(source):
@@ -459,8 +505,48 @@ class UfsReadSyncExperiment(SoftwareEdrExperiment):
         return receipt
 
 
+class SoftwareRenderExperiment(UfsReadSyncExperiment):
+    """Add the software-render accelerator stand-in on top of the full chain."""
+
+    def prepare_sources(self, sources):
+        receipt = super().prepare_sources(sources)
+        prepared = self.output / "prepared"
+        source = prepared / "xnu" / FRAMEBUFFER_SWAP_PATH
+        if not source.is_file() or source.resolve() != source:
+            raise base.ProbeError("software_render_source_file_refused")
+        try:
+            updated = transform_software_render(source.read_bytes())
+        except profile.RootProfileError as error:
+            raise base.ProbeError(str(error)) from None
+        digest = hashlib.sha256(updated).hexdigest()
+        if digest != SOFTWARE_RENDER_PREPARED_SHA256:
+            raise base.ProbeError("software_render_host_identity_mismatch")
+        receipt["status"] = "ADAPTING_IOS27_SOFTWARE_RENDER"
+        profile.base.write_receipt(prepared, receipt)
+        source.write_bytes(updated)
+        if source.read_bytes() != updated:
+            raise base.ProbeError("software_render_source_write_mismatch")
+        receipt["profile_files"][FRAMEBUFFER_SWAP_PATH] = digest
+        receipt["software_render"] = software_render_identity()
+        receipt["status"] = "PREPARED"
+        profile.base.write_receipt(prepared, receipt)
+        self.report["software_render"] = receipt["software_render"]
+        return receipt
+
+    def compile(self, preflight):
+        super().compile(preflight)
+        self.report.update(kernel_build="MAKE_SUCCEEDED_INSPECTION_PENDING", phase="software_render_linked_inspect")
+        data = (self.output / self.report["kernel_candidate"]["path"]).read_bytes()
+        if SOFTWARE_RENDER_MARKER not in data:
+            raise base.ProbeError("software_render_linked_marker_missing")
+        self.report["software_render"] = software_render_identity(linked=True)
+        self.report["kernel_build"] = "BUILT_LOADER_PARSE_CHECKED"
+
+
 def experiment_for(*, public_lockdown_state=False, ios27_swap_record=False, ios27_hfs_attributes=False,
-                   ios27_software_edr=False, ios27_ufs_read_sync=False):
+                   ios27_software_edr=False, ios27_ufs_read_sync=False, ios27_software_render=False):
+    if ios27_software_render:
+        return SoftwareRenderExperiment
     if ios27_ufs_read_sync:
         return UfsReadSyncExperiment
     if ios27_software_edr:
@@ -480,13 +566,15 @@ def main(argv=None):
     parser.add_argument("--ios27-hfs-attributes", action="store_true")
     parser.add_argument("--ios27-software-edr", action="store_true")
     parser.add_argument("--ios27-ufs-read-sync", action="store_true")
+    parser.add_argument("--ios27-software-render", action="store_true")
     try:
         args = parser.parse_args(argv)
         experiment = experiment_for(public_lockdown_state=args.public_lockdown_state,
                                     ios27_swap_record=args.ios27_swap_record,
                                     ios27_hfs_attributes=args.ios27_hfs_attributes,
                                     ios27_software_edr=args.ios27_software_edr,
-                                    ios27_ufs_read_sync=args.ios27_ufs_read_sync)
+                                    ios27_ufs_read_sync=args.ios27_ufs_read_sync,
+                                    ios27_software_render=args.ios27_software_render)
         report = base.collect(args.output, experiment)
     except (base.ProbeError, OSError, ValueError):
         report = {"status": "FAILED", "error": "root_build_refused", "kernel_build": "NOT_RUN"}
