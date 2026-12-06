@@ -13,7 +13,10 @@ succeeded. Local HFS image preparation was blocked by the unresponsive
 pair or handset result. Its success criterion is a diagnostic message from
 the expected process in that boot; a visible Setup screen is a separate result.
 The [standalone display test](2026-12-06-ios27-brightness-scale.md#full-screen-pixel-replay-on-the-pc)
-checks the port's pixel copy locally while Fase 0a is paused.
+checks the port's pixel copy locally. The [passive diagnostic follow-up](2026-12-07-ios27-native-boot-ui.md)
+identifies BackBoard's own Apple-logo presentation and SpringBoard connection
+in both prior boots. The “transition deferred” message came from the
+accessibility Home click controller. The original in-process test has not run.
 
 The [two matched boots](2026-12-06-ios27-dvfs-runtime.md) both delivered a
 main-display layout. The symptom counts below came from a multi-boot decode;
@@ -21,10 +24,9 @@ the proposed causes and HakiOS comparisons are hypotheses for this Galaxy.
 
 ## 1. Why the current port might show no UI (pre-flash hypotheses)
 
-Our b2l port runs the **stock** iOS userland with code-sign bypass + a launchd
-launch cache (patches `0004/0007/0012/0019/0058`, persona `0026`), but injects
-**no hooks** into system processes. On 24B119 that leaves three in-process
-blockers that only injected code can fix (our boot's decode matches each):
+The original design proposed three explanations based on the external port
+and a multi-boot decode. The matched S10+ traces do not establish any of
+them as the cause of the missing Setup screen.
 
 1. **CoreAnimation bails to Metal instead of software.** iOS 27 CA, seeing our
    bare `sgx` accelerator stand-in but no usable Metal, logs `setGPURole … nil

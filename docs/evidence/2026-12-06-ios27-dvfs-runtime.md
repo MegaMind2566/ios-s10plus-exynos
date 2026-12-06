@@ -78,6 +78,10 @@ had PID 0. Matched `launchd` text continues to **468.231 s** but gives no
 later screen observation. The owner's Apple-logo/full-bar observation
 after about 50 minutes belongs to the **earlier software-render trial**.
 
+The [native BootUI follow-up](2026-12-07-ios27-native-boot-ui.md) ties the
+logo presentation to BackBoard's renderer and the Home click deferrals to
+its accessibility bundle. Neither records a decision to deny Setup.
+
 The separate Fase 0a build at `6bf432f` was not installed. Raw traces,
 timesyncs, process snapshots and the per-boot `comparison.private.json`
 remain private.

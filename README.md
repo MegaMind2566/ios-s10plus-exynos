@@ -3,7 +3,7 @@
 Independent research toward **iOS 27 on Samsung Galaxy S10+ SM-G975F/DS**
 (`beyond2lte`, Exynos 9820). Not affiliated with Apple or Samsung.
 
-## Status - 2026-12-06
+## Status - 2026-12-07
 
 **[iOS 26.6.2 flash request](docs/evidence/2026-12-06-ios26-comparison.md#authorized-ios-26-flash-host-result):**
 the PC verified the original 23G90 launch cache and Setup files for N104 and
@@ -18,6 +18,12 @@ reached first physical scanout at 5 min 0.118 s**, down from 7 min 0.434 s
 on the immediately preceding software-render boot. Both delivered a 720 × 1520
 main-display layout. Setup still had no PID at the last DVFS sample (7 min
 17.236 s); no usable “Hello” screen has been observed.
+
+In both boots, [BackBoard requested the Apple logo, then accepted a
+connection from SpringBoard](docs/evidence/2026-12-07-ios27-native-boot-ui.md).
+The last saved BootUI message said the logo overlay was pending or already in
+place. The “transition deferred” message came from the accessibility Home
+click controller; it does not explain why Setup had no PID.
 
 On the earlier N104 product-ID boot, first scanout took 10 min 13 s.
 At 1 h 14 min 49 s, native Setup was still not running. The
@@ -36,8 +42,8 @@ The [framebuffer run's recovery logs](docs/evidence/2026-12-04-ios27-framebuffer
 verify iOS 27.2 / 24B119 from the running diagnostic and show the kernel copying
 an IOSurface to the physical display. The first copy occurs at about **10 min
 34 s** on the kernel's continuous clock. The owner sees the Apple logo with a
-full bar. `backboardd` continues to defer the Home Screen transition because
-initial setup is incomplete. No setup, lock or Home Screen is visible yet.
+full bar. The logs repeatedly report incomplete setup. No setup, lock or
+Home Screen was observed on that run.
 
 The [setup follow-up](docs/evidence/2026-12-05-ios27-hfs-attributes.md) confirms
 the Setup app is present, while the background `budd` service and the visible
