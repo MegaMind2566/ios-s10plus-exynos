@@ -210,6 +210,39 @@ class RootDeliveryTests(unittest.TestCase):
             with self.assertRaisesRegex(delivery.build.base.ProbeError, "matched_software_edr_variant_mismatch"):
                 delivery.validated_candidates(work, report, ios27_ufs_read_sync=True)
 
+    def test_brightness_scale_delivery_requires_the_dvfs_chain_and_linked_key(self):
+        work = ROOT / "out/producer-unit-fixture"
+        report = self.report()
+        helper = report["root_bootstrap"]["helper"]
+        helper["sha256"] = delivery.build.INSTALLED_HELPER_SHA256
+        report["root_bootstrap"]["cache_sha256"] = delivery.build.SOFTWARE_EDR_CACHE_SHA256
+        report.update(public_lockdown_state={"linked_oids_checked": True},
+                      bearssl_source_url=delivery.build.FRAMEBUFFER_BEARSSL_MIRROR,
+                      framebuffer_swap=delivery.build.framebuffer_swap_identity(),
+                      hfs_attributes=delivery.build.hfs_attributes_identity(linked=True),
+                      software_edr=delivery.build.software_edr_identity(linked=True),
+                      ufs_read_sync=delivery.build.ufs_read_sync_identity(),
+                      software_render=delivery.build.software_render_identity(linked=True),
+                      dvfs=delivery.build.dvfs_identity(linked=True))
+        with mock.patch.object(delivery.build.base, "kernel_output",
+                               return_value=(work / "fixture", report["kernel_candidate"])) as locate, \
+                mock.patch.object(delivery.build.profile, "helper_metadata", return_value=helper):
+            with self.assertRaisesRegex(delivery.build.base.ProbeError, "matched_brightness_scale_variant_mismatch"):
+                delivery.validated_candidates(work, report, ios27_brightness_scale=True)
+            report["brightness_scale"] = delivery.build.brightness_scale_identity()
+            with self.assertRaisesRegex(delivery.build.base.ProbeError, "matched_brightness_scale_variant_mismatch"):
+                delivery.validated_candidates(work, report, ios27_brightness_scale=True)
+            report["brightness_scale"] = delivery.build.brightness_scale_identity(linked=True)
+            with self.assertRaisesRegex(delivery.build.base.ProbeError, "incompatible_display_variants"):
+                delivery.validated_candidates(work, report, ios27_brightness_scale=True, ios27_ui_inject=True)
+            with self.assertRaisesRegex(delivery.build.base.ProbeError, "matched_brightness_scale_variant_mismatch"):
+                delivery.validated_candidates(work, report, ios27_compositor_dvfs=True)
+            locate.assert_not_called()
+            self.assertEqual(delivery.validated_candidates(work, report, ios27_brightness_scale=True)[3], helper)
+            del report["dvfs"]
+            with self.assertRaisesRegex(delivery.build.base.ProbeError, "matched_compositor_dvfs_variant_mismatch"):
+                delivery.validated_candidates(work, report, ios27_brightness_scale=True)
+
     def test_age_staging_error_remains_sanitized_nonzero_and_never_builds(self):
         output = io.StringIO()
         with tempfile.TemporaryDirectory(dir=ROOT / "out") as temporary, \
@@ -241,6 +274,11 @@ class RootDeliveryTests(unittest.TestCase):
         self.assertEqual(ufs["type"], "boolean")
         self.assertIs(ufs["default"], False)
         job = workflow["jobs"]["deliver"]
+        scale = workflow["on"]["workflow_dispatch"]["inputs"]["ios27_brightness_scale"]
+        self.assertEqual(scale["type"], "boolean")
+        self.assertIs(scale["default"], False)
+        self.assertTrue(any("inputs.ios27_brightness_scale && '--ios27-brightness-scale'" in step.get("run", "")
+                            for step in job["steps"]))
         self.assertTrue(any("inputs.ios27_ufs_read_sync && '--ios27-ufs-read-sync'" in step.get("run", "")
                             for step in job["steps"]))
         self.assertEqual(job["runs-on"], "xcode-27")

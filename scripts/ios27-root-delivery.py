@@ -23,15 +23,20 @@ build_inject = load("libb2l_inject_build", "build-libb2l-inject.py")
 
 def validated_candidates(work, report, *, public_lockdown_state=False, ios27_swap_record=False,
                          ios27_hfs_attributes=False, ios27_software_edr=False, ios27_ufs_read_sync=False,
-                         ios27_software_render=False, ios27_compositor_dvfs=False, ios27_ui_inject=False):
+                         ios27_software_render=False, ios27_compositor_dvfs=False, ios27_ui_inject=False,
+                         ios27_brightness_scale=False):
     revisions = {name: pin for name, (_, pin) in build.base.SOURCES.items()}
     if (report.get("status") != "COMPLETED" or report.get("kernel_build") != "BUILT_LOADER_PARSE_CHECKED"
             or report.get("profile") != build.profile.PROFILE
             or report.get("baseline_inputs_unchanged") is not True
             or report.get("source_revisions") != revisions):
         raise build.base.ProbeError("matched_root_build_not_accepted")
-    # The UI-inject hook is layered on the DVFS + software-render chain.
-    ios27_compositor_dvfs = ios27_compositor_dvfs or ios27_ui_inject
+    if ios27_brightness_scale and ios27_ui_inject:
+        raise build.base.ProbeError("incompatible_display_variants")
+    if ("brightness_scale" in report) != ios27_brightness_scale or (
+            ios27_brightness_scale and report["brightness_scale"] != build.brightness_scale_identity(linked=True)):
+        raise build.base.ProbeError("matched_brightness_scale_variant_mismatch")
+    ios27_compositor_dvfs = ios27_compositor_dvfs or ios27_ui_inject or ios27_brightness_scale
     # The DVFS clock pin is layered on the software-render accelerator stand-in.
     ios27_software_render = ios27_software_render or ios27_compositor_dvfs
     # The software-render accelerator is layered on the full ufs-read-sync chain.
@@ -89,7 +94,8 @@ def validated_candidates(work, report, *, public_lockdown_state=False, ios27_swa
 
 def collect(output, public_recipient, *, public_lockdown_state=False, ios27_swap_record=False,
             ios27_hfs_attributes=False, ios27_software_edr=False, ios27_ufs_read_sync=False,
-            ios27_software_render=False, ios27_compositor_dvfs=False, ios27_ui_inject=False):
+            ios27_software_render=False, ios27_compositor_dvfs=False, ios27_ui_inject=False,
+            ios27_brightness_scale=False):
     transfer = old.transfer
     transfer.recipient(public_recipient)
     if not build.base.host.collect()["metadata_checks_passed"]:
@@ -98,9 +104,6 @@ def collect(output, public_recipient, *, public_lockdown_state=False, ios27_swap
     if output.is_symlink() or output.exists() or output.resolve() == ROOT / "out" \
             or not output.resolve().is_relative_to(ROOT / "out"):
         raise build.base.ProbeError("invalid_or_existing_output")
-    output.mkdir(parents=True, mode=0o700)
-    age = old.prepare_age(output / "age-tool")
-    old.verify_recipient(age, public_recipient, output)
     experiment = build.experiment_for(public_lockdown_state=public_lockdown_state,
                                       ios27_swap_record=ios27_swap_record,
                                       ios27_hfs_attributes=ios27_hfs_attributes,
@@ -108,7 +111,11 @@ def collect(output, public_recipient, *, public_lockdown_state=False, ios27_swap
                                       ios27_ufs_read_sync=ios27_ufs_read_sync,
                                       ios27_software_render=ios27_software_render,
                                       ios27_compositor_dvfs=ios27_compositor_dvfs,
+                                      ios27_brightness_scale=ios27_brightness_scale,
                                       ios27_ui_inject=ios27_ui_inject)
+    output.mkdir(parents=True, mode=0o700)
+    age = old.prepare_age(output / "age-tool")
+    old.verify_recipient(age, public_recipient, output)
     report = build.base.collect(output / "probe", experiment)
     if report["status"] != "COMPLETED":
         return {"status": "BUILD_FAILED", "build": report, "plaintext_exported": False}
@@ -117,7 +124,7 @@ def collect(output, public_recipient, *, public_lockdown_state=False, ios27_swap
         ios27_swap_record=ios27_swap_record, ios27_hfs_attributes=ios27_hfs_attributes,
         ios27_software_edr=ios27_software_edr, ios27_ufs_read_sync=ios27_ufs_read_sync,
         ios27_software_render=ios27_software_render, ios27_compositor_dvfs=ios27_compositor_dvfs,
-        ios27_ui_inject=ios27_ui_inject)
+        ios27_ui_inject=ios27_ui_inject, ios27_brightness_scale=ios27_brightness_scale)
     if transfer.digest(age) != old.AGE_BINARY_SHA256:
         raise build.base.ProbeError("age_binary_changed")
     sealed = output / "sealed"
@@ -182,6 +189,7 @@ def main(argv=None):
     parser.add_argument("--ios27-ufs-read-sync", action="store_true")
     parser.add_argument("--ios27-software-render", action="store_true")
     parser.add_argument("--ios27-compositor-dvfs", action="store_true")
+    parser.add_argument("--ios27-brightness-scale", action="store_true")
     parser.add_argument("--ios27-ui-inject", action="store_true")
     try:
         args = parser.parse_args(argv)
@@ -193,6 +201,7 @@ def main(argv=None):
                          ios27_ufs_read_sync=args.ios27_ufs_read_sync,
                          ios27_software_render=args.ios27_software_render,
                          ios27_compositor_dvfs=args.ios27_compositor_dvfs,
+                         ios27_brightness_scale=args.ios27_brightness_scale,
                          ios27_ui_inject=args.ios27_ui_inject)
     except (build.base.ProbeError, old.probe.ProbeError, old.transfer.TransferError, OSError, ValueError):
         result = {"status": "FAILED", "error": "matched_delivery_refused", "plaintext_exported": False}

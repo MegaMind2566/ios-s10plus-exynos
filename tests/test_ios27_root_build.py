@@ -160,6 +160,72 @@ class FramebufferSwapBuildTests(unittest.TestCase):
             build.transform_framebuffer_swap(self.source)
 
 
+class BrightnessScaleBuildTests(unittest.TestCase):
+    source = (b'\tsetProperty("external", false);\n'
+              b'\tsetProperty("DisplayPipePlaneBaseAlignment", 64ULL, 32);\n'
+              b'\tregisterService();\n')
+
+    def test_publishes_only_the_numeric_unity_scale_before_registration(self):
+        digest = hashlib.sha256(self.source).hexdigest()
+        with mock.patch.object(build, "SOFTWARE_RENDER_PREPARED_SHA256", digest):
+            output = build.transform_brightness_scale(self.source)
+            self.assertEqual(output, self.source.replace(
+                b'\tregisterService();', b'\tsetProperty("Brightness_Scale", 65536ULL, 32);\n\tregisterService();'))
+            with self.assertRaisesRegex(build.profile.RootProfileError, "source_identity_mismatch"):
+                build.transform_brightness_scale(output)
+
+    def test_variant_is_independent_of_the_other_dvfs_derivative(self):
+        variant = build.experiment_for(ios27_brightness_scale=True)
+        self.assertIs(variant, build.BrightnessScaleExperiment)
+        self.assertIs(variant.__base__, build.CompositorDvfsExperiment)
+        self.assertIs(build.experiment_for(ios27_compositor_dvfs=True), build.CompositorDvfsExperiment)
+        with self.assertRaises(build.base.ProbeError):
+            build.experiment_for(ios27_brightness_scale=True, ios27_ui_inject=True)
+
+    def test_prepare_pins_and_rereads_the_revised_framebuffer(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "out") as tmp:
+            output = Path(tmp).resolve()
+            source = output / "prepared/xnu" / build.FRAMEBUFFER_SWAP_PATH
+            source.parent.mkdir(parents=True)
+            source.write_bytes(self.source)
+            experiment = build.BrightnessScaleExperiment(output)
+            receipt = {"status": "PREPARED", "profile_files": {}, "dvfs": build.dvfs_identity()}
+            with mock.patch.object(build.CompositorDvfsExperiment, "prepare_sources", return_value=receipt):
+                with self.assertRaisesRegex(build.base.ProbeError, "source_identity_mismatch"):
+                    experiment.prepare_sources({})
+                self.assertEqual(source.read_bytes(), self.source)
+                self.assertNotIn("brightness_scale", receipt)
+                with mock.patch.object(build, "SOFTWARE_RENDER_PREPARED_SHA256",
+                                       hashlib.sha256(self.source).hexdigest()):
+                    expected = build.transform_brightness_scale(self.source)
+                    digest = hashlib.sha256(expected).hexdigest()
+                    with self.assertRaisesRegex(build.base.ProbeError, "identity_mismatch"):
+                        experiment.prepare_sources({})
+                    self.assertEqual(source.read_bytes(), self.source)
+                    with mock.patch.object(build, "BRIGHTNESS_SCALE_PREPARED_SHA256", digest):
+                        result = experiment.prepare_sources({})
+            self.assertEqual(source.read_bytes(), expected)
+            self.assertEqual(result["profile_files"][build.FRAMEBUFFER_SWAP_PATH], digest)
+            self.assertEqual(result["brightness_scale"], experiment.report["brightness_scale"])
+            self.assertFalse(result["brightness_scale"]["linked_key_checked"])
+            self.assertEqual(result["dvfs"], build.dvfs_identity())
+
+    def test_linked_key_must_match_the_whole_property_name(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "out") as tmp, \
+                mock.patch.object(build.CompositorDvfsExperiment, "compile"):
+            output = Path(tmp)
+            experiment = build.BrightnessScaleExperiment(output)
+            experiment.report["kernel_candidate"] = {"path": "kernel"}
+            kernel = output / "kernel"
+            kernel.write_bytes(b"\0Brightness_Scale_old\0OldBrightness_Scale\0")
+            with self.assertRaisesRegex(build.base.ProbeError, "brightness_scale_linked_key_missing"):
+                experiment.compile({})
+            self.assertNotEqual(experiment.report["kernel_build"], "BUILT_LOADER_PARSE_CHECKED")
+            kernel.write_bytes(b"\0Brightness_Scale\0")
+            experiment.compile({})
+            self.assertEqual(experiment.report["brightness_scale"], build.brightness_scale_identity(linked=True))
+
+
 class HfsAttributesBuildTests(unittest.TestCase):
     def test_explicit_hfs_variant_inherits_the_verified_framebuffer_variant(self):
         experiment = build.experiment_for(ios27_hfs_attributes=True)

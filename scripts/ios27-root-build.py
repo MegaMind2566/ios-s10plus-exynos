@@ -181,6 +181,22 @@ def software_render_identity(*, linked=False):
             "linked_marker_checked": linked}
 
 
+BRIGHTNESS_SCALE_PREPARED_SHA256 = "8dc13e3af6b9f1f9fe6b199e93fc63ffd5bae8460d411a346dfce4b335d07d37"
+
+
+def transform_brightness_scale(source):
+    """Publish the same unity factor QuartzCore uses when this optional key is absent."""
+    text = profile.source_text(source, SOFTWARE_RENDER_PREPARED_SHA256)
+    anchor = '\tsetProperty("DisplayPipePlaneBaseAlignment", 64ULL, 32);\n'
+    return profile.replace_once(text, anchor, anchor + '\tsetProperty("Brightness_Scale", 65536ULL, 32);\n').encode()
+
+
+def brightness_scale_identity(*, linked=False):
+    return {"property": "Brightness_Scale", "value": 65536, "bits": 32,
+            "original_sha256": SOFTWARE_RENDER_PREPARED_SHA256,
+            "prepared_sha256": BRIGHTNESS_SCALE_PREPARED_SHA256, "linked_key_checked": linked}
+
+
 # Exynos 9820 ACPM DVFS: pin the three CPU clusters to their top device-tree OPP
 # once, at the end of SMP bring-up in B2LCPU.cpp. No earlier transform touches
 # this file, so the input is the raw port source.
@@ -773,27 +789,31 @@ class SoftwareRenderExperiment(UfsReadSyncExperiment):
 
     def prepare_sources(self, sources):
         receipt = super().prepare_sources(sources)
+        return self._prepare_framebuffer_edit(receipt, "software_render", transform_software_render,
+                                              software_render_identity())
+
+    def _prepare_framebuffer_edit(self, receipt, name, transform, identity):
         prepared = self.output / "prepared"
         source = prepared / "xnu" / FRAMEBUFFER_SWAP_PATH
         if not source.is_file() or source.resolve() != source:
-            raise base.ProbeError("software_render_source_file_refused")
+            raise base.ProbeError(f"{name}_source_file_refused")
         try:
-            updated = transform_software_render(source.read_bytes())
+            updated = transform(source.read_bytes())
         except profile.RootProfileError as error:
             raise base.ProbeError(str(error)) from None
         digest = hashlib.sha256(updated).hexdigest()
-        if digest != SOFTWARE_RENDER_PREPARED_SHA256:
-            raise base.ProbeError("software_render_host_identity_mismatch")
-        receipt["status"] = "ADAPTING_IOS27_SOFTWARE_RENDER"
+        if digest != identity["prepared_sha256"]:
+            raise base.ProbeError(f"{name}_host_identity_mismatch")
+        receipt["status"] = f"ADAPTING_IOS27_{name.upper()}"
         profile.base.write_receipt(prepared, receipt)
         source.write_bytes(updated)
         if source.read_bytes() != updated:
-            raise base.ProbeError("software_render_source_write_mismatch")
+            raise base.ProbeError(f"{name}_source_write_mismatch")
         receipt["profile_files"][FRAMEBUFFER_SWAP_PATH] = digest
-        receipt["software_render"] = software_render_identity()
+        receipt[name] = identity
         receipt["status"] = "PREPARED"
         profile.base.write_receipt(prepared, receipt)
-        self.report["software_render"] = receipt["software_render"]
+        self.report[name] = identity
         return receipt
 
     def compile(self, preflight):
@@ -847,6 +867,24 @@ class CompositorDvfsExperiment(SoftwareRenderExperiment):
         self.report["kernel_build"] = "BUILT_LOADER_PARSE_CHECKED"
 
 
+class BrightnessScaleExperiment(CompositorDvfsExperiment):
+    """Change one framebuffer property relative to the measured DVFS boot."""
+
+    def prepare_sources(self, sources):
+        receipt = super().prepare_sources(sources)
+        return self._prepare_framebuffer_edit(receipt, "brightness_scale", transform_brightness_scale,
+                                              brightness_scale_identity())
+
+    def compile(self, preflight):
+        super().compile(preflight)
+        self.report.update(kernel_build="MAKE_SUCCEEDED_INSPECTION_PENDING", phase="brightness_scale_linked_inspect")
+        data = (self.output / self.report["kernel_candidate"]["path"]).read_bytes()
+        if b"\0Brightness_Scale\0" not in data:
+            raise base.ProbeError("brightness_scale_linked_key_missing")
+        self.report["brightness_scale"] = brightness_scale_identity(linked=True)
+        self.report["kernel_build"] = "BUILT_LOADER_PARSE_CHECKED"
+
+
 class UIInjectExperiment(CompositorDvfsExperiment):
     """Fase 0a UI spike: insert libb2l-inject.dylib into backboardd at exec
     (boot-arg b2l_inject=1), on top of the DVFS + software-render chain. The
@@ -890,7 +928,11 @@ class UIInjectExperiment(CompositorDvfsExperiment):
 
 def experiment_for(*, public_lockdown_state=False, ios27_swap_record=False, ios27_hfs_attributes=False,
                    ios27_software_edr=False, ios27_ufs_read_sync=False, ios27_software_render=False,
-                   ios27_compositor_dvfs=False, ios27_ui_inject=False):
+                   ios27_compositor_dvfs=False, ios27_ui_inject=False, ios27_brightness_scale=False):
+    if ios27_brightness_scale:
+        if ios27_ui_inject:
+            raise base.ProbeError("incompatible_display_variants")
+        return BrightnessScaleExperiment
     if ios27_ui_inject:
         return UIInjectExperiment
     if ios27_compositor_dvfs:
@@ -918,6 +960,7 @@ def main(argv=None):
     parser.add_argument("--ios27-ufs-read-sync", action="store_true")
     parser.add_argument("--ios27-software-render", action="store_true")
     parser.add_argument("--ios27-compositor-dvfs", action="store_true")
+    parser.add_argument("--ios27-brightness-scale", action="store_true")
     parser.add_argument("--ios27-ui-inject", action="store_true")
     try:
         args = parser.parse_args(argv)
@@ -928,6 +971,7 @@ def main(argv=None):
                                     ios27_ufs_read_sync=args.ios27_ufs_read_sync,
                                     ios27_software_render=args.ios27_software_render,
                                     ios27_compositor_dvfs=args.ios27_compositor_dvfs,
+                                    ios27_brightness_scale=args.ios27_brightness_scale,
                                     ios27_ui_inject=args.ios27_ui_inject)
         report = base.collect(args.output, experiment)
     except (base.ProbeError, OSError, ValueError):

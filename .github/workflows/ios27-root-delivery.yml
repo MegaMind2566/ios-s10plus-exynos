@@ -43,6 +43,11 @@
           "type": "boolean",
           "default": false
         },
+        "ios27_brightness_scale": {
+          "description": "Publish the neutral 24B119 framebuffer brightness scale on the DVFS baseline",
+          "type": "boolean",
+          "default": false
+        },
         "ios27_ui_inject": {
           "description": "Fase 0a UI spike: add the b2l_exec_inject hook so boot-arg b2l_inject=1 inserts libb2l-inject.dylib into backboardd; includes the DVFS + software-render chain",
           "type": "boolean",
@@ -85,7 +90,7 @@
         },
         {
           "name": "Build, validate and encrypt matched components",
-          "run": "python3 scripts/ios27-root-delivery.py --output out/ios27-root-delivery-01 ${{ inputs.public_lockdown_state && '--public-lockdown-state' || '' }} ${{ inputs.ios27_swap_record && '--ios27-swap-record' || '' }} ${{ inputs.ios27_hfs_attributes && '--ios27-hfs-attributes' || '' }} ${{ inputs.ios27_software_edr && '--ios27-software-edr' || '' }} ${{ inputs.ios27_ufs_read_sync && '--ios27-ufs-read-sync' || '' }} ${{ inputs.ios27_software_render && '--ios27-software-render' || '' }} ${{ inputs.ios27_compositor_dvfs && '--ios27-compositor-dvfs' || '' }} ${{ inputs.ios27_ui_inject && '--ios27-ui-inject' || '' }}",
+          "run": "python3 scripts/ios27-root-delivery.py --output out/ios27-root-delivery-01 ${{ inputs.public_lockdown_state && '--public-lockdown-state' || '' }} ${{ inputs.ios27_swap_record && '--ios27-swap-record' || '' }} ${{ inputs.ios27_hfs_attributes && '--ios27-hfs-attributes' || '' }} ${{ inputs.ios27_software_edr && '--ios27-software-edr' || '' }} ${{ inputs.ios27_ufs_read_sync && '--ios27-ufs-read-sync' || '' }} ${{ inputs.ios27_software_render && '--ios27-software-render' || '' }} ${{ inputs.ios27_compositor_dvfs && '--ios27-compositor-dvfs' || '' }} ${{ inputs.ios27_ui_inject && '--ios27-ui-inject' || '' }} ${{ inputs.ios27_brightness_scale && '--ios27-brightness-scale' || '' }}",
           "env": {"AGE_RECIPIENT": "${{ inputs.recipient }}"},
           "timeout-minutes": 40
         },
