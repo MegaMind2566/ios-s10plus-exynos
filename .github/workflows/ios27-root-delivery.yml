@@ -95,7 +95,7 @@
           "timeout-minutes": 2,
           "with": {
             "name": "sealed-ios27-components",
-            "path": "out/ios27-root-delivery-01/sealed/kernel.age\nout/ios27-root-delivery-01/sealed/diagnostic.age",
+            "path": "out/ios27-root-delivery-01/sealed/kernel.age\nout/ios27-root-delivery-01/sealed/diagnostic.age\nout/ios27-root-delivery-01/sealed/inject.age",
             "if-no-files-found": "error",
             "retention-days": 1,
             "compression-level": 0,

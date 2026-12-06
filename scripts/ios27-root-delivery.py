@@ -18,6 +18,7 @@ def load(name, filename):
 
 build = load("matched_root_build", "ios27-root-build.py")
 old = load("existing_private_delivery", "private-kernel-delivery.py")
+build_inject = load("libb2l_inject_build", "build-libb2l-inject.py")
 
 
 def validated_candidates(work, report, *, public_lockdown_state=False, ios27_swap_record=False,
@@ -132,6 +133,28 @@ def collect(output, public_recipient, *, public_lockdown_state=False, ios27_swap
         raise build.base.ProbeError("diagnostic_source_changed")
     if transfer.digest(age) != old.AGE_BINARY_SHA256:
         raise build.base.ProbeError("age_binary_changed")
+    # The UI-inject payload (libb2l-inject.dylib) is built and encrypted as a
+    # third owned component only for the ui-inject variant; it is published to
+    # /usr/local/libexec in the root image locally, after decryption.
+    inject_encryption = None
+    if ios27_ui_inject:
+        inject_build = build_inject.collect(output / "inject-build")
+        if inject_build.get("status") != "OWNED_LIBB2L_INJECT_COMPILED_SIGNED_INSPECTED_NOT_EXECUTED":
+            return {"status": "BUILD_FAILED", "inject_build": inject_build, "plaintext_exported": False}
+        dylib = output / "inject-build" / "libb2l-inject.dylib"
+        inject_cipher = sealed / "inject.age"
+        transfer.run_age(age, ["-e", "-r", public_recipient, "-o", str(inject_cipher), str(dylib)],
+                         sealed, "age_inject_encrypt")
+        transfer.checked_ciphertext(inject_cipher)
+        if not inject_build["binary_bytes"] < inject_cipher.stat().st_size <= inject_build["binary_bytes"] + 1048576:
+            raise build.base.ProbeError("inject_ciphertext_bounds_refused")
+        if transfer.digest(age) != old.AGE_BINARY_SHA256:
+            raise build.base.ProbeError("age_binary_changed")
+        inject_encryption = {
+            "plaintext_bytes": inject_build["binary_bytes"], "plaintext_sha256": inject_build["binary_sha256"],
+            "ciphertext_bytes": inject_cipher.stat().st_size, "ciphertext_sha256": transfer.digest(inject_cipher),
+            "install_name": build.EXEC_INJECT_DYLIB_PATH,
+        }
     result = {
         "status": "ENCRYPTED_MATCHED_ROOT_COMPONENTS_READY", "build": report,
         "kernel_encryption": encrypted_kernel,
@@ -139,6 +162,7 @@ def collect(output, public_recipient, *, public_lockdown_state=False, ios27_swap
             "plaintext_bytes": helper_metadata["bytes"], "plaintext_sha256": helper_metadata["sha256"],
             "ciphertext_bytes": helper_cipher.stat().st_size, "ciphertext_sha256": transfer.digest(helper_cipher),
         },
+        "inject_encryption": inject_encryption,
         "plaintext_exported": False, "private_identity_in_runner": False,
         "Apple_userspace_cache_uploaded": False, "phone_access": False,
         "ios_runtime": "NOT_RUN", "flash_clearance": "BLOCKED",

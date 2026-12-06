@@ -222,7 +222,7 @@ class RootDeliveryTests(unittest.TestCase):
         self.assertEqual(json.loads(output.getvalue())["error"], "matched_delivery_refused")
         build.assert_not_called()
 
-    def test_workflow_uploads_only_two_ciphertexts_on_existing_free_manual_route(self):
+    def test_workflow_uploads_only_the_owned_ciphertexts_on_existing_free_manual_route(self):
         workflow = json.loads((ROOT / ".github/workflows/ios27-root-delivery.yml").read_text())
         self.assertEqual(workflow["permissions"], {"contents": "read"})
         self.assertEqual(set(workflow["on"]), {"workflow_dispatch"})
@@ -247,9 +247,13 @@ class RootDeliveryTests(unittest.TestCase):
         self.assertIn("visibility == 'public'", job["if"])
         uploads = [step for step in job["steps"] if "upload-artifact@" in step.get("uses", "")]
         self.assertEqual(len(uploads), 1)
+        # The kernel and diagnostic ciphertexts always; the owned UI-inject
+        # payload ciphertext only exists for the ui-inject variant (it matches
+        # nothing on other routes, so no extra or plaintext artifact leaves CI).
         self.assertEqual(uploads[0]["with"]["path"].splitlines(),
                          ["out/ios27-root-delivery-01/sealed/kernel.age",
-                          "out/ios27-root-delivery-01/sealed/diagnostic.age"])
+                          "out/ios27-root-delivery-01/sealed/diagnostic.age",
+                          "out/ios27-root-delivery-01/sealed/inject.age"])
         self.assertEqual(uploads[0]["with"]["retention-days"], 1)
         self.assertFalse(uploads[0]["with"]["overwrite"])
         self.assertNotIn("continue-on-error", json.dumps(workflow))
