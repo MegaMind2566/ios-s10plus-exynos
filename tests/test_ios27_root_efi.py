@@ -28,6 +28,14 @@ class RootEfiTests(unittest.TestCase):
         self.assertIn("rd=b2l-userdata", actual)
         self.assertIn("exception_log_max_pid=4096", actual)
 
+    def test_ui_inject_adds_the_boot_arg_only_when_requested(self):
+        with mock.patch.object(efi, "LOADER_SHA256", hashlib.sha256(LOADER.encode()).hexdigest()):
+            default = efi.transform_loader(LOADER.encode()).decode()
+            injected = efi.transform_loader(LOADER.encode(), ui_inject=True).decode()
+        self.assertNotIn("b2l_inject=1", default)
+        self.assertEqual(injected.count("b2l_inject=1"), 1)
+        self.assertIn("b2l_userspace_bootstrap=1 b2l_ios27_diagnostics=1 b2l_inject=1", injected)
+
     def test_changed_nonbyte_or_already_profiled_loader_refuses(self):
         for value in (b"", LOADER.encode(), None, LOADER):
             with self.subTest(value=type(value).__name__), self.assertRaises(efi.RootEfiError):

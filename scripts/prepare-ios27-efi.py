@@ -26,13 +26,19 @@ class RootEfiError(ValueError):
     pass
 
 
-def transform_loader(data):
+def transform_loader(data, *, ui_inject=False):
     if type(data) is not bytes or hashlib.sha256(data).hexdigest() != LOADER_SHA256:
         raise RootEfiError("kernel_only_loader_identity_refused")
+    # Fase 0a spike only: add b2l_inject=1 so the kernel's b2l_exec_inject hook
+    # inserts libb2l-inject.dylib into backboardd. Off by default, so every other
+    # diagnostic-root flash keeps a byte-identical loader.
+    bootstrap = b"b2l_userspace_bootstrap=1 b2l_ios27_diagnostics=1"
+    if ui_inject:
+        bootstrap += b" b2l_inject=1"
     changes = (
         (b'#if B2L_WITH_USERSPACE_BOOTSTRAP\n#error "This loader requires the kernel-only profile"',
          b'#if !B2L_WITH_USERSPACE_BOOTSTRAP\n#error "This loader requires the explicit diagnostic-root profile"'),
-        (b"b2l_userspace_bootstrap=0", b"b2l_userspace_bootstrap=1 b2l_ios27_diagnostics=1"),
+        (b"b2l_userspace_bootstrap=0", bootstrap),
     )
     for before, after in changes:
         if data.count(before) != 1:
@@ -41,7 +47,7 @@ def transform_loader(data):
     return data
 
 
-def prepare(port, output, *, product_tree=None):
+def prepare(port, output, *, product_tree=None, ui_inject=False):
     output = Path(output)
     if output.exists() or output.is_symlink():
         raise RootEfiError("output_exists")
@@ -70,7 +76,7 @@ def prepare(port, output, *, product_tree=None):
                 raise RootEfiError("fresh_parent_file_changed")
         folder = output / "XnuLoader"
         loader = folder / "XnuLoader.c"
-        loader.write_bytes(transform_loader(loader.read_bytes()))
+        loader.write_bytes(transform_loader(loader.read_bytes(), ui_inject=ui_inject))
         dt = folder / "DeviceTree.c"
         dt.write_bytes(n104.transform_device_tree(dt.read_text(encoding="utf-8"), product_id=product_id).encode())
         (folder / base.kernel.PROFILE_HEADER_NAME).write_bytes(kernel.profile_header().encode())
@@ -93,9 +99,12 @@ def main(argv=None):
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--n104-product-tree", type=Path,
                         help="Use the private, hash-verified 24B119 decoded tree for /product/product-id.")
+    parser.add_argument("--ui-inject", action="store_true",
+                        help="Fase 0a spike: add boot-arg b2l_inject=1 so the kernel inserts libb2l-inject.dylib.")
     try:
         args = parser.parse_args(argv)
-        report = prepare(args.port_source, args.output, product_tree=args.n104_product_tree)
+        report = prepare(args.port_source, args.output, product_tree=args.n104_product_tree,
+                         ui_inject=args.ui_inject)
     except (RootEfiError, base.kernel.PreparationError, OSError, ValueError):
         report = {"status": "FAILED", "error": "matched_efi_preparation_refused"}
     print(json.dumps({key: report[key] for key in ("status", "profile", "build", "error") if key in report},
