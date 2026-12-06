@@ -49,6 +49,21 @@ In each boot, three main-display `publishing nil` timeouts preceded a
 limits detailed layer-copy logging to 16 entries, so the end of those
 messages cannot establish a rendering stall.
 
+The first logged full-screen layer preceded the first successful copy on the
+same thread by **15.304 ms** in the control and **15.348 ms** with DVFS. The
+two-minute difference was already present when the first layer was logged.
+These intervals include work around the copy. In each boot the 16 logged
+layers had 16 distinct swap numbers and two surface IDs; the logs do not
+reveal what was drawn. The [host pixel replay](2026-12-06-ios27-brightness-scale.md#full-screen-pixel-replay-on-the-pc)
+uses the source and panel strides from these boots.
+
+All `kern_CopyProperty key : Brightness_Scale not found` rows came from
+`backboardd` / `IOMobileFramebuffer`. There were **1,370 / 953** in the two
+complete decodes, **one in each boot before the first copy**, and **319 / 712**
+in equal 120-second windows starting at that copy. The first misses were at
+419.780 / 299.683 s. The [24B119 consumer and framebuffer test](2026-12-06-ios27-brightness-scale.md)
+explain what the missing property changes.
+
 In the first **120 s after physical copy** in each boot, EDR service lookup
 failures / BackBoard `1102` errors / retries were **11 / 11 / 9** in the
 control and **8 / 7 / 6** with DVFS. Both boots also logged a Metal

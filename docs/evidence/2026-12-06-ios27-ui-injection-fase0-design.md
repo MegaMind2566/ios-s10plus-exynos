@@ -5,9 +5,16 @@ Target userland: stock iOS 27.2 24B119, iPhone12,1/N104 (same dyld_shared_cache
 HakiOS targets, so its 24B119 addresses apply to us).
 Reference (authoritative, treated as the "docs"): HakiOS
 `oosexgang/hakios-xnu-kernel` @ `e72c3edd61e1fde30a1588fabdfb6c00b97b861e`.
-Status: **design only; no code yet.** Blueprint for implementing the UI path.
+Status when written: **design only.**
 
-**Later evidence:** Fase 0a was built separately and was not on the handset.
+**Fase 0a status:** the [native build at `6bf432f`](https://github.com/MegaMind2566/ios-s10plus-exynos/actions/runs/47703735505)
+succeeded. Local HFS image preparation was blocked by the unresponsive
+`Codex-S10-Build` WSL environment. There is no verified Fase 0a BOOT/USERDATA
+pair or handset result. Its success criterion is a diagnostic message from
+the expected process in that boot; a visible Setup screen is a separate result.
+The [standalone display test](2026-12-06-ios27-brightness-scale.md#full-screen-pixel-replay-on-the-pc)
+checks the port's pixel copy locally while Fase 0a is paused.
+
 The [two matched boots](2026-12-06-ios27-dvfs-runtime.md) both delivered a
 main-display layout. The symptom counts below came from a multi-boot decode;
 the proposed causes and HakiOS comparisons are hypotheses for this Galaxy.

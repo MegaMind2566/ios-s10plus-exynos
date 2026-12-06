@@ -241,7 +241,14 @@ proof that iOS 27 works on this handset. See the [pinned sources](SOURCES.md).
 
 ## Next step
 
-The [latest timings and stacks](docs/evidence/2026-12-06-ios27-n104-product-runtime.md#where-registration-time-went)
+The [neutral framebuffer scale](docs/evidence/2026-12-06-ios27-brightness-scale.md)
+targets the 712 missing-key messages in the first 120 s after DVFS scanout.
+The native build passed. The compiled driver sets the scale to the same 1.0
+that QuartzCore uses on a miss. A full-screen replay on the PC
+matched every pixel at the measured row strides. The variant has not been
+installed; the on-device error count and the reason Setup has no PID remain open.
+
+The [earlier N104 timings and stacks](docs/evidence/2026-12-06-ios27-n104-product-runtime.md#where-registration-time-went)
 identify the expensive part of LaunchServices registration: **22 min 25 s
 out of 24 min 08 s** pass between the start and “building bundle record”
 messages. At
@@ -265,8 +272,8 @@ mode, so no on-device verifier exists to accept the original list or reject a
 changed copy; the page comparison is the achievable check. The
 [restore and kernel check](docs/evidence/2026-12-06-ios27-n104-product-runtime.md#can-the-restore-package-and-installed-kernel-support-the-next-flash)
 found only the iPhone hardware target in the restore and no trust-cache
-callbacks in the installed port's AMFI table. No successor BOOT/USERDATA
-pair has been validated or flashed.
+callbacks in the installed port's AMFI table. At the time of that N104
+inspection, no successor BOOT/USERDATA pair had been validated or flashed.
 
 The [N104 product-ID correction](docs/evidence/2026-12-05-ios27-ufs-read-sync-runtime.md#n104-product-id-correction-verified-on-the-pc)
 adds one verified binary property and preserves the 168 others. The

@@ -3460,6 +3460,33 @@ scanout. LaunchServices' recorded registration of Setup does not clear
 the incomplete-setup hold. Exact group timings are in the
 [runtime evidence](evidence/2026-12-05-ios27-hfs-attributes.md#runtime-still-at-the-apple-logo).
 
+### Neutral framebuffer scale on the DVFS baseline
+
+Use `--ios27-brightness-scale` in `scripts/ios27-root-build.py` or the matching
+`ios27_brightness_scale` input on the manual matched-component workflow. It
+selects the DVFS lineage, pins the before/after framebuffer bytes and checks
+the whole property name in the linked kernel. The source change is confined
+to `AppleCLCD::start`; the N104 loader and USERDATA are not build inputs for
+this edit. See the [consumer and host proof](evidence/2026-12-06-ios27-brightness-scale.md).
+
+For a display check independent of iOS services, compile
+`tests/ios27-framebuffer-scanout.c` with the pinned port's
+`xnu-overlay/iokit/Kernel/arm` as an include directory. It needs only
+`B2LBlit.h` and a C11 compiler. For example, from a Visual Studio x64
+developer prompt in a scratch directory, with `REPO` and `PORT` pointing
+to the research repository and the pinned port respectively:
+
+```bat
+cl /nologo /std:c11 /O1 /W4 /WX /Zi /fsanitize=address /I"%PORT%\xnu-overlay\iokit\Kernel\arm" /Fe:scanout.exe "%REPO%\tests\ios27-framebuffer-scanout.c" /link /INCREMENTAL:NO
+.\scanout.exe
+```
+
+The installed **DVFS** boot is the control for a future handset test. For
+each boot, match the `Persist` trace to its own boot UUID, kernel dictionary
+and `timesync`. Count the `backboardd` / `IOMobileFramebuffer` missing-key
+message before first physical copy and in the following 120 seconds (DVFS:
+1 and 712). Record the layout, Buddy PID and any owner-visible Setup separately.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the
