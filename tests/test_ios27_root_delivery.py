@@ -134,6 +134,82 @@ class RootDeliveryTests(unittest.TestCase):
         encrypt.assert_not_called()
         run.assert_not_called()
 
+    def test_hfs_variant_requires_exact_source_and_verified_linked_receipt(self):
+        work = ROOT / "out/producer-unit-fixture"
+        report = self.report()
+        report["root_bootstrap"]["helper"]["sha256"] = delivery.build.INSTALLED_HELPER_SHA256
+        report["public_lockdown_state"] = {"linked_oids_checked": True}
+        report["framebuffer_swap"] = delivery.build.framebuffer_swap_identity()
+        report["bearssl_source_url"] = delivery.build.FRAMEBUFFER_BEARSSL_MIRROR
+        expected = delivery.build.hfs_attributes_identity(linked=True)
+        helper = report["root_bootstrap"]["helper"]
+        with mock.patch.object(delivery.build.base, "kernel_output",
+                               return_value=(work / "fixture", report["kernel_candidate"])) as locate, \
+                mock.patch.object(delivery.build.profile, "helper_metadata", return_value=helper):
+            for record in (None, {**expected, "linked_startup_markers_checked": False},
+                           {**expected, "prepared_files": {}}):
+                if record is not None:
+                    report["hfs_attributes"] = record
+                with self.assertRaisesRegex(delivery.build.base.ProbeError, "matched_hfs_attributes_variant_mismatch"):
+                    delivery.validated_candidates(work, report, ios27_hfs_attributes=True)
+            report["hfs_attributes"] = expected
+            with self.assertRaisesRegex(delivery.build.base.ProbeError, "matched_hfs_attributes_variant_mismatch"):
+                delivery.validated_candidates(work, report, ios27_swap_record=True)
+            locate.assert_not_called()
+            self.assertEqual(delivery.validated_candidates(work, report, ios27_hfs_attributes=True)[3], helper)
+
+    def test_software_edr_delivery_requires_the_exact_linked_variant_and_root_pin(self):
+        work = ROOT / "out/producer-unit-fixture"
+        report = self.report()
+        helper = report["root_bootstrap"]["helper"]
+        helper["sha256"] = delivery.build.INSTALLED_HELPER_SHA256
+        report["public_lockdown_state"] = {"linked_oids_checked": True}
+        report["framebuffer_swap"] = delivery.build.framebuffer_swap_identity()
+        report["bearssl_source_url"] = delivery.build.FRAMEBUFFER_BEARSSL_MIRROR
+        report["hfs_attributes"] = delivery.build.hfs_attributes_identity(linked=True)
+        report["software_edr"] = delivery.build.software_edr_identity(linked=True)
+        with mock.patch.object(delivery.build.base, "kernel_output",
+                               return_value=(work / "fixture", report["kernel_candidate"])), \
+                mock.patch.object(delivery.build.profile, "helper_metadata", return_value=helper):
+            with self.assertRaisesRegex(delivery.build.base.ProbeError, "matched_helper_or_cache_receipt_mismatch"):
+                delivery.validated_candidates(work, report, ios27_software_edr=True)
+            report["root_bootstrap"]["cache_sha256"] = delivery.build.SOFTWARE_EDR_CACHE_SHA256
+            self.assertEqual(delivery.validated_candidates(work, report, ios27_software_edr=True)[3], helper)
+            with self.assertRaisesRegex(delivery.build.base.ProbeError, "matched_software_edr_variant_mismatch"):
+                delivery.validated_candidates(work, report, ios27_hfs_attributes=True)
+            report["software_edr"] = delivery.build.software_edr_identity()
+            with self.assertRaisesRegex(delivery.build.base.ProbeError, "matched_software_edr_variant_mismatch"):
+                delivery.validated_candidates(work, report, ios27_software_edr=True)
+
+    def test_ufs_delivery_requires_opt_in_and_the_exact_cumulative_receipt(self):
+        work = ROOT / "out/producer-unit-fixture"
+        report = self.report()
+        helper = report["root_bootstrap"]["helper"]
+        helper["sha256"] = delivery.build.INSTALLED_HELPER_SHA256
+        report["root_bootstrap"]["cache_sha256"] = delivery.build.SOFTWARE_EDR_CACHE_SHA256
+        report.update(public_lockdown_state={"linked_oids_checked": True},
+                      framebuffer_swap=delivery.build.framebuffer_swap_identity(),
+                      bearssl_source_url=delivery.build.FRAMEBUFFER_BEARSSL_MIRROR,
+                      hfs_attributes=delivery.build.hfs_attributes_identity(linked=True),
+                      software_edr=delivery.build.software_edr_identity(linked=True))
+        with mock.patch.object(delivery.build.base, "kernel_output",
+                               return_value=(work / "fixture", report["kernel_candidate"])) as locate, \
+                mock.patch.object(delivery.build.profile, "helper_metadata", return_value=helper):
+            with self.assertRaisesRegex(delivery.build.base.ProbeError, "matched_ufs_read_sync_variant_mismatch"):
+                delivery.validated_candidates(work, report, ios27_ufs_read_sync=True)
+            expected = delivery.build.ufs_read_sync_identity()
+            report["ufs_read_sync"] = {**expected, "prepared_sha256": "0"*64}
+            with self.assertRaisesRegex(delivery.build.base.ProbeError, "matched_ufs_read_sync_variant_mismatch"):
+                delivery.validated_candidates(work, report, ios27_ufs_read_sync=True)
+            report["ufs_read_sync"] = expected
+            with self.assertRaisesRegex(delivery.build.base.ProbeError, "matched_ufs_read_sync_variant_mismatch"):
+                delivery.validated_candidates(work, report, ios27_software_edr=True)
+            locate.assert_not_called()
+            self.assertEqual(delivery.validated_candidates(work, report, ios27_ufs_read_sync=True)[3], helper)
+            del report["software_edr"]
+            with self.assertRaisesRegex(delivery.build.base.ProbeError, "matched_software_edr_variant_mismatch"):
+                delivery.validated_candidates(work, report, ios27_ufs_read_sync=True)
+
     def test_age_staging_error_remains_sanitized_nonzero_and_never_builds(self):
         output = io.StringIO()
         with tempfile.TemporaryDirectory(dir=ROOT / "out") as temporary, \
@@ -156,7 +232,17 @@ class RootDeliveryTests(unittest.TestCase):
         framebuffer = workflow["on"]["workflow_dispatch"]["inputs"]["ios27_swap_record"]
         self.assertEqual(framebuffer["type"], "boolean")
         self.assertFalse(framebuffer["default"])
+        hfs_attributes = workflow["on"]["workflow_dispatch"]["inputs"]["ios27_hfs_attributes"]
+        self.assertEqual(hfs_attributes["type"], "boolean")
+        self.assertFalse(hfs_attributes["default"])
+        self.assertEqual(workflow["on"]["workflow_dispatch"]["inputs"]["ios27_software_edr"]["type"], "boolean")
+        self.assertFalse(workflow["on"]["workflow_dispatch"]["inputs"]["ios27_software_edr"]["default"])
+        ufs = workflow["on"]["workflow_dispatch"]["inputs"]["ios27_ufs_read_sync"]
+        self.assertEqual(ufs["type"], "boolean")
+        self.assertIs(ufs["default"], False)
         job = workflow["jobs"]["deliver"]
+        self.assertTrue(any("inputs.ios27_ufs_read_sync && '--ios27-ufs-read-sync'" in step.get("run", "")
+                            for step in job["steps"]))
         self.assertEqual(job["runs-on"], "xcode-27")
         self.assertIn("visibility == 'public'", job["if"])
         uploads = [step for step in job["steps"] if "upload-artifact@" in step.get("uses", "")]

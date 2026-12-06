@@ -160,5 +160,122 @@ class FramebufferSwapBuildTests(unittest.TestCase):
             build.transform_framebuffer_swap(self.source)
 
 
+class HfsAttributesBuildTests(unittest.TestCase):
+    def test_explicit_hfs_variant_inherits_the_verified_framebuffer_variant(self):
+        experiment = build.experiment_for(ios27_hfs_attributes=True)
+        self.assertIs(experiment, build.HfsAttributesExperiment)
+        self.assertTrue(issubclass(experiment, build.FramebufferSwapExperiment))
+        self.assertIs(build.experiment_for(ios27_swap_record=True), build.FramebufferSwapExperiment)
+
+    def test_hfs_volume_advertises_only_the_two_existing_extended_attributes(self):
+        relative = "bsd/vfs/vfs_attrlist.c"
+        source = b"\t\tvs.f_attributes.validattr.commonattr |= VFS_DFLT_ATTR_CMN;\n"
+        _, edits = build.HFS_ATTRIBUTE_EDITS[relative]
+        with mock.patch.dict(build.HFS_ATTRIBUTE_EDITS,
+                             {relative: (hashlib.sha256(source).hexdigest(), edits)}):
+            output = build.transform_hfs_attribute_source(relative, source)
+        addition = output.removeprefix(source)
+        self.assertTrue(output.startswith(source))
+        self.assertIn(b"FSOPT_ATTR_CMN_EXTENDED", addition)
+        self.assertIn(b"MNT_ROOTFS", addition)
+        self.assertIn(b'f_fstypename, "hfs"', addition)
+        self.assertIn(b"validattr.forkattr |= ATTR_CMNEXT_REALDEVID | ATTR_CMNEXT_LINKID", addition)
+        self.assertNotIn(b"nativeattr", addition)
+        self.assertNotIn(b"ATTR_CMNEXT_CLONEID", addition)
+        with self.assertRaisesRegex(build.profile.RootProfileError, "source_identity_mismatch"):
+            build.transform_hfs_attribute_source(relative, source)
+
+
+class SoftwareEdrBuildTests(unittest.TestCase):
+    def test_selects_an_explicit_derivative_of_hfs_attributes(self):
+        variant = build.experiment_for(ios27_software_edr=True)
+        self.assertIs(variant, build.SoftwareEdrExperiment)
+        self.assertTrue(issubclass(variant, build.HfsAttributesExperiment))
+        self.assertIs(build.experiment_for(ios27_hfs_attributes=True), build.HfsAttributesExperiment)
+        self.assertNotEqual(build.SOFTWARE_EDR_CACHE_SHA256, build.profile.CACHE_SHA256)
+
+    def test_cache_pin_edit_replaces_only_the_digest_and_refuses_a_second_input(self):
+        path = "bsd/kern/b2l-ios27-bootstrap-pins.h"
+        original = build.profile.pin_header(build.INSTALLED_HELPER_BYTES, build.INSTALLED_HELPER_SHA256)
+        expected = original.replace(build.profile.digest_array(build.profile.CACHE_SHA256),
+                                    build.profile.digest_array(build.SOFTWARE_EDR_CACHE_SHA256))
+        self.assertEqual(build.transform_software_edr_source(path, original.encode()), expected.encode())
+        with self.assertRaisesRegex(build.profile.RootProfileError, "source_identity_mismatch"):
+            build.transform_software_edr_source(path, expected.encode())
+
+
+class UfsReadSyncBuildTests(unittest.TestCase):
+    def test_selects_the_cumulative_variant_only_on_request(self):
+        variant = build.experiment_for(ios27_ufs_read_sync=True)
+        self.assertIs(variant, build.UfsReadSyncExperiment)
+        self.assertTrue(issubclass(variant, build.SoftwareEdrExperiment))
+        self.assertIs(build.experiment_for(ios27_software_edr=True), build.SoftwareEdrExperiment)
+
+    def test_software_render_variant_layers_on_the_full_chain_without_a_metal_plugin(self):
+        variant = build.experiment_for(ios27_software_render=True)
+        self.assertIs(variant, build.SoftwareRenderExperiment)
+        self.assertTrue(issubclass(variant, build.UfsReadSyncExperiment))
+        identity = build.software_render_identity(linked=True)
+        self.assertEqual(identity["accelerator_service"], "sgx")
+        self.assertFalse(identity["metal_plugin_advertised"])
+        self.assertTrue(identity["linked_marker_checked"])
+        self.assertEqual(identity["prepared_sha256"], build.SOFTWARE_RENDER_PREPARED_SHA256)
+        self.assertNotEqual(build.SOFTWARE_RENDER_PREPARED_SHA256, build.SOFTWARE_RENDER_INPUT_SHA256)
+        # The published stand-in names no Metal or OpenGL ES driver.
+        self.assertNotIn("MetalPluginName", build.SOFTWARE_RENDER_PUBLISH)
+        self.assertIn("OSTypeAlloc(IOAcceleratorES)", build.SOFTWARE_RENDER_PUBLISH)
+        self.assertRaises(build.profile.RootProfileError,
+                          build.transform_software_render, b"not the pinned framebuffer source")
+
+    def test_compositor_dvfs_variant_pins_the_exynos9820_clusters_on_the_render_chain(self):
+        variant = build.experiment_for(ios27_compositor_dvfs=True)
+        self.assertIs(variant, build.CompositorDvfsExperiment)
+        self.assertTrue(issubclass(variant, build.SoftwareRenderExperiment))
+        identity = build.dvfs_identity(linked=True)
+        self.assertEqual(identity["driver"], "exynos9820_acpm_dvfs")
+        self.assertEqual(identity["channel"], 5)
+        self.assertEqual(identity["domains"], {"cl0": 1950000, "cl1": 2400000, "cl2": 2080000})
+        self.assertTrue(identity["linked_marker_checked"])
+        self.assertEqual(identity["prepared_sha256"], build.DVFS_PREPARED_SHA256)
+        self.assertNotEqual(build.DVFS_PREPARED_SHA256, build.DVFS_INPUT_SHA256)
+        self.assertIn(build.DVFS_MARKER, build.DVFS_BLOCK.encode())
+        # The driver maps the ACPM blocks, asks the top OPP of each cluster, and
+        # only spins through a bounded microsecond delay (never a sleep/block).
+        self.assertIn("ml_io_map(B2L_ACPM_INTR_PHYS", build.DVFS_BLOCK)
+        self.assertIn("b2l_acpm_set_rate(2, 1950000)", build.DVFS_BLOCK)
+        self.assertIn("b2l_acpm_set_rate(3, 2400000)", build.DVFS_BLOCK)
+        self.assertIn("b2l_acpm_set_rate(4, 2080000)", build.DVFS_BLOCK)
+        self.assertIn("IODelay(10)", build.DVFS_BLOCK)
+        # The one-time call runs after SMP bring-up, before the thread exits.
+        self.assertIn("b2l_dvfs_pin_max();\n    thread_terminate(current_thread());",
+                      build.DVFS_CALL_REPLACEMENT)
+        self.assertRaises(build.profile.RootProfileError,
+                          build.transform_dvfs, b"not the pinned B2LCPU source")
+
+    def test_prepared_receipt_requires_verified_transport_bytes(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "out") as temporary:
+            output = Path(temporary).resolve()
+            name = "bsd/dev/b2l_ufs_transport.c"
+            source = output / "prepared/xnu" / name
+            source.parent.mkdir(parents=True)
+            source.write_bytes(b"synthetic transport")
+            receipt = {"status": "PREPARED", "profile_files": {}, "patch_count": 59}
+            experiment = build.UfsReadSyncExperiment(output)
+            with mock.patch.object(build.SoftwareEdrExperiment, "prepare_sources", return_value=receipt):
+                with self.assertRaisesRegex(build.base.ProbeError, "unexpected UFS transport source"):
+                    experiment.prepare_sources({})
+                self.assertEqual(source.read_bytes(), b"synthetic transport")
+                self.assertNotIn("ufs_read_sync", experiment.report)
+                candidate = b"synthetic transformed transport"
+                with mock.patch.object(build.ufs, "adapt", return_value=candidate), \
+                        mock.patch.object(build.ufs, "PREPARED_SHA256", hashlib.sha256(candidate).hexdigest()):
+                    prepared = experiment.prepare_sources({})
+                self.assertEqual(source.read_bytes(), candidate)
+                self.assertEqual(prepared["profile_files"][name], hashlib.sha256(candidate).hexdigest())
+                self.assertEqual(prepared["ufs_read_sync"], experiment.report["ufs_read_sync"])
+                self.assertEqual(prepared["status"], "PREPARED")
+                self.assertEqual(prepared["patch_count"], 59)
+
+
 if __name__ == "__main__":
     unittest.main()

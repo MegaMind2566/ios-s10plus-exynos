@@ -97,6 +97,38 @@ class BootInspectionTests(unittest.TestCase):
         with self.assertRaisesRegex(boot.InspectionError, "empty_seed"):
             boot.inspect(bytes(image), **self.expected)
 
+    def test_wifi_profile_needs_an_independently_supplied_exact_address(self):
+        fixture = bytes((2, 0, 0, 0, 0, 7))
+        image = bytearray(self.image)
+        field = self.trailer + 288
+        image[field:field+14] = b"B2LWIFI1" + fixture
+        with self.assertRaisesRegex(boot.InspectionError, "^personalized_profile_unsupported$"):
+            boot.inspect(image, **self.expected)
+        result = boot.inspect(image, expected_wifi_mac=fixture, **self.expected)
+        self.assertTrue(result["wifi_metadata_matches_input"])
+        self.assertEqual(result["flash_clearance"], "BLOCKED")
+        self.assertEqual(result["runtime"], "NOT_RUN")
+        self.assertFalse(any(isinstance(value, (bytes, bytearray)) for value in result.values()))
+        self.assertNotIn(fixture.hex(), str(result).lower())
+        self.assertNotIn(hashlib.sha256(fixture).hexdigest(), str(result))
+        for offset in range(32):
+            bad = image.copy()
+            bad[field + offset] ^= 1
+            with self.subTest(offset=offset), self.assertRaisesRegex(boot.InspectionError, "^wifi_metadata_mismatch$"):
+                boot.inspect(bad, expected_wifi_mac=fixture, **self.expected)
+        with self.assertRaisesRegex(boot.InspectionError, "^wifi_metadata_mismatch$"):
+            boot.inspect(self.image, expected_wifi_mac=fixture, **self.expected)
+
+    def test_an_invalid_wifi_input_cannot_approve_its_own_metadata(self):
+        for bad in (bytes(6), b"\x01" + bytes(5), bytes(5), bytes(7), "private input", True):
+            image = bytearray(self.image)
+            field = self.trailer + 288
+            image[field:field+8] = b"B2LWIFI1"
+            if isinstance(bad, bytes) and len(bad) == 6:
+                image[field+8:field+14] = bad
+            with self.assertRaisesRegex(boot.InspectionError, "^invalid_expected_wifi_mac$"):
+                boot.inspect(image, expected_wifi_mac=bad, **self.expected)
+
     def test_capacity_is_an_explicit_comparison_not_a_write_clearance(self):
         with self.assertRaisesRegex(boot.InspectionError, "boot_exceeds_capacity"):
             boot.inspect(self.image, **self.expected, boot_partition_bytes=len(self.image)-1)

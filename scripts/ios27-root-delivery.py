@@ -20,22 +20,46 @@ build = load("matched_root_build", "ios27-root-build.py")
 old = load("existing_private_delivery", "private-kernel-delivery.py")
 
 
-def validated_candidates(work, report, *, public_lockdown_state=False, ios27_swap_record=False):
+def validated_candidates(work, report, *, public_lockdown_state=False, ios27_swap_record=False,
+                         ios27_hfs_attributes=False, ios27_software_edr=False, ios27_ufs_read_sync=False,
+                         ios27_software_render=False, ios27_compositor_dvfs=False):
     revisions = {name: pin for name, (_, pin) in build.base.SOURCES.items()}
     if (report.get("status") != "COMPLETED" or report.get("kernel_build") != "BUILT_LOADER_PARSE_CHECKED"
             or report.get("profile") != build.profile.PROFILE
             or report.get("baseline_inputs_unchanged") is not True
             or report.get("source_revisions") != revisions):
         raise build.base.ProbeError("matched_root_build_not_accepted")
-    needs_lockdown = public_lockdown_state or ios27_swap_record
+    # The DVFS clock pin is layered on the software-render accelerator stand-in.
+    ios27_software_render = ios27_software_render or ios27_compositor_dvfs
+    # The software-render accelerator is layered on the full ufs-read-sync chain.
+    ios27_ufs_read_sync = ios27_ufs_read_sync or ios27_software_render
+    if ("software_render" in report) != ios27_software_render or (
+            ios27_software_render and report["software_render"] != build.software_render_identity(linked=True)):
+        raise build.base.ProbeError("matched_software_render_variant_mismatch")
+    if ("dvfs" in report) != ios27_compositor_dvfs or (
+            ios27_compositor_dvfs and report["dvfs"] != build.dvfs_identity(linked=True)):
+        raise build.base.ProbeError("matched_compositor_dvfs_variant_mismatch")
+    needs_edr = ios27_software_edr or ios27_ufs_read_sync
+    needs_hfs = ios27_hfs_attributes or needs_edr
+    needs_framebuffer = ios27_swap_record or needs_hfs
+    needs_lockdown = public_lockdown_state or needs_framebuffer
     if ("public_lockdown_state" in report) != needs_lockdown or (
             needs_lockdown and report["public_lockdown_state"].get("linked_oids_checked") is not True):
         raise build.base.ProbeError("matched_lockdown_variant_mismatch")
-    if ("framebuffer_swap" in report) != ios27_swap_record or (
-            ios27_swap_record and report["framebuffer_swap"] != build.framebuffer_swap_identity()):
+    if ("framebuffer_swap" in report) != needs_framebuffer or (
+            needs_framebuffer and report["framebuffer_swap"] != build.framebuffer_swap_identity()):
         raise build.base.ProbeError("matched_framebuffer_variant_mismatch")
-    if ios27_swap_record and report.get("bearssl_source_url") != build.FRAMEBUFFER_BEARSSL_MIRROR:
+    if needs_framebuffer and report.get("bearssl_source_url") != build.FRAMEBUFFER_BEARSSL_MIRROR:
         raise build.base.ProbeError("matched_bearssl_transport_mismatch")
+    if ("hfs_attributes" in report) != needs_hfs or (
+            needs_hfs and report["hfs_attributes"] != build.hfs_attributes_identity(linked=True)):
+        raise build.base.ProbeError("matched_hfs_attributes_variant_mismatch")
+    if ("software_edr" in report) != needs_edr or (
+            needs_edr and report["software_edr"] != build.software_edr_identity(linked=True)):
+        raise build.base.ProbeError("matched_software_edr_variant_mismatch")
+    if ("ufs_read_sync" in report) != ios27_ufs_read_sync or (
+            ios27_ufs_read_sync and report["ufs_read_sync"] != build.ufs_read_sync_identity()):
+        raise build.base.ProbeError("matched_ufs_read_sync_variant_mismatch")
     kernel, metadata = build.base.kernel_output(work)
     if metadata != report.get("kernel_candidate"):
         raise build.base.ProbeError("matched_kernel_receipt_mismatch")
@@ -46,8 +70,9 @@ def validated_candidates(work, report, *, public_lockdown_state=False, ios27_swa
     expected = diagnostic.get("loading_contract", {}).get("sha256")
     actual = build.profile.helper_metadata(helper, expected)
     bootstrap = report.get("root_bootstrap", {})
+    cache_sha256 = build.SOFTWARE_EDR_CACHE_SHA256 if needs_edr else build.profile.CACHE_SHA256
     if (actual != diagnostic.get("loading_contract") or actual != bootstrap.get("helper")
-            or bootstrap.get("cache_sha256") != build.profile.CACHE_SHA256
+            or bootstrap.get("cache_sha256") != cache_sha256
             or bootstrap.get("job_sha256") != build.profile.JOB_SHA256):
         raise build.base.ProbeError("matched_helper_or_cache_receipt_mismatch")
     if needs_lockdown and (actual["bytes"] != build.INSTALLED_HELPER_BYTES
@@ -56,7 +81,9 @@ def validated_candidates(work, report, *, public_lockdown_state=False, ios27_swa
     return kernel, metadata, helper, actual
 
 
-def collect(output, public_recipient, *, public_lockdown_state=False, ios27_swap_record=False):
+def collect(output, public_recipient, *, public_lockdown_state=False, ios27_swap_record=False,
+            ios27_hfs_attributes=False, ios27_software_edr=False, ios27_ufs_read_sync=False,
+            ios27_software_render=False, ios27_compositor_dvfs=False):
     transfer = old.transfer
     transfer.recipient(public_recipient)
     if not build.base.host.collect()["metadata_checks_passed"]:
@@ -69,13 +96,20 @@ def collect(output, public_recipient, *, public_lockdown_state=False, ios27_swap
     age = old.prepare_age(output / "age-tool")
     old.verify_recipient(age, public_recipient, output)
     experiment = build.experiment_for(public_lockdown_state=public_lockdown_state,
-                                      ios27_swap_record=ios27_swap_record)
+                                      ios27_swap_record=ios27_swap_record,
+                                      ios27_hfs_attributes=ios27_hfs_attributes,
+                                      ios27_software_edr=ios27_software_edr,
+                                      ios27_ufs_read_sync=ios27_ufs_read_sync,
+                                      ios27_software_render=ios27_software_render,
+                                      ios27_compositor_dvfs=ios27_compositor_dvfs)
     report = build.base.collect(output / "probe", experiment)
     if report["status"] != "COMPLETED":
         return {"status": "BUILD_FAILED", "build": report, "plaintext_exported": False}
     kernel, metadata, helper, helper_metadata = validated_candidates(
         output / "probe", report, public_lockdown_state=public_lockdown_state,
-        ios27_swap_record=ios27_swap_record)
+        ios27_swap_record=ios27_swap_record, ios27_hfs_attributes=ios27_hfs_attributes,
+        ios27_software_edr=ios27_software_edr, ios27_ufs_read_sync=ios27_ufs_read_sync,
+        ios27_software_render=ios27_software_render, ios27_compositor_dvfs=ios27_compositor_dvfs)
     if transfer.digest(age) != old.AGE_BINARY_SHA256:
         raise build.base.ProbeError("age_binary_changed")
     sealed = output / "sealed"
@@ -112,11 +146,21 @@ def main(argv=None):
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--public-lockdown-state", action="store_true")
     parser.add_argument("--ios27-swap-record", action="store_true")
+    parser.add_argument("--ios27-hfs-attributes", action="store_true")
+    parser.add_argument("--ios27-software-edr", action="store_true")
+    parser.add_argument("--ios27-ufs-read-sync", action="store_true")
+    parser.add_argument("--ios27-software-render", action="store_true")
+    parser.add_argument("--ios27-compositor-dvfs", action="store_true")
     try:
         args = parser.parse_args(argv)
         result = collect(args.output, os.environ.get("AGE_RECIPIENT", ""),
                          public_lockdown_state=args.public_lockdown_state,
-                         ios27_swap_record=args.ios27_swap_record)
+                         ios27_swap_record=args.ios27_swap_record,
+                         ios27_hfs_attributes=args.ios27_hfs_attributes,
+                         ios27_software_edr=args.ios27_software_edr,
+                         ios27_ufs_read_sync=args.ios27_ufs_read_sync,
+                         ios27_software_render=args.ios27_software_render,
+                         ios27_compositor_dvfs=args.ios27_compositor_dvfs)
     except (build.base.ProbeError, old.probe.ProbeError, old.transfer.TransferError, OSError, ValueError):
         result = {"status": "FAILED", "error": "matched_delivery_refused", "plaintext_exported": False}
     print(json.dumps(result, sort_keys=True))

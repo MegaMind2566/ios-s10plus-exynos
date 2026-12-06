@@ -41,10 +41,16 @@ def transform_loader(data):
     return data
 
 
-def prepare(port, output):
+def prepare(port, output, *, product_tree=None):
     output = Path(output)
     if output.exists() or output.is_symlink():
         raise RootEfiError("output_exists")
+    product_id = None
+    if product_tree is not None:
+        try:
+            product_id = n104.read_product_id(Path(product_tree))
+        except (n104.ProfileError, OSError) as error:
+            raise RootEfiError("n104_product_tree_refused") from error
     parent = base.prepare(port, output, base.kernel.SUPPORTED_PROFILE)
     receipt = output / "matched-efi.json"
     report = {"status": "ADAPTING_MATCHED_EFI", "profile": PROFILE,
@@ -52,6 +58,8 @@ def prepare(port, output):
               "bootstrap_enabled": True, "diagnostic_optin": True,
               "baseline_receipt_sha256": hashlib.sha256((output / "preparation.json").read_bytes()).hexdigest(),
               "phone_access": False, "flash_clearance": "BLOCKED"}
+    if product_id is not None:
+        report["n104_product_id"] = True
     receipt.write_text(json.dumps(report, indent=2, sort_keys=True)+"\n", encoding="utf-8", newline="\n")
     try:
         if parent["status"] != "PREPARED" or parent["profile"] != "kernel-only":
@@ -64,7 +72,7 @@ def prepare(port, output):
         loader = folder / "XnuLoader.c"
         loader.write_bytes(transform_loader(loader.read_bytes()))
         dt = folder / "DeviceTree.c"
-        dt.write_bytes(n104.transform_device_tree(dt.read_text(encoding="utf-8")).encode())
+        dt.write_bytes(n104.transform_device_tree(dt.read_text(encoding="utf-8"), product_id=product_id).encode())
         (folder / base.kernel.PROFILE_HEADER_NAME).write_bytes(kernel.profile_header().encode())
         with (folder / "b2l-ios27-profile.h").open("xb") as target:
             target.write(n104.profile_header().encode())
@@ -83,9 +91,11 @@ def main(argv=None):
     parser = base.kernel.Parser(description=__doc__)
     parser.add_argument("--port-source", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--n104-product-tree", type=Path,
+                        help="Use the private, hash-verified 24B119 decoded tree for /product/product-id.")
     try:
         args = parser.parse_args(argv)
-        report = prepare(args.port_source, args.output)
+        report = prepare(args.port_source, args.output, product_tree=args.n104_product_tree)
     except (RootEfiError, base.kernel.PreparationError, OSError, ValueError):
         report = {"status": "FAILED", "error": "matched_efi_preparation_refused"}
     print(json.dumps({key: report[key] for key in ("status", "profile", "build", "error") if key in report},

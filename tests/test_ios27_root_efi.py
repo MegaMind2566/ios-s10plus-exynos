@@ -1,4 +1,5 @@
 """Original source/receipt fixtures; not EFI compilation or handset evidence."""
+import base64
 import hashlib
 import importlib.util
 import json
@@ -85,3 +86,35 @@ class RootEfiTests(unittest.TestCase):
                 efi.prepare(output / "port", output)
             parent.assert_not_called()
             self.assertEqual(marker.read_bytes(), b"owner")
+
+    def test_optional_product_tree_adds_only_binary_product_property_to_matched_source(self):
+        value = bytes(range(20))
+        product = {"product-id": base64.b64encode(value).decode("ascii")}
+        tree = {"device-tree": {"model": "iPhone12,1", "target-type": "N104",
+                                "children": [{"product": product}]}}
+        data = json.dumps(tree).encode()
+        with tempfile.TemporaryDirectory() as temporary, mock.patch.object(efi.base, "prepare", side_effect=self.parent), \
+                mock.patch.object(efi, "LOADER_SHA256", hashlib.sha256(LOADER.encode()).hexdigest()):
+            root = Path(temporary)
+            path = root / "tree.json"
+            path.write_bytes(data)
+            with mock.patch.object(efi.n104, "PRODUCT_TREE_PIN", (len(data), hashlib.sha256(data).hexdigest())):
+                plain, variant = root / "plain", root / "variant"
+                efi.prepare(root / "port", plain)
+                report = efi.prepare(root / "port", variant, product_tree=path)
+                baseline = (plain / "XnuLoader/DeviceTree.c").read_text()
+                changed = (variant / "XnuLoader/DeviceTree.c").read_text()
+                self.assertNotIn('"product-id"', baseline)
+                self.assertEqual(changed.count('"product-id"'), 1)
+                self.assertIn('prop(&w, &product, "product-id", product_id, sizeof(product_id));', changed)
+                self.assertIn(", ".join(f"0x{byte:02x}" for byte in value), changed)
+                self.assertTrue(report["n104_product_id"])
+                self.assertEqual({name for name in report["files"] if
+                                  (plain / name).read_bytes() != (variant / name).read_bytes()}, {"XnuLoader/DeviceTree.c"})
+
+                # The pin is checked on the actual bytes, before making an output.
+                for bad in (data[:-1], data + b"\n", data.replace(b"N104", b"D940")):
+                    path.write_bytes(bad)
+                    with self.assertRaises(efi.RootEfiError):
+                        efi.prepare(root / "port", root / "refused", product_tree=path)
+                    self.assertFalse((root / "refused").exists())

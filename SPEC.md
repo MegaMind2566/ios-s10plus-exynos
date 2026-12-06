@@ -1704,3 +1704,91 @@ after both readbacks and the terminal shell exit. It covers no resume,
 automatic retry, BOOT-only fallback, repartitioning or other partition
 write. Reboot acceptance does not establish that the userspace abort is
 fixed; the next runtime observation remains separate.
+
+## Measured 24B119 framebuffer swap compatibility
+
+The [runtime logs](docs/evidence/2026-12-04-ios27-lockdown-userspace-display.json)
+show a successful primary framebuffer open and repeated `swap_end` refusals.
+The installed method expects 1,416 bytes. The exact 24B119 kernel-open
+callback sends 1,760 in-band bytes to selector 5 with no output arguments.
+The four surface IDs, rectangles, swap ID and masks used by the CPU copy
+remain at their measured offsets.
+
+- Use the explicit `--ios27-swap-record` variant on top of the public
+  Lockdown Mode query. Pin both the original framebuffer source and the
+  exact derivative exercised by the sanitizer host proof. Preserve the
+  existing 1,416-byte path, accept the 1,760-byte request only with the
+  measured argument shape and keep the bounded CPU copy.
+- Preserve the baseline and Lockdown-only profiles, all 59 patches, the
+  installed helper, exact USERDATA, and validated firmware/loader prefix.
+  Use the existing free native job and encrypted-only receipt. Inspect
+  both framebuffer size comparisons in the linked method before packaging
+  the complete pair. A native build or private pair is not write approval.
+
+## Owner-authorized framebuffer follow-up installation
+
+The owner replied “Vai” to one TWRP installation of the
+[verified framebuffer pair](docs/evidence/2026-12-04-ios27-framebuffer-swap-pair.json)
+from native run 47411221380. Use the existing TWRP transport and retained stock
+rollback reference. Keep the fixture, exact image hashes, exclusive access and
+independent device readbacks from the Lockdown Mode attempt. Verify all
+34,359,738,368 USERDATA bytes before opening BOOT for writing, then verify all
+23,552,960 BOOT bytes before requesting a system reboot. The approval is for
+one complete attempt from byte zero. A successful reboot command and a visible
+iOS frame are separate results.
+
+## Measured 24B119 HFS extended-attribute advertisement
+
+The same-boot setup probe confirms that the native Setup application is present
+and that its background daemon runs while `backboardd` sees no Buddy app PID.
+The setup launch failure remains unassigned. The exact CoreServicesInternal
+client filters extended file requests through the root volume's valid
+attribute mask; HFS suppresses the existing `REALDEVID` and `LINKID` queries
+by advertising zero. Add only those two bits in a separate
+`--ios27-hfs-attributes` variant for extended-volume responses from the B2L
+HFS root. Keep both prior fixes, the existing attribute data/authentication
+paths, common and native masks, unimplemented capabilities and other mounts.
+
+Record one continuous timestamp before launchd and one after first physical
+scanout, with the existing sampled ARM64e costs at scanout. Capture the records
+through existing kernel logging without enabling the auxiliary storage writer.
+Keep the accepted complete USERDATA, unchanged helper and verified firmware
+prefix. Use the existing encrypted native delivery and full offline readback
+before a fresh read-only TWRP binding and separate approval for the exact pair.
+Do not force Setup to complete or alter activation, identity or display-mode
+discovery. A verified capability fix does not establish successful native setup.
+
+## CPU-display EDR fallback and native launch observation
+
+The two saved boots send to the exact EDR service advertised by `backboardd`
+and record CoreBrightness display-start failures. Add a separate
+`--ios27-software-edr` variant for the CPU scanout path. Remove only
+`com.apple.libEDR.Notification` from the matched physical job and launch-cache
+entry, and pin the independently verified derived cache. Preserve both file
+lengths, the immutable base image and its filesystem metadata. A complete
+logical image streamed from the base plus the two verified replacements is
+acceptable only after two matching full independent hashes and a complete
+sender check. Keep the existing per-read and device-write bounds.
+
+Record bounded PID 1 `posix_spawn` entry and return observations for the fixed
+Setup and startup paths when `b2l_diag=1`. Keep all native launch decisions and
+the early diagnostic flag fallback. Preserve the existing first-frame clock
+markers. The EDR fallback targets delays after scanout; native Setup and faster
+startup still require handset evidence. Before installing, verify the linked
+kernel and both encrypted deliveries, bind the exact full pair to a fresh
+read-only TWRP check, and obtain separate owner approval for one complete
+USERDATA-first write with both independent readbacks.
+
+## Owner-authorized iOS 26.6.2 comparison
+
+On 2026-12-06 the owner explicitly requested proceeding through a flash of
+iOS 26.6.2 / 23G90. N104 is the proposed same-profile comparison for native
+Setup; D94 is the reference for the upstream report that Settings opened.
+The authorization covers one distinct, verified 23G90 BOOT/USERDATA pair.
+The pinned loader fixes `cs_enforcement_disable=1`, so no pair from this port
+can satisfy an on-device signature-enforcement test; keep the host page and
+special-slot checks of the original Apple files and treat that conflict as an
+owner decision before any write. Setup and activation stay native, and the
+existing recovery, rollback and USERDATA-first full write/readback sequence
+is unchanged. BOOT must pass its own full readback before reboot. No BOOT-only
+install, resume or automatic retry. [Host preflight and current decision](docs/evidence/2026-12-06-ios26-comparison.md#authorized-ios-26-flash-host-result).

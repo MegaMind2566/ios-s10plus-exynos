@@ -1,0 +1,64 @@
+{
+  "scope": "Native iOS 27.2 framebuffer swap derivative, verified complete pair, and read-only recovery rebind",
+  "status": "COMPLETE_FRAMEBUFFER_COMPATIBILITY_PAIR_VERIFIED_OFFLINE_AWAITING_WRITE_APPROVAL",
+  "related_runtime_evidence": "2026-12-04-ios27-lockdown-userspace-display.json",
+  "source_commit": "6d2dabfa7d8488710437b6c4c5f439b60c17249a",
+  "native_run_id": 47411221380,
+  "native_run_url": "https://github.com/MegaMind2566/ios-s10plus-exynos/actions/runs/47411221380",
+  "earlier_native_bearssl_fetch_failures": [47408926557, 47410263728],
+  "source_and_build": {
+    "source_files_compared_locally": 6245,
+    "only_changed_from_installed_lockdown_source": "iokit/Kernel/arm/B2LFramebuffer.cpp",
+    "framebuffer_source_sha256": "1f6a39792b33caa3a4e40bd0fc1db0fc54474f073ff2ca8c62d7b4d62637b2ca",
+    "patches_applied": 59,
+    "local_and_native_tests_passed_each": 418,
+    "bearssl_commit": "7bea48e5e850ab4cafbe68d3765cdaba13a86d6f",
+    "bearssl_mirror_archive_byte_identical_to_official": true,
+    "kernel_bytes": 18979456,
+    "kernel_sha256": "8b94259f05db48b636eea659bb005c6fb07c95e84d258114476e9a0818b51c5c",
+    "both_linked_lockdown_oids_checked": true,
+    "real_linked_framebuffer_external_method_checks_1416_and_1760": true,
+    "kernel_segments_accepted_by_both_efi_inspections": 10
+  },
+  "private_receipt": {
+    "verified_at_utc": "2026-12-04T20:09:21.045404+00:00",
+    "both_ciphertexts_authenticated_and_plaintext_rehashed": true,
+    "installed_diagnostic_helper_byte_identical": true,
+    "only_encrypted_components_transferred": true,
+    "delete_response": 204,
+    "immediate_get_still_returned_old_metadata": true,
+    "later_get_returned_404": true,
+    "retained_ciphertexts_reauthenticated_without_redownload": true
+  },
+  "offline_pair": {
+    "verified_at_utc": "2026-12-04T20:09:22.468980+00:00",
+    "BOOT_bytes": 23552960,
+    "BOOT_sha256": "0fffdb3413b4508c20500786025f9205899fdca186f897f0536e8ce6320cfd64",
+    "USERDATA_bytes": 34359738368,
+    "USERDATA_sha256": "d975c29ad1fd20b407f3c840c5fa71892a53095978da04b5696d2b0c239914c8",
+    "complete_USERDATA_rehashed_and_matched_payloads_checked": true,
+    "original_Android_uefi_firmware_loader_and_DTB_retained": true,
+    "fresh_unpersonalized_256_byte_seed": true,
+    "Windows_UFP_absent": true
+  },
+  "transport_preparation": {
+    "host_controls_passed": 12,
+    "go_controls_passed": 3,
+    "prior_flash_approval_modes_refused_offline": true,
+    "new_inert_usb_fixture": "NOT_RUN",
+    "both_partition_readbacks_required_before_reboot": true
+  },
+  "recovery": {
+    "verified_at_utc": "2026-12-04T20:10:09.985684+00:00",
+    "status": "RECOVERY_REBOUND_READ_ONLY",
+    "BOOT_alias": "sda14",
+    "BOOT_capacity_bytes": 57671680,
+    "USERDATA_alias": "sda31",
+    "USERDATA_capacity_bytes": 119126622208,
+    "USERDATA_unmounted_in_both_mount_tables": true,
+    "retained_rollback_reference_present": true
+  },
+  "device_write_mount_change_or_reboot_requested": false,
+  "explicit_write_approval_for_this_pair": false,
+  "ios_runtime_of_this_pair": "NOT_RUN"
+}

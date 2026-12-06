@@ -1,7 +1,428 @@
-# Active work checkpoint — 2026-12-04
+# Active work checkpoint — 2026-12-06
 
 ## Latest execution handoff
 
+- **iOS 27 investigation completed from the saved product-ID capture; root
+  cause identified; no device write.** Reading all three decoded traces of
+  boot `ec1f2313…` (own clock, range 11.6–4,114.7 s) resolves the two open
+  questions. The [decision to present Setup was made](../docs/evidence/2026-12-06-ios27-n104-product-runtime.md#why-setup-never-reached-the-foreground-completed-analysis)
+  — `backboardd` logged `SetupDone: NO, ForceNoBuddy: NO` and CommCenter
+  `kInBuddy` — but `Buddy pid` is **0** across all 948 samples to the final
+  row, so `Setup.app`/PurpleBuddy was never spawned. The blocker is the
+  display/GPU compositor: the port's software framebuffer ran only 16 swaps
+  (487.73–488.70 s) for the pre-SpringBoard image, then `frontboard.main-display`
+  never published a layout (13 `publishing nil` timeouts, zero non-nil rows),
+  SpringBoard hosted no scene, and the GPU stack is absent (`Unable to find
+  IOService AGXAccelerator`; `Failed to initialize Metal or OpenGLES contexts!`).
+  No Apple GPU → no CoreAnimation render surface → no FrontBoard layout → no
+  foreground Setup. All 5,136 previously-unclassified Error/Fault rows were
+  grouped by actor/sender into ordinary first-boot or hardware-absence causes
+  (SEP-less keychain/identity, no effaceable data protection, no network, GPU
+  absence, CoreData sandbox diagnostics); none is HFS corruption or a Setup
+  crash. Conclusion: Setup's absence is a hardware/driver gap on the Exynos,
+  not a trust-cache, launch-cache-signature, migration-worker or filesystem
+  fault. No pair derivable from current inputs changes this; the one authorized
+  flash stays unused. Offline reads only; the handset was in TWRP for logs.
+- **[iOS 26.6.2 flash authorized; no write started](../docs/evidence/2026-12-06-ios26-comparison.md#authorized-ios-26-flash-host-result).**
+  N104 and the upstream D94 profile now have verified 23G90 input files,
+  including native Setup and the original launch cache. The author installed
+  0099 BOOT alone; no matching 23G90 pair was found. The host guard refused
+  both original and altered trust lists before verification. The pinned
+  [loader](../docs/evidence/2026-12-06-ios26-comparison.md#the-signature-check-is-impossible-in-this-ports-boot-configuration)
+  fixes `cs_enforcement_disable=1` and `b2l_unsealed_root=1` on every boot, and
+  the port's build 0022 says signature attachment is skipped in that mode.
+  The requested on-device enforcement test therefore cannot exist for any
+  pair from this port; only the host page comparison is achievable. The owner
+  approved the same enforcement-disabled configuration as the accepted 27
+  boots and the removal of failed or superseded artifacts. Six files were
+  removed, the seventh listed name was a hardlink to a retained complete copy,
+  and free space rose from 2.40 GiB to 85.33 GiB with every receipt kept
+  (`ios26-space-release.private.json`). Acquisition of the two remaining N104
+  members (OS and SystemOS) has started under
+  `ios26-23g90-root-inputs-01/`; its ZIP directory and both AEA prefixes are
+  verified. Receipt:
+  `ios26-23g90-flash-preflight-01/flash-decision.private.json`.
+- **Corrected N104 boot measured; “Hello” not reached in the saved evidence.**
+  TWRP rehashed the installed BOOT and read one new 24B119 clock at
+  00:12:08–00:12:32 UTC on December 6. The 181,896 rows include 11,857
+  errors and 173 faults in 873 families. The null-product signature went
+  from eight to zero with coverage of the original window and all callers.
+  Scanout: 612.801656 s. The last of 948 no-Buddy holds is at 4,488.896164 s.
+  Of 1,448.079448 s across 78 registrations, 1,345.284099 s precede the
+  bundle-record build marker. Both late samples land in that phase, with the
+  second worker waiting on a runnable registration thread doing directory
+  traversal and plist filtering. A PID/thread join puts the actual registration
+  markers on `rebuildWorkPipe` in both samples, inside `__LSCreateRegistrationData`.
+  The directory and plist frames are on `registrationIO`. In 72 of 78
+  start-to-building intervals the emitting thread has no interior log; the
+  remaining six have only a localization diagnostic. No final reply or Setup
+  spawn was found.
+  The [tail of the same capture](../docs/evidence/2026-12-06-ios27-n104-product-runtime.md#activity-after-the-last-complete-registration)
+  records the next bundle start and subsequent container work for 53 further
+  apps identified in Wi-Fi A. The last `registrationIO` protection request
+  starts at 4,481.980270 s. Across the boot 76 apps complete registration
+  after their own code-72 warning; 137 request-to-warning intervals total
+  29.757549 s. Six `PurpleBuddy` activity registrations belong to `budd`.
+  [Runtime report, matched comparisons and file checks](../docs/evidence/2026-12-06-ios27-n104-product-runtime.md).
+  Private capture, decode and analysis: `ufs-n104-product-audit-01/`,
+  `ufs-n104-product-decode-01/`, `ufs-n104-product-analysis-01/`.
+  Offline replay: `out/experiments/check-n104-product-registration-tail.py`;
+  aggregate receipt: `ufs-n104-product-analysis-01/registration-tail.private.json`.
+  The [two late kernel samples](../docs/evidence/2026-12-06-ios27-n104-product-runtime.md#what-the-kernel-was-doing-in-the-two-samples)
+  put `registrationIO` on the return-to-userspace path in the first and both
+  LaunchServices threads in instruction-address validation in the second.
+  Of 74 kernel scheduler warnings, 39 identify the BackBoard main thread
+  before the second migration worker started; none names `lsd`.
+  Replay: `out/experiments/check-n104-registration-kernel.py`; private result:
+  `ufs-n104-product-analysis-01/registration-kernel-samples.private.json`.
+  The 76 named protection warnings preceded their own app's registration by
+  a median 82.70 s; 71 fell in another app's start-to-build phase. None of the
+  five marker threads in the measured interval occurs in both snapshots.
+  Private result: `ufs-n104-product-analysis-01/registration-overlap.private.json`.
+  [Process CPU accounting](../docs/evidence/2026-12-06-ios27-n104-product-runtime.md#cpu-time-outside-registrationio)
+  gives 562.05 CPU s for `lsd` over the 500.03 s interval. Of the 216.98 s
+  outside `registrationIO`, 113.84 s are on two threads that logged registration
+  stages and were created in the interval. Their queue-exclusive cost remains
+  unknown. Receipt: `ufs-n104-product-analysis-01/lsd-task-cpu.private.json`.
+  The 105 N104 proxy “did complete” events and 138 in Wi-Fi A concern client
+  requests. None identifies either plugin worker as its sender. Receipt:
+  `ufs-n104-product-analysis-01/migration-proxy-completions.private.json`.
+- **The earlier iOS 27 follow-up flash authorization was not used.** A
+  [read-only TWRP and local candidate check](../docs/evidence/2026-12-06-ios27-n104-product-runtime.md#status-of-the-next-trial)
+  found only the N104 product-ID pair already installed. No successor has
+  been verified beyond the host page comparison; the port runs with
+  enforcement disabled by design. No write
+  or reboot was requested. Keep the prior installation receipt closed; do
+  not use the new authorization for a repeat, BOOT alone, resume or retry.
+  Inventory: `ufs-n104-product-analysis-01/next-trial-inventory.private.json`.
+  After reconnection, [TWRP read the migration preference](../docs/evidence/2026-12-06-ios27-n104-product-runtime.md#migration-preference-after-reconnection)
+  twice at 08:37 UTC. It was absent before the flash; the 157-byte post-boot
+  file contains `DMUserDataDisposition` and no named plugin result. Private
+  receipt: `ufs-n104-product-analysis-01/migration-preference-check.private.json`.
+  The [original launch cache](../docs/evidence/2026-12-06-ios27-n104-product-runtime.md#what-the-original-launch-cache-verifies)
+  and its `.sig` are present in initial USERDATA. All 619 original pages
+  match; none of the alternate cache's 619 pages do. The pinned loader
+  disables signature enforcement, so this host comparison is the achievable
+  check; no on-device verifier exists that could accept or reject a cache.
+  Private receipts in the same analysis directory:
+  `launch-cache-page-comparison.private.json`, `launch-cache-original-in-image.private.json`.
+  The [24B119 OS trust list](../docs/evidence/2026-12-06-ios27-n104-product-runtime.md#firmware-trust-list-and-the-on-device-lookup)
+  contains both original CodeDirectory hashes. Its signer chain is unverified.
+  At 13.725 s the installed kernel reported its trust service unavailable;
+  the two extension errors followed local `NotFound` results on the same
+  `lsd` threads. Wi-Fi A registered Setup after both errors. Receipts:
+  `static-trust-cache-membership.private.json`, `trust-cache-lookup.private.json`,
+  `trust-cache-boot-comparison.private.json`.
+  [Executable checks on initial USERDATA](../docs/evidence/2026-12-06-ios27-n104-product-runtime.md#signature-evidence-for-launchd-dyld-and-setup):
+  all 1,522 ordinary pages of `launchd`, `dyld` and Setup match, all three
+  CodeDirectory hashes occur in the OS list, and all three CMS payloads are
+  empty. No signed evidence applicable to this boot has been identified.
+  The exact list digest does not occur literally in the verified ordinary-file
+  export. Next gate: authenticate the list and demonstrate that the candidate
+  verifier accepts the original launch cache and rejects a changed copy.
+  The PC page comparison already detected the one-byte change on page 619.
+  Receipts: `startup-executables-trust.private.json`, `startup-trust-controls.private.json`,
+  `trust-cache-manifest-digest-search.private.json`.
+  [Restore and kernel verification before the next flash](../docs/evidence/2026-12-06-ios27-n104-product-runtime.md#can-the-restore-package-and-installed-kernel-support-the-next-flash):
+  the restore has one hardware target (`n104ap`/`t8030`). The five trust lists
+  and three volume-hash objects match their references; none includes an IM4M.
+  The linked BOOT kernel's trust-cache interface has version 0 and no callbacks.
+  On the PC the guards return `KERN_NOT_SUPPORTED` for both the original OS
+  list and a one-byte change. No successor pair passed; no phone operation.
+  Receipts: `restore-authorization-metadata.private.json`,
+  `linked-trust-provider.private.json`, `next-flash-authentication-review.private.json`.
+- **N104 product-ID pair installed and reread; system reboot accepted.**
+  Offline reassembly and complete sender checks passed. The new BOOT is
+  23,553,184 bytes (SHA-256 `ec1f2313f768c1d0046391bbdbe5ec09e3bfcaa7a3f17347139dc3726ebe45d6`);
+  the 32-GiB USERDATA and UFS kernel match the prior pair. TWRP confirmed both
+  unmounted targets and reread the previous personalized BOOT. USERDATA
+  write intent: 22:31:16.503338 UTC, after the USB fixture and exclusive
+  access checks. The entire USERDATA matched at 22:52:54.105276 UTC, before
+  BOOT write intent at 22:52:54.117680. The BOOT readback and shell exit
+  succeeded at 22:52:56.518286; reboot was accepted at 22:52:56.741366 UTC.
+  [Trial record](../docs/evidence/2026-12-05-ios27-n104-product-install.md#installation).
+  Local receipt: `out/experiments/ios27-ufs-n104-product-twrp-attempt-01/verified-install.json`;
+  private journal: `ufs-n104-product-twrp-attempt-01/journal.private.jsonl`.
+  The authorization is consumed. The [owner's photos](../docs/evidence/2026-12-05-ios27-n104-product-install.md#owners-screen-observation)
+  show the Apple logo and progress bar. Host review times: 23:06:41 and
+  23:41:32 UTC (13 min 45 s and 48 min 36 s after reboot acceptance).
+  Capture times and intervening bar movement are unknown. The read-only
+  collector, `out/experiments/capture-ufs-n104-product-audit.py`, rejected
+  the four comparison clocks and recovered the new boot after the owner
+  returned the phone to TWRP.
+- **UFS post-flash logs recovered; native Setup still unobserved.** The
+  21:38 UTC read-only TWRP capture binds one new 24B119 boot to the installed
+  UFS BOOT. Its 78,968 rows contain 9,686 `Error` and 164 `Fault` records
+  in 869 families. First scanout: 619.473103 s. `ContainerMigrator` succeeds
+  at 948.007212 s; the second worker's rebuild peer activates at 1,156.999128 s.
+  At 1,997.302335 and 2,512.615345 s the worker is waiting on LaunchServices
+  registration. The 21 saved complete registrations omit Setup. All five
+  process samples show only SpringBoard in front; 338 of 414 Buddy PID-zero
+  holds come after the last saved registration. `Special` ends at 1,791.967884 s;
+  `Persist` at 2,993.951137 s. No final worker reply or failed UFS command was
+  found. [Chronology, CPU comparison and error inventory](../docs/evidence/2026-12-05-ios27-ufs-read-sync-runtime.md).
+  Private capture: `ufs-read-sync-audit-01/`; decode: `ufs-read-sync-decode-01/`.
+  The timing census, error dispositions and kernel/user stack results are
+  in the capture directory.
+- **Eight null-product faults traced to one missing property.** The opt-in
+  matched EFI preparer now provides the exact private `/product/product-id`
+  from the N104 tree. The IM4P, serialized C trees (168 unchanged properties
+  plus the one 20-byte addition), linked AARCH64 loader and unchanged
+  BootSurvey have been checked. All 452 local project tests pass. Receipts:
+  private `ufs-product-host-control-01/result.json` and local
+  `out/experiments/ios27-ufs-n104-product-efi-01/result.json`. The subsequent
+  installation is recorded above. The [new capture](../docs/evidence/2026-12-06-ios27-n104-product-runtime.md#which-boot-was-measured)
+  documents the effect on the eight faults; the final worker reply is still absent.
+- **UFS pair installed; both device readbacks verified, system reboot accepted.**
+  Run `47560230329` passed 434 native tests. The linked UFS selectors, both
+  authenticated deliveries, ten EFI segments and the complete personalized
+  pair passed inspection. The sender reproduced all 34,359,738,368 USERDATA
+  bytes and 23,553,184 BOOT bytes offline. [Exact image hashes](../docs/evidence/2026-12-05-ios27-factory-wifi-runtime.md#ufs-read-synchronization-host-replay).
+  The owner explicitly authorized one autonomous, complete USERDATA-first
+  installation of this pair. Windows found no Samsung USB node, and the
+  running ADB server found no transport. The host wait signaled recovery
+  at 20:10:34 UTC; the ensuing probe again found no matching USB parent.
+  The owner confirmed the cable was connected. At 20:13:55 UTC Windows
+  still listed zero Samsung USB nodes and the existing ADB server listed
+  zero endpoints. The only USB node with a reported problem was a
+  non-Samsung device at a different location. At 20:18:08 UTC TWRP bound
+  both candidate hashes and confirmed both partitions unmounted. A complete
+  read of the previous personalized BOOT confirmed the handset. The owner's
+  authorization was bound at 20:19:27 UTC. After locked source hashing and
+  the inert USB fixture, USERDATA write intent was recorded at 20:21:24 UTC.
+  USERDATA was independently verified at 20:43:05.927286 UTC, before BOOT
+  write intent at 20:43:05.942400. BOOT and the shell exit were verified
+  at 20:43:08.453233; reboot was accepted at 20:43:08.673884 UTC. The
+  authorization is consumed. [Installation chronology](../docs/evidence/2026-12-05-ios27-factory-wifi-runtime.md#twrp-installation-of-the-ufs-read-variant).
+  Local receipt: `out/experiments/ios27-ufs-read-sync-twrp-attempt-01/verified-install.json`.
+  At the 21:09 and 21:31 UTC host checkpoints (about 26 and 48 minutes
+  after the reboot command), the owner still saw the Apple logo. Bar position
+  and movement were not reported. At 21:32 UTC there was no recovery endpoint
+  and no UFS runtime capture. The ensuing read-only collection completed at
+  21:38 UTC and is recorded above.
+  The read-only post-boot collector, `out/experiments/capture-ufs-read-sync-audit.py`,
+  rejects clocks from all three comparison boots. Offline receipts: `out/experiments/ios27-ufs-read-sync-matched-pair-01/result.json`
+  and `out/experiments/twrp-adb-ufs-read-sync-pair-01/preparation.json`.
+- **Factory Wi-Fi post-flash: still no native Setup.** The owner saw the bar
+  at about halfway and returned the phone to TWRP. A fresh complete BOOT
+  hash and two distinct timesync groups bind 241,456 events and eight stack
+  reports to this installation. A/B scanout: 638.400091 / 450.240372 s.
+  Pre-`launchd` to SpringBoard spawn entry took 247.043648 / 247.333036 s;
+  spawn return to scanout took 341.523849 / 161.886463 s. Of this latter
+  difference, 173.350158 s had accrued by the same `backboardd` message.
+  Both kernels saw the MAC; A has zero of the baseline's 239 `lsd` Wi-Fi
+  failures. Each remaining `SysCfgDict` error in A was followed on the
+  same thread by a Bluetooth address failure (239/239); the baseline's
+  corresponding next event named Wi-Fi (239/239). The same 247 bundles took
+  363.358303 s less in summed registration
+  intervals. Setup registered at 5,145.247351 s; 1,173 no-Buddy holds
+  followed. B has no saved `lsd` rows, but its stackshots do contain the
+  process. The earlier kernel message naming `backboardd` precedes its
+  matching userspace message by 198.455558 / 25.649798 s. The last three A
+  worker samples reach the runnable LS registration thread, which used 2,344.198243 s CPU
+  (2,166.419417 s system) while registration continued. All three samples
+  show traversal and plist filtering; two contain the emulation → PC validation
+  → VM shared lock chain in the matched kernel. The primary display thread
+  used 2,424.493133 CPU s concurrently. A records the second worker's
+  connection to the LS rebuild service; no second-worker result, rebuild
+  completion, foreground Setup decision or Setup process was recovered.
+  [Audit, timing comparison and errors](../docs/evidence/2026-12-05-ios27-factory-wifi-runtime.md).
+  Private capture: `factory-wifi-audit-02/`; offline decoder:
+  `factory-wifi-decode-01/`; replay: `python -B out/experiments/compare-factory-wifi-runtime.py`.
+  Private results: `compared-runtime-kernel-01.json` and `startup-phases-01.private.json`
+  in the capture directory. Two original UUIDText dictionaries matched a
+  reconstruction from their executables. Using the plugin images recovered all
+  five missing messages; four are `IPConfiguration` notices, one is a Bluetooth
+  session-attach error (9). All 196,899 other `Persist` rows matched.
+  Private receipt: `factory-wifi-format-check-01/replay-01/result.json`.
+  The old comparison and failed one-clock capture were preserved. All 446
+  host tests pass.
+- **UFS read variant tested from the BSD entry on the PC.** Both sides
+  return all 369,876 bytes of 214 app plists through `b2l_strategy`, using
+  216 commands and 884,736 transport bytes. Synchronization before + after
+  the commands falls from 33,619,968 to 7,077,888 bytes (−78.95%); the
+  failed-second-block control preserves the 4 KiB residual. Ten alternating
+  host pairs: medians 1.052357 / 0.328992 ms per pass. Receipt:
+  `out/experiments/ios27-ufs-read-sync-ab-02/result.json`; separate sanitizer
+  runs: `ios27-ufs-read-sync-{baseline,candidate}-03/` in `out/experiments/`.
+  [Corpus, error contracts and scope](../docs/evidence/2026-12-05-ios27-factory-wifi-runtime.md#ufs-read-synchronization-host-replay).
+  The [native UFS build](https://github.com/MegaMind2566/ios-s10plus-exynos/actions/runs/47560230329)
+  succeeded at `62d27916ae554260567dde0ff14e5739ac293940` on
+  `perf/ios27-ufs-read-sync`. All 434 tests on that branch passed on the PC
+  and the native runner; the main working tree passed 449. The separate
+  offline USERDATA check for this run matched all 34,359,738,368 bytes.
+- **Post-flash audit of the EDR pair without Wi-Fi metadata: still at the Apple logo.** One boot, **223,695 rows**
+  across `Persist`, `Special` and `Signpost`; six same-boot migration reports.
+  The first physical copy is at **638.803820 s**, 589.533539 s after the
+  pre-`launchd` marker. SpringBoard's spawn succeeds in 0.576636 s. The old
+  EDR send timeouts are absent; 9,878 failed lookups (1102), 8,980 retries
+  and 221 later QuartzCore synchronization timeouts start after scanout.
+  Only SpringBoard is frontmost in the six samples. The 58 incomplete-Setup
+  holds precede Setup's bundle registration; no foreground launch decision,
+  spawn or Setup crash was captured. The owner returned the phone to TWRP.
+  [Counts, timing and signal exits](../docs/evidence/2026-12-05-ios27-software-edr.md#post-flash-runtime-audit).
+- **Native migration is still making registration progress.** `ContainerMigrator`
+  completes; the second worker is sampled in `populateLSDatabase`'s collection
+  enumerator three times. Its server dependency reaches Wi-Fi, rebuild work
+  and container management at different instants. Of 247 timed registrations,
+  Setup finishes at 5,695.716303 s; 79 finish later, the last at 7,139.217808 s.
+  The next missing events are the worker's result, the migrator's completion
+  and the first native request to present Setup before PID 1's spawn hook.
+  [Worker and report times](../docs/evidence/2026-12-05-ios27-software-edr.md#what-the-migration-worker-was-waiting-for).
+- **TWRP installed and independently verified the factory Wi-Fi pair.** On
+  the preceding EDR image, 239 nonoverlapping `lsd`
+  lookup intervals total 1,225.499126 s to abandonment; 923.040753 s lie
+  inside timed app registrations. Replay: `python -B out/experiments/inspect-ios27-migration-timeline.py`
+  on the retained private captures. TWRP provided the record from unmounted
+  EFS; the private input and the complete `--with-verified-factory-wifi` pair
+  passed independent checks. All 438 local Python tests pass. The 13:44:38 UTC
+  read-only check bound [both candidate hashes](../docs/evidence/2026-12-05-ios27-software-edr.md#factory-wi-fi-pair).
+  Local writer controls: `out/experiments/twrp-adb-software-edr-factory-wifi-pair-01/preparation.json`;
+  binding: `out/experiments/ios27-software-edr-factory-wifi-recovery-check-01/result.json`.
+  At 13:53:51 UTC the owner approved the exact pair. USERDATA readback
+  matched at 14:16:50.118704 UTC before BOOT write intent; BOOT readback
+  matched at 14:16:52.567076 UTC and the reboot command succeeded at
+  14:16:52.785649 UTC. Receipt:
+  `out/experiments/ios27-software-edr-factory-wifi-twrp-attempt-01/verified-install.json`.
+  Approval consumed. The owner saw the boot console, then the Apple logo
+  and a very slowly advancing bar. The recovery audit above records the
+  subsequent halfway observation and the return to TWRP.
+- **TWRP installed and independently verified the CPU-display EDR pair.**
+  All 5,709 timeouts in the earlier boots
+  target `backboardd`'s own named EDR endpoint, and both saved boots report
+  CoreBrightness display-start failures. Two independent complete logical
+  USERDATA reads pass with only the two same-length plist data forks changed.
+  The isolated kernel variant pins that cache and records fixed PID 1 spawn
+  boundaries, including Setup. All 428 local tests, fatal host sanitizer
+  controls and workflow lint pass. Native
+  [47495238725](https://github.com/MegaMind2566/ios-s10plus-exynos/actions/runs/47495238725)
+  passed 428 native tests. Both encrypted files authenticated, all ten local
+  EFI segments passed and the temporary artifact was removed. The complete
+  pair passed offline inspection. The fixed Windows sender verified all
+  32 GiB through its actual shell-v2 framing without a device; 12 host and
+  three Go controls passed. A fresh 08:08:31 UTC read-only TWRP check bound
+  both hashes. The owner approved this exact pair. TWRP verified all 32 GiB
+  of USERDATA at 08:35:57.884459 UTC before BOOT opened for writing, then
+  verified all 23,553,184 BOOT bytes at 08:36:00.304873 UTC. The reboot
+  command succeeded at 08:36:00.550473 UTC. Approval is consumed. The
+  subsequent visible result and first scanout are recorded above.
+  Local writer: `out/experiments/twrp-adb-software-edr-pair-02/`; binding:
+  `out/experiments/ios27-software-edr-recovery-check-02/result.json`.
+  Verified installation: `out/experiments/ios27-software-edr-twrp-attempt-01/verified-install.json`.
+  Evidence: `docs/evidence/2026-12-05-ios27-software-edr.md`.
+- **Historical log audit:** `DeviceConfigurationAgent` repeatedly exits
+  with `SIGTRAP` in the framebuffer and HFS variants. All five HFS exits
+  match Swift fatal errors. The first saved agent event is over 44 minutes
+  after first scanout; the Setup hold already exists. Both HFS boots reject
+  the auxiliary console and retain software instruction emulation. Only
+  three of the 1,864 VM statistics count warnings are before scanout.
+  Evidence: `docs/evidence/2026-12-05-ios27-historical-log-audit.md`.
+- **The HFS-attribute pair still stops at the Apple logo.** The owner reports
+  very slow startup and returned the handset to TWRP. Read-only recovery
+  captured two verified iOS 27.2 identity receipts and all four saved traces.
+  The continuous first-frame times are 648.320533 and 463.573971 seconds,
+  after pre-launchd markers at about 49 seconds. The 5,709 observed EDR Mach
+  timeouts all follow first scanout. In one boot LaunchServices explicitly
+  registers Setup, then 1,514 further incomplete-setup reports still have
+  no Buddy PID. The augmented decode checks the Setup executable identity
+  across all 318,788 saved rows and finds no events; the setup launch
+  condition remains unresolved. No selected Setup crash report was found.
+  Evidence:
+  `docs/evidence/2026-12-05-ios27-hfs-attributes.md#runtime-still-at-the-apple-logo`.
+- **The HFS attribute compatibility variant passed host controls.** Same-boot
+  recovery confirms `/Applications/Setup.app/Setup`. The augmented decode
+  identifies background `budd` and 1,760 reports of no Buddy app PID and
+  incomplete setup. The actual 24B119 client masks out two existing HFS
+  file identity attributes; the new B2L-root-only variant advertises them and
+  adds bounded startup timings. The causal link to Setup is still unproven.
+  All 421 local project tests and workflow lint passed. The unchanged complete
+  USERDATA was rehashed. Native
+  [47449265156](https://github.com/MegaMind2566/ios-s10plus-exynos/actions/runs/47449265156)
+  passed 421 tests. The local receiver reauthenticated both components,
+  confirmed the linked checks and verified removal of the temporary encrypted
+  artifact. The complete pair passed independent offline inspection; the
+  BOOT prefix matches the installed framebuffer pair, and USERDATA is
+  unchanged. The owner gave advance approval for one complete installation
+  of this run's verified pair. The fresh 00:17:37 UTC read-only TWRP check
+  passed and binds the exact pair and recovery endpoint. TWRP verified all
+  32 GiB of USERDATA at 00:41:11.435855 UTC before BOOT opened for writing,
+  verified every BOOT byte at 00:41:13.833596 UTC, and accepted the system
+  reboot at 00:41:14.070175 UTC. The one-write approval is consumed; the
+  subsequent visible and timed runtime is recorded above.
+  Evidence: `docs/evidence/2026-12-05-ios27-hfs-attributes.md`.
+- **The installed framebuffer pair executed iOS 27.2 / 24B119 and copied a
+  physical IOSurface frame at 634.013542 s on the continuous counter.**
+  The read-only TWRP capture includes the complete live identity receipt.
+  The bounded native decode covers 145,687 rows in the selected traces.
+  In the first-frame boot group, 1,760 distinct Home-transition deferrals
+  cite incomplete setup and span 4,483.231667 s. The previous `swap_end`
+  BadArgument signature has no matches in the new selection. The cause of
+  incomplete setup and the cost before first scanout remain unmeasured.
+  Evidence: `docs/evidence/2026-12-04-ios27-framebuffer-runtime.json`.
+  The owner reports both console and graphical startup are slow. The last
+  device action was the owner's return to TWRP; the log readers did not
+  mount USERDATA or change it. The targeted setup-crash follow-up found no
+  selected reports and matched the live timesync to the first capture.
+- **Owner reports Apple logo with a full bar, then no further screen
+  change.** The exact matched loader uses six labeled diagnostic
+  rectangles. The screen report preceded the native first-copy evidence. See
+  `docs/evidence/2026-12-04-ios27-framebuffer-apple-logo.json`.
+- **The framebuffer pair is installed and independently verified in TWRP.**
+  Full USERDATA readback matched at 20:57:25.316921 UTC before BOOT opened
+  for writing. Full BOOT readback and shell completion matched at
+  20:57:27.736363 UTC; the reboot command returned success at
+  20:57:27.936132 UTC. The journal and exact image pins reconcile in
+  `out/experiments/ios27-framebuffer-twrp-attempt-01/verified-install.json`.
+  Evidence: `docs/evidence/2026-12-04-ios27-framebuffer-twrp-readback.json`.
+  The single write approval is consumed.
+- **The owner approved one complete installation of the verified
+  framebuffer pair.** Native [47411221380](https://github.com/MegaMind2566/ios-s10plus-exynos/actions/runs/47411221380)
+  passed 418 tests and built the 18,979,456-byte XNU. The local linked method
+  contains both size comparisons; both Lockdown Mode OIDs, ten loader
+  segments and the byte-identical helper pass. The retained encrypted files
+  reauthenticated after a deletion-visibility delay; the exact public
+  artifact now returns 404. Complete BOOT is 23,552,960 bytes; the verified
+  USERDATA remains 34,359,738,368 bytes. Evidence:
+  `docs/evidence/2026-12-04-ios27-framebuffer-swap-pair.json`.
+- **TWRP validated read-only at 20:10:09 UTC.** Both aliases and capacities
+  match, USERDATA is unmounted and the retained rollback reference is present.
+  The new writer has passed 12 host and three Go controls. Terminal package
+  receipt: `out/experiments/ios27-framebuffer-matched-pair-01/result.json`.
+  The writer is `out/experiments/twrp-adb-framebuffer-pair-01/start.ps1`.
+  The owner replied “Vai” to that one complete USERDATA-then-BOOT attempt.
+- **The framebuffer fix is integrated as `--ios27-swap-record`.** Local
+  `4d77e64` / isolated build commit `6792547a30ead46b9af3aee563a06b9a20ea2e96`.
+  All 417 project tests and workflow lint pass. A fresh exact source
+  preparation compares 6,245 files and preserves all 59 patches; the
+  framebuffer source is byte-identical to the sanitizer-tested derivative.
+  Two runs stopped at the BearSSL Git RPC fetch before compilation; no
+  artifacts. Both the official and mirror fetches passed locally and gave
+  identical Git archives. Local `54754db` / isolated build commit
+  `6d2dabfa7d8488710437b6c4c5f439b60c17249a` changes the transport only for
+  this variant. All 418 local tests pass with it.
+  The mirror-backed terminal result is recorded above.
+- **Read-only TWRP logs identify the next graphics incompatibility.**
+  Two saved sessions show `UserEventAgent`, `SpringBoard` and `backboardd`
+  running. The primary framebuffer opens, then QuartzCore in `backboardd`
+  records 8,001 and 4,949 `swap_end` errors across two native boot groups.
+  The exact 24B119 kernel-open callback sends 1,760 bytes; the pinned B2L
+  selector 5 requires 1,416. Four-layer CPU fields are at the same offsets.
+  A private derivative of the real case passes host scanout and malformed-input
+  checks for both shapes under fatal sanitizers. All 413 repository tests
+  passed at this host-only checkpoint.
+  Evidence: `docs/evidence/2026-12-04-ios27-lockdown-userspace-display.json`.
+  The local proof is `out/experiments/verify-ios27-framebuffer-contract.py`;
+  the checked source is under `out/experiments/ios27-framebuffer-host-green/`.
+  This capture left the handset in TWRP with USERDATA unmounted.
+- The owner's 26-second clip shows the console changing, with repeated
+  `bluetoothd` activity and new service names. The visible process/PID
+  combination matches `launchd.log.1`. The capture also includes two
+  `Persist` traces, one `Special` trace and matching timesync. A partial
+  UUIDText selection limits interpretation of other log events. Neither the
+  photo nor the video shows a graphical session or a PID 1 exit.
+- Earlier in that runtime, at 18:20:13 UTC (2,229 seconds after the reboot
+  command), Windows reported no matching USB nodes. No ADB, serial, reboot
+  or write command was issued during that host-only check.
 - **Authorized Lockdown Mode installation completed through TWRP.** The full
   32-GiB USERDATA readback matched at 17:43:02 UTC; only then did the
   23,552,960-byte BOOT start. Both readbacks matched and the reboot command
@@ -9,8 +430,8 @@
   controls passed for the new exact BOOT pins. The private terminal record
   is `out/experiments/ios27-lockdown-twrp-attempt-01/verified-install.json`.
   Evidence: `docs/evidence/2026-12-04-ios27-lockdown-twrp-readback.json`.
-  No transfer is active. This run's screen and iOS runtime remain
-  unobserved. The authorization was for this one complete write.
+  No transfer is active. Runtime and the subsequent TWRP capture are recorded
+  above. The authorization was for this one complete write.
 - **24B119 Lockdown Mode compatibility pair verified offline.** The
   installed-profile kernel lacks the public query; static inspection of the
   actual 24B119 `launchd`/libsystem cache resolves an eight-byte
@@ -1385,6 +1806,16 @@ No subagents unless the owner explicitly requests them.
   exact mapping is in `ios27-root-input-set-local-01/result.json`.
 
 ## Next actions
+
+For the product-ID pair, focus on the [two distinct registration threads](../docs/evidence/2026-12-06-ios27-n104-product-runtime.md#which-thread-logged-the-slow-phase):
+isolate what accounts for the kernel time on `registrationIO` during app
+data construction. Container checks continue beyond the last registration
+markers. Only a native database publication or a response from the identified
+worker can establish the corresponding handoff; neither was found. The
+decision to present Setup is likewise unobserved.
+The [latest execution handoff](#latest-execution-handoff) records the available
+capture and host-tested loader. The numbered items below are the earlier
+root-acquisition work and its results.
 
 1. Inspect actual unmounted APFS presentation/metadata and establish a complete
    copy-fidelity contract. Initial shallow OS/AppOS root listings returned zero

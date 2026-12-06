@@ -174,3 +174,47 @@ preserve the existing default build. Verify the declaration against the
 pinned implementation and build/inspect the complete matched candidate
 offline. The independent port's symptom is a lead; the handset's abort
 still needs a post-install observation to establish causality.
+
+## Finish native setup and improve the measured startup
+
+The [framebuffer runtime](../docs/evidence/2026-12-04-ios27-framebuffer-runtime.json)
+confirms first scanout and an incomplete setup state. The owner asks to
+continue through correction and another device test.
+
+1. Reconcile the current traces with their missing string dictionaries and
+   check the actual Setup app, services and root paths. Identify a specific
+   failing operation before changing setup or filesystem behavior.
+2. Measure the cold-start path against the 634.013542-second first frame.
+   Reuse available runtime logs and add bounded timing only if existing data
+   cannot attribute the delay. Trace the relevant ABI before changing the
+   display-mode report.
+3. Implement the measured compatibility fix in a separate candidate with a
+   failing control, a passing native control and unchanged input pins. Build
+   through the existing encrypted delivery, then validate the entire pair
+   offline and rebind TWRP in read-only mode.
+4. Require the exact-pair write approval and the existing USERDATA-before-BOOT
+   readback order. After reboot, verify a visible setup, lock or Home transition
+   and compare same-clock timings. Preserve a new failure if either result
+   remains open.
+
+### Follow-up after the HFS-attribute installation
+
+The new traces bind all 5,709 EDR send timeouts to the same named endpoint
+in the sending process. The CPU scanout variant has no EDR display backend;
+the endpoint is still declared by the backboardd job in both the physical
+plist and the admitted launch cache. The timeouts start after first scanout.
+
+1. Prepare a software-display variant that removes only that one
+   advertisement from the two matching configurations. Verify the complete
+   plist round trips and preserve their lengths, every other key and job, and
+   the original private USERDATA. With limited host space, validate a
+   bounded byte stream over the accepted root instead of duplicating an image
+   unless a full closed readback can be demonstrated.
+2. Keep the two startup markers and localize the missing Setup launch at the
+   exact executable boundary. Reuse the native boot diagnostic option and
+   avoid repeatedly parsing it on the hot syscall path. Source and host
+   checks must preserve the early fallback and all launch decisions.
+3. Before any new flash, verify the linked kernel, encrypted delivery, all
+   logical bytes of both images and a fresh candidate-bound read-only TWRP
+   result. Obtain separate exact-pair approval. The transfer still writes
+   and rereads all USERDATA before opening BOOT for writing.

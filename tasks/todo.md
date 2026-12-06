@@ -62,6 +62,20 @@ all 12 project files read back byte-for-byte, with a clean local working tree.
       from the handset and request system reboot](../docs/evidence/2026-12-04-ios27-lockdown-twrp-readback.json).
 - [ ] Observe whether the new pair passes the prior PID 1 abort.
 
+## Native setup and startup correction
+
+- [x] [Verify iOS 27.2 userspace and first scanout](../docs/evidence/2026-12-04-ios27-framebuffer-runtime.json)
+      on the installed framebuffer pair and measure the setup hold.
+- [ ] Resolve the setup hold to a native failure and attribute the pre-frame
+      delay using the retained traces and bounded recovery observations.
+- [x] [Verify the HFS-attribute variant](../docs/evidence/2026-12-05-ios27-hfs-attributes.md)
+      with exact-source controls, native build and complete offline BOOT and
+      USERDATA checks.
+- [x] [Install the authorized complete HFS-attribute pair with both readbacks](../docs/evidence/2026-12-05-ios27-hfs-attributes.md#twrp-installation).
+- [x] [Measure both HFS-attribute boots on the same continuous clock](../docs/evidence/2026-12-05-ios27-hfs-attributes.md#runtime-still-at-the-apple-logo).
+- [ ] Identify the reason the registered Setup app does not start and verify
+      a visible setup transition on the handset.
+
 ## macOS metadata preflight
 
 - [x] **5. Bounded collector and tests**

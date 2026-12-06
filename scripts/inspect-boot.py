@@ -1,7 +1,9 @@
-"""Pure byte check of the audited unpersonalized BOOT-v1 / B2LXNU02 container.
+"""Pure byte check of the audited BOOT-v1 / B2LXNU02 container.
 
 Not a Mach-O loader/parser, firmware validator, signer or device operation.
 Expected component hashes must come from separately inspected real artifacts.
+The default requires an empty metadata field. A Wi-Fi comparison requires the
+six expected octets from outside the image; it cannot establish their provenance.
 """
 
 import hashlib
@@ -23,7 +25,7 @@ def require(condition, code):
         raise InspectionError(code)
 
 
-def inspect(image, *, kernel_sha256, android_component_sha256, boot_partition_bytes=None):
+def inspect(image, *, kernel_sha256, android_component_sha256, boot_partition_bytes=None, expected_wifi_mac=None):
     for digest in (kernel_sha256, android_component_sha256):
         require(isinstance(digest, str) and re.fullmatch(r"[0-9a-f]{64}", digest),
                 "invalid_expected_digest")
@@ -57,12 +59,18 @@ def inspect(image, *, kernel_sha256, android_component_sha256, boot_partition_by
     require(4096 <= kernel_size <= 128 * 1024 * 1024
             and trailer + HEADER + kernel_size == len(image), "payload_length_invalid")
     require(any(image[trailer+32:trailer+288]), "empty_seed")
-    require(not any(image[trailer+288:trailer+320]), "personalized_profile_unsupported")
+    metadata = image[trailer+288:trailer+320]
+    if expected_wifi_mac is None:
+        require(not any(metadata), "personalized_profile_unsupported")
+    else:
+        require(type(expected_wifi_mac) is bytes and len(expected_wifi_mac) == 6
+                and any(expected_wifi_mac) and not (expected_wifi_mac[0] & 1), "invalid_expected_wifi_mac")
+        require(metadata == b"B2LWIFI1" + expected_wifi_mac + bytes(18), "wifi_metadata_mismatch")
     kernel = image[trailer+HEADER:]
     require(struct.unpack_from("<4I", kernel) == (0xFEEDFACF, 0x100000C, 0, 2),
             "kernel_header_invalid")
     require(hashlib.sha256(kernel).hexdigest() == kernel_sha256, "kernel_digest_mismatch")
-    return {
+    result = {
         "status": "CONTAINER_CHECKED", "boot_bytes": len(image),
         "boot_sha256": hashlib.sha256(image).hexdigest(), "android_component_bytes": size,
         "kernel_bytes": kernel_size, "kernel_sha256": kernel_sha256,
@@ -70,3 +78,6 @@ def inspect(image, *, kernel_sha256, android_component_sha256, boot_partition_by
         "capacity_comparison": "NOT_PROVIDED" if boot_partition_bytes is None else "FITS_SUPPLIED_CAPACITY",
         "runtime": "NOT_RUN", "flash_clearance": "BLOCKED",
     }
+    if expected_wifi_mac is not None:
+        result["wifi_metadata_matches_input"] = True
+    return result

@@ -3,12 +3,101 @@
 Independent research toward **iOS 27 on Samsung Galaxy S10+ SM-G975F/DS**
 (`beyond2lte`, Exynos 9820). Not affiliated with Apple or Samsung.
 
-## Status - 2026-12-04
+## Status - 2026-12-06
 
-**TWRP installed the Lockdown Mode follow-up pair and verified both images
-from the handset before reboot.** The new BOOT is 23,552,960 bytes; USERDATA
-is the same complete 32-GiB root. The [readback record](docs/evidence/2026-12-04-ios27-lockdown-twrp-readback.json)
-ends at the accepted system reboot. Runtime of the new pair is unobserved.
+**[iOS 26.6.2 flash request](docs/evidence/2026-12-06-ios26-comparison.md#authorized-ios-26-flash-host-result):**
+the PC verified the original 23G90 launch cache and Setup files for N104 and
+D94. The upstream Settings result used an existing private USERDATA. The
+[signature check cannot exist](docs/evidence/2026-12-06-ios26-comparison.md#the-signature-check-is-impossible-in-this-ports-boot-configuration)
+in this port: its loader fixes `cs_enforcement_disable=1`. Space is the other
+blocker, at 2.40 GiB free against about 70 GiB needed. No iOS 26 image was
+flashed to this Galaxy.
+
+**The first iOS 27.2 frame reached the Galaxy S10+ panel at 10 min 13 s.
+At 1 h 14 min 49 s, native Setup was still not running.** The
+[latest read-only TWRP capture](docs/evidence/2026-12-06-ios27-n104-product-runtime.md)
+binds 181,896 events to the installed N104 product-ID correction. All eight
+null-product faults from the [preceding UFS boot](docs/evidence/2026-12-05-ios27-ufs-read-sync-runtime.md)
+are absent from the new traces, including the same time window and processes.
+LaunchServices logged 78 complete app registrations, then started a 79th.
+Its [container checks continued](docs/evidence/2026-12-06-ios27-n104-product-runtime.md#activity-after-the-last-complete-registration)
+through **1 h 14 min 42 s**. All five process snapshots show SpringBoard in
+front; the [owner's two photos](docs/evidence/2026-12-05-ios27-n104-product-install.md#owners-screen-observation)
+show the Apple logo and progress bar. No time to a usable “Hello” screen
+has been measured.
+
+The [framebuffer run's recovery logs](docs/evidence/2026-12-04-ios27-framebuffer-runtime.json)
+verify iOS 27.2 / 24B119 from the running diagnostic and show the kernel copying
+an IOSurface to the physical display. The first copy occurs at about **10 min
+34 s** on the kernel's continuous clock. The owner sees the Apple logo with a
+full bar. `backboardd` continues to defer the Home Screen transition because
+initial setup is incomplete. No setup, lock or Home Screen is visible yet.
+
+The [setup follow-up](docs/evidence/2026-12-05-ios27-hfs-attributes.md) confirms
+the Setup app is present, while the background `budd` service and the visible
+app have distinct runtime evidence. A new compatibility variant advertises
+two existing HFS file attributes that the 24B119 client otherwise discards.
+Local controls, native build and complete offline image checks passed. TWRP
+[installed and verified both images](docs/evidence/2026-12-05-ios27-hfs-attributes.md#twrp-installation)
+before accepting the reboot. The owner again saw the Apple logo without
+Setup. [Logs from two boots](docs/evidence/2026-12-05-ios27-hfs-attributes.md#runtime-still-at-the-apple-logo)
+measure first scanout at 7 min 44 s and 10 min 48 s. In one boot, LaunchServices
+registered Setup, but `backboardd` still reported no Buddy PID and incomplete
+setup.
+
+The [CPU-display follow-up](docs/evidence/2026-12-05-ios27-software-edr.md)
+removes the unsupported EDR service advertisement and records native
+Setup spawn boundaries. TWRP
+[installed and independently verified both complete images](docs/evidence/2026-12-05-ios27-software-edr.md#twrp-installation)
+and accepted the reboot. In the [post-flash audit](docs/evidence/2026-12-05-ios27-software-edr.md#post-flash-runtime-audit),
+SpringBoard started and the first frame reached the display at **10 min 39 s**.
+The owner still saw the Apple logo. The earlier EDR send timeouts are absent,
+but `libEDR` now fails to find the service 9,878 times, starting after that
+first frame. Across three traces and six same-boot stack reports, SpringBoard
+is the only sampled frontmost process. LaunchServices finished registering
+Setup at **1 h 34 min 56 s** and went on to register 79 more bundles. The
+second migration worker was waiting on LaunchServices enumeration in all
+three samples of that plugin; its return and a foreground Setup launch are
+absent from the saved evidence. The handset was returned to TWRP.
+
+The [Wi-Fi timing analysis](docs/evidence/2026-12-05-ios27-software-edr.md#launchservices-registration-and-wi-fi-lookup-timing)
+found 239 failed address lookups in `lsd`. The fast-path-to-abandonment
+intervals sum to **20 min 25 s** across the boot, including **15 min 23 s**
+inside app registrations. All start after the first frame; the sums are
+elapsed time between messages, not a measured speedup. TWRP supplied this
+handset's factory Wi-Fi record without mounting EFS. The [personalized BOOT
+and complete USERDATA](docs/evidence/2026-12-05-ios27-software-edr.md#factory-wi-fi-pair)
+passed offline verification and a read-only recovery check. TWRP then
+installed and independently reread all 32 GiB of USERDATA before writing
+BOOT. BOOT also matched its approved SHA-256, and the reboot command
+succeeded at **14:16:52 UTC**. The owner saw `launchd`, then the Apple logo
+with a slow bar at about halfway, and returned the S10+ to TWRP without
+seeing Setup. The [read-only Wi-Fi runtime audit](docs/evidence/2026-12-05-ios27-factory-wifi-runtime.md)
+identifies two new boots and **241,456 saved events**. The kernel saw the
+MAC in both; first scanout was at **10 min 38 s** and **7 min 30 s**. In
+the longer boot the 239 `lsd` Wi-Fi failures fell to zero and LaunchServices
+registered Setup **9 min 10 s earlier**, but BackBoard still reported no
+foreground Buddy PID at **2 h 10 min 40 s**. The screen report cannot be
+assigned to a particular boot.
+
+The [logs recovered from TWRP](docs/evidence/2026-12-04-ios27-lockdown-userspace-display.json)
+from the earlier Lockdown-only pair show `SpringBoard` and `backboardd` running
+in two sessions. The primary framebuffer opens,
+then `backboardd` repeatedly reports `kIOReturnBadArgument` on `swap_end`.
+The 24B119 client sends a 1,760-byte record; the installed driver requires
+1,416 bytes. An isolated adapter passes host pixel and rejection checks.
+No visible iOS frame was captured on that earlier pair.
+
+The [framebuffer compatibility pair](docs/evidence/2026-12-04-ios27-framebuffer-swap-pair.json)
+passed native compilation and offline readback. The linked driver accepts both
+measured swap-record sizes. TWRP [installed and independently verified both
+images](docs/evidence/2026-12-04-ios27-framebuffer-twrp-readback.json) before the
+system reboot command returned success. The
+[owner's screen observation](docs/evidence/2026-12-04-ios27-framebuffer-apple-logo.json)
+is recorded separately from the native logs.
+
+TWRP [verified both images of the Lockdown Mode pair](docs/evidence/2026-12-04-ios27-lockdown-twrp-readback.json)
+before reboot. BOOT is 23,552,960 bytes; USERDATA is the complete 32-GiB root.
 
 **On the prior pair, the handset mounted the iOS root and ran userspace boot tasks. `launchd`
 reported early boot complete, then PID 1 aborted with `SIGABRT`.**
@@ -24,9 +113,10 @@ recovered three `launchd` logs that end at the same `spawning` event for
 or why PID 1 aborted.
 
 The [source and offline evidence](docs/evidence/2026-12-04-ios27-public-lockdown-state.json)
-shows that 24B119 requests the missing read-only 64-bit Lockdown Mode
-query and aborts when it fails. The new native kernel provides that query.
-Whether it resolves the observed handset abort remains to be seen.
+shows that 24B119 requests the missing read-only 64-bit Lockdown Mode query
+and aborts if the query fails. The new kernel provides it. The follow-up ran
+past the previous recorded exit point; the old abort's call site was never
+captured.
 
 Recovery [verified the complete 32-GiB root and 23,552,800-byte BOOT
 image](docs/evidence/2026-12-04-twrp-adb-pair-readback.json) from the device
@@ -145,9 +235,40 @@ proof that iOS 27 works on this handset. See the [pinned sources](SOURCES.md).
 
 ## Next step
 
-Observe the installed Lockdown Mode pair after reboot and determine whether
-it passes the prior PID 1 abort. If it recurs, capture the failing call and
-PID 1 backtrace.
+The [latest timings and stacks](docs/evidence/2026-12-06-ios27-n104-product-runtime.md#where-registration-time-went)
+identify the expensive part of LaunchServices registration: **22 min 25 s
+out of 24 min 08 s** pass between the start and “building bundle record”
+messages. At
+**33 min 25 s and 41 min 45 s**, the [thread that logs the stages](docs/evidence/2026-12-06-ios27-n104-product-runtime.md#which-thread-logged-the-slow-phase)
+is building registration data. A different thread is traversing directories
+and filtering property lists while the migration worker waits. That thread
+spent at least **287.59 CPU seconds in the kernel** during the measured
+start-to-building intervals between samples. Across the whole 500-second
+interval, [other LaunchServices threads used another 216.98 CPU seconds](docs/evidence/2026-12-06-ios27-n104-product-runtime.md#cpu-time-outside-registrationio).
+No final worker reply, rebuild completion or native decision to present Setup
+has been observed.
+
+The [24B119 firmware trust list contains both original cache hashes](docs/evidence/2026-12-06-ios27-n104-product-runtime.md#firmware-trust-list-and-the-on-device-lookup).
+The installed kernel reported the verifier unavailable; in the longer Wi-Fi
+control, LaunchServices still registered Setup after the same two lookup
+errors. [Checks on `launchd`, `dyld` and Setup](docs/evidence/2026-12-06-ios27-n104-product-runtime.md#signature-evidence-for-launchd-dyld-and-setup)
+confirm that all 1,522 pages match their CodeDirectories and all three
+CodeDirectory hashes are in that list. The pinned loader fixes
+`cs_enforcement_disable=1`, and the port skips signature attachment in that
+mode, so no on-device verifier exists to accept the original list or reject a
+changed copy; the page comparison is the achievable check. The
+[restore and kernel check](docs/evidence/2026-12-06-ios27-n104-product-runtime.md#can-the-restore-package-and-installed-kernel-support-the-next-flash)
+found only the iPhone hardware target in the restore and no trust-cache
+callbacks in the installed port's AMFI table. No successor BOOT/USERDATA
+pair has been validated or flashed.
+
+The [N104 product-ID correction](docs/evidence/2026-12-05-ios27-ufs-read-sync-runtime.md#n104-product-id-correction-verified-on-the-pc)
+adds one verified binary property and preserves the 168 others. The
+[authorized installation](docs/evidence/2026-12-05-ios27-n104-product-install.md#installation)
+removed the observed fault signature without a demonstrated boot-time gain.
+Both UFS boots' first-frame times fall between the two prior Wi-Fi boots;
+the **78.95%** reduction in bytes
+synchronized was measured in the [host replay](docs/evidence/2026-12-05-ios27-factory-wifi-runtime.md#ufs-read-synchronization-host-replay).
 
 Before Odin attempt03, Download DVIF matched **SM-G975F / G975FXXUHHXJ1**. The
 second owner screen shows FRP OFF/OEM OFF(U); KG OFF is owner-reported. At the

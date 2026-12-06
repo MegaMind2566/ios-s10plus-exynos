@@ -37,6 +37,38 @@ The recorded configuration uses software graphics (`gpu=0`) and has incomplete
 UI effects. This is Qualcomm evidence, not Exynos device support. The notes
 also identify working-tree/loader inputs that need a reproducibility review.
 
+## 2a. Exynos Mali-compositor references (how the UI was reached)
+
+Reviewed 2026-12-06 for the UI-feasibility decision
+([2026-12-06-ios-ui-feasibility-decision.md](docs/evidence/2026-12-06-ios-ui-feasibility-decision.md)).
+These are other authors' ports; results are theirs, not reproduced here. No
+firmware, proprietary blob or IPSW is imported from them. Revisions should be
+pinned and licences retained before any code is studied in depth.
+
+- **ios-d2s** — <https://github.com/cappedcat1710/ios-d2s>. Galaxy Note 10+
+  (SM-N975F, Exynos 9825, **Mali-G76**, iOS 16.7). GPU via **Mesa Panfrost**
+  with Metal bring-up; reaches the iOS lock screen. Same GPU as the S10+ and an
+  adjacent SoC; the closest compositor template. Shares 9820-class driver work
+  (HSI2C).
+- **ios-s9plus-exynos** — <https://github.com/danstronics/ios-s9plus-exynos>.
+  Galaxy S9+ (SM-G965F, Exynos 9810, Mali-G72, iOS 16.5). Installed compositor
+  is **OpenGL ES via Mesa/Panfrost** (EAGL route); SpringBoard and Settings run;
+  Metal→Vulkan is separate WIP. Same Bifrost GPU family; the lower-risk GLES
+  bridge reference.
+- **y2sios** — <https://github.com/stormtroopxyz/y2sios>. Galaxy S20+ (SM-G986B,
+  Exynos 990, Mali-G77 Valhall, iOS 16.5). Full **Metal-on-Mali** stack
+  (RedwoodMetal → AIR→NIR → Mesa panfrost → RedwoodMali, Panfrost UAPI 1.3);
+  reaches the lock screen. Different (newer) GPU family.
+
+These three (all iOS 16.x) show the Mali GPU compositor route (GLES first, Metal
+later). Note, however, that the S10+ SpringBoard/Settings success in section 1
+is reached on the **CPU software-graphics path** (GLES2.0 artwork featureset, no
+GPU) on iOS 26.6.2 / 23G90 — so a Mali port is a later performance upgrade, not
+a prerequisite for first UI. See the
+[UI-feasibility decision](docs/evidence/2026-12-06-ios-ui-feasibility-decision.md).
+None of these ports adds Apple services, Secure Enclave, cellular or audio-out,
+and none establishes an iOS 27.2 UI on Exynos.
+
 ## 3. Alternative framework: UniXNU
 
 Repository: <https://github.com/UniXNU/UniXNU>
@@ -904,7 +936,92 @@ records `abort_report_np` calling `abort`; this public revision is a reference,
 while the call into that symbol was observed in the actual 24B119 cache.
 Context7 was unavailable due to quota; these sources were checked directly.
 
+For the [Lockdown Mode runtime and display diagnosis](docs/evidence/2026-12-04-ios27-lockdown-userspace-display.json),
+Mandiant's `macos-UnifiedLogs` [v0.7.0](https://github.com/mandiant/macos-UnifiedLogs/releases/tag/v0.7.0)
+resolves to `09e6e6e43098a71d48250af552d732f630929208`. The Linux x86-64
+example iterator archive is 1,582,297 bytes, SHA-256
+`7192a187f93c6fb8eafdad9885522e73dc2ae7a9a5000f5957edd4fcd0ca1c82`.
+Its Apache 2.0 notice is retained locally. Reviewed the exact example CLI,
+logarchive provider and shared string parser. Only the local archive reader
+ran, with bounded output and runtime; no on-device or online decoder was
+used. Context7 was unavailable due to quota, so the pinned source and the
+official [LLVM command reference](https://llvm.org/docs/CommandGuide/llvm-mc.html)
+were checked directly. The already staged LLVM 18.1.3 decoder verified
+selected AArch64 wrapper bodies after an original instruction control.
+
+The existing port pin's [framebuffer driver](https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/xnu-overlay/iokit/Kernel/arm/B2LFramebuffer.cpp)
+and [iOS 26 swap offsets](https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/docs/build-0061.md#L18-L31)
+are the comparison baseline. Pinned XNU's
+[`IOReturn.h`](https://github.com/apple-oss-distributions/xnu/blob/ac9718fb1af618d5ce8678d0dc6e8a58f252216f/iokit/IOKit/IOReturn.h#L136-L154)
+and [`device.defs`](https://github.com/apple-oss-distributions/xnu/blob/ac9718fb1af618d5ce8678d0dc6e8a58f252216f/osfmk/device/device.defs#L93-L99)
+identify the return code and in-band bound. The 24B119 record size and
+field positions come from the privately inspected, accepted iOS 27 cache.
+
+After two native BearSSL transport failures, the framebuffer variant
+fetches `7bea48e5e850ab4cafbe68d3765cdaba13a86d6f` from the
+[status-im mirror](https://github.com/status-im/BearSSL/commit/7bea48e5e850ab4cafbe68d3765cdaba13a86d6f).
+The official and mirror Git tree IDs both match
+`a8f933a27b14eaf3a348fe9b294bf4262dbb216c`. Their identical complete Git
+archives have SHA-256
+`a50dd8ae1eb20fc850c60cae6404f7426fd3f252e295f528d0ed59a6d9164124`;
+the verified `LICENSE.txt` remains part of the staged source. Only the
+fetch transport changes for this variant.
+
+The [framebuffer runtime timing](docs/evidence/2026-12-04-ios27-framebuffer-runtime.json)
+uses the pinned decoder's
+[`header.rs`](https://github.com/mandiant/macos-UnifiedLogs/blob/09e6e6e43098a71d48250af552d732f630929208/src/header.rs)
+and
+[`timesync.rs`](https://github.com/mandiant/macos-UnifiedLogs/blob/09e6e6e43098a71d48250af552d732f630929208/src/timesync.rs).
+Context7 was unavailable due to quota. The trace headers and timesync agree
+on the measured 500/13 ns ratio; the selected events have a unique inverse
+through the pinned decoder's offset calculation. No decoded wall-clock
+timestamp or time from the power button is inferred. The earlier B2L
+[0092 measurements](https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/docs/build-0092.md)
+identify a specific VM metadata cost in their own build. The current kernel
+already has their range-lock path, and the fresh selection has no emulation
+cost snapshot identifying the present slowdown.
+
+For the [setup follow-up](docs/evidence/2026-12-05-ios27-hfs-attributes.md), the
+HakiOS pin's [canonical-path and EDR observations][hakios-boot] are comparison
+leads. The pinned HFS
+[`hfs_vfs_getattr` masks](https://github.com/apple-oss-distributions/hfs/blob/124b970fd5390f1c2cd6f985478616a04f6eeb1f/core/hfs_vfsops.c#L4242-L4264)
+and pinned XNU's
+[`attr.h`](https://github.com/apple-oss-distributions/xnu/blob/ac9718fb1af618d5ce8678d0dc6e8a58f252216f/bsd/sys/attr.h#L567-L580)
+distinguish the already advertised `ATTR_CMN_FULLPATH` from the missing
+extended-volume mask. The same pinned
+[`vfs_attrlist.c`](https://github.com/apple-oss-distributions/xnu/blob/ac9718fb1af618d5ce8678d0dc6e8a58f252216f/bsd/vfs/vfs_attrlist.c)
+builds the per-file link and real-device values. Only the exact private
+24B119 client inspection establishes its mask intersection and requested
+bit groups. Context7 returned a quota error; the exact public sources and
+[LLVM 18.1.3 command reference](https://github.com/llvm/llvm-project/blob/c13b7485b87909fcf739f62cfa382b55407433c0/llvm/docs/CommandGuide/llvm-mc.rst)
+were checked directly. No HakiOS implementation or Apple client code is imported.
+
 ## Decisions not yet made
+
+For the Exynos 9820 ACPM DVFS clock-pin driver (the `--ios27-compositor-dvfs`
+build variant), the protocol is adapted from y2sios
+(<https://github.com/stormtroopxyz/y2sios>, `kernel/xnu/files/bsd/dev/redwood_exynos_acpm.c`),
+itself a port of Samsung's `acpm_ipc.c` / `cal-if/acpm_dvfs.c`. Only the
+protocol logic (SRAM channel-descriptor parse, buffer-channel IPC with a bounded
+20 ms wait, `FREQ_REQ`) was re-expressed as original project code in
+`scripts/ios27-root-build.py` (`transform_dvfs`); no source file was imported.
+Every mailbox/SRAM address, channel id and domain index is confirmed identical
+between the Exynos 990 (y2sios) and the Exynos 9820, and the per-cluster top
+OPPs come from the 9820's own device tree,
+[`ianmacd/d2s` `arch/arm64/boot/dts/exynos/exynos9820.dts`](https://github.com/ianmacd/d2s/blob/master/arch/arm64/boot/dts/exynos/exynos9820.dts)
+(`cpufreq` domains: CL0 1,950,000, CL1 2,400,000, CL2 2,080,000 kHz;
+`acpm-ipc-channel`, `cal_id` CPUCL0/1/2). The driver asks ACPM for the top row
+once at the end of SMP bring-up; every loop is bounded and every SRAM offset
+range-checked, so a layout mismatch changes no clock rather than blocking boot.
+This is other authors' protocol evidence (Exynos 990 and a sibling 9820 board),
+adapted but not reproduced on the S10+: whether ACPM accepts the request on this
+handset is unverified until a measured boot. HakiOS's own `gpu=0` record
+([`darwin26-boot.md`](https://github.com/oosexgang/hakios-xnu-kernel)) further
+shows that software-rendered 24B119 UI needs a userland injection framework
+(watchdog disable, display-completion and wallpaper hooks, a daemon-level EDR
+drop, `kern.exec_inject` sizing), not a kernel-only accelerator stand-in; that
+framework is not present in this port. See
+[2026-12-06-ios27-compositor-dvfs-attempt.md](docs/evidence/2026-12-06-ios27-compositor-dvfs-attempt.md).
 
 Third-party checkouts remain under ignored `upstream/` and `out/`; no third-party
 code was committed. These references are evaluation inputs, not endorsed

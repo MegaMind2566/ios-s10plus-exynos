@@ -1,7 +1,12 @@
 """Original source-shape fixtures for opt-in N104 integration."""
+import base64
+import hashlib
 import importlib.util
+import json
 from pathlib import Path
+import tempfile
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location("n104_stage", ROOT / "scripts/ios27-n104-integration.py")
@@ -39,3 +44,28 @@ class N104IntegrationTests(unittest.TestCase):
         self.assertIn('B2L_IOS27_SOURCE_GAMUT "P3"', header)
         self.assertIn('B2L_IOS27_TRANSPORT_GAMUT "sRGB"', header)
         self.assertNotIn("b2l_userspace_bootstrap=1", header)
+
+    def test_product_id_cannot_be_read_from_a_sibling_or_a_malformed_profile(self):
+        encoded = base64.b64encode(bytes(range(20))).decode("ascii")
+        node = {"product": {"product-id": encoded}}
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "tree.json"
+            for children, model in (([{"chosen": node["product"]}], "iPhone12,1"),
+                                    ([node, node], "iPhone12,1"), ([node], "iPhone13,2"),
+                                    ([{"product": {"product-id": "???"}}], "iPhone12,1"),
+                                    ([{"product": {"product-id": "YWJj"}}], "iPhone12,1")):
+                data = json.dumps({"device-tree": {"model": model, "target-type": "N104",
+                                                   "children": children}}).encode()
+                path.write_bytes(data)
+                with self.subTest(children=children, model=model), \
+                        mock.patch.object(stage, "PRODUCT_TREE_PIN", (len(data), hashlib.sha256(data).hexdigest())), \
+                        self.assertRaises(stage.ProfileError):
+                    stage.read_product_id(path)
+
+    def test_product_id_must_be_one_binary_property(self):
+        source = '#include "b2l_cpu_topology.h"\n' + "\n".join(old for old, _ in stage.DT_EDGES)
+        for value in (b"", bytes(19), bytes(21), "a" * 20):
+            with self.subTest(value=value), self.assertRaises(stage.ProfileError):
+                stage.transform_device_tree(source, product_id=value)
+        with self.assertRaises(stage.ProfileError):
+            stage.transform_device_tree(source + '\nprop(&w, &product, "product-id", p, 20);', product_id=bytes(20))

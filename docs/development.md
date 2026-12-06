@@ -2574,6 +2574,15 @@ BootSurvey remains byte-identical. Two ignored optional PDB-copy errors remain
 in private logs; no clock-skew warning or new suppression was observed.
 See [real matched EFI](evidence/2026-12-03-matched-efi-build.json).
 
+For the [eight null-product faults in the UFS boot](evidence/2026-12-05-ios27-ufs-read-sync-runtime.md#n104-product-id-correction-verified-on-the-pc),
+pass `--n104-product-tree <private-decoded-N104-JSON>` to the same
+`scripts/prepare-ios27-efi.py` command, with a fresh private output.
+The input must match the [fixed 24B119 decode](evidence/2026-12-03-n104-profile-observed.json)
+in size and SHA-256. The preparer checks it before staging and records
+`n104_product_id: true` in `matched-efi.json` when selected. The generated
+source and loader contain the binary property and stay private. Omitting
+the option reproduces the previous tree.
+
 For the minimum FD path, reuse the already verified compiled FFS components,
 not another full unchanged driver build. Stage fresh copies; use the pinned
 GenSec/GenFfs/GenFv/LzmaCompress tools and replace only the loader application.
@@ -3247,8 +3256,209 @@ exclusive access. Recovery wrote and independently read back all
 All 23,552,960 BOOT bytes matched the new image and the shell exited
 successfully. The system reboot command returned success at 17:43:04 UTC.
 These are preboot partition hashes. A host-only USB check at 17:43:23 UTC
-did not establish a boot stage, and the handset screen has not yet been
-observed for this pair.
+did not establish a boot stage.
+
+### Lockdown Mode runtime and the first measured framebuffer rejection
+
+The [owner's photo, sampled video and TWRP captures](evidence/2026-12-04-ios27-lockdown-userspace-display.json)
+show userspace continuing beyond the earlier PID 1 abort. The video shows
+the console changing while services start or repeat work. Process names and
+PIDs for `webinspectord` and `bluetoothd` agree with `launchd.log.1`. The
+`DYLD shared region` warnings describe memory overhead, and the timed-out
+`memorystatus` messages report idle-priority demotion. The pinned
+[debugger change](https://github.com/orhunnx/beyond2lte-ios/blob/9c6bae4dab4345ff537b1fc2c9de90ae01362c4b/patches/0047-b2l-null-safe-debugger-entry.patch)
+can print its no-message fallback for a debugger entry. The photo alone
+does not identify a panic or a stall.
+
+After the owner re-entered TWRP, the existing binary-safe ADB reader
+verified the recovery binding, observed USERDATA unmounted in both mount
+tables and checked the matching diagnostic files. The first capture saved
+731,800 bytes of selected files with both HFSX headers stable. Three
+`launchd` sessions record successful `UserEventAgent-System` xpcproxy
+creation. Two also record `UserEventAgent`, `SpringBoard` and `backboardd`
+running past that transition. One rotation shows the diagnostic helper
+running, but its captured output file is empty. The old PID 1 abort site
+remains unknown. No journal replay was issued.
+
+A second bounded read saved two `Persist` traces, one `Special` trace and
+timesync. Those files were absent in the preboot root. The initial local
+decoder timed out when writing directly to the host volume. Buffered output
+completed within the same timeout, and the trace catalogs referenced both
+string dictionaries. A separate read recovered the 193,637,849-byte
+dictionary and 76 UUIDText files; the next present UUIDText file is 233,022
+bytes against 21,004 bytes remaining in that selection budget. A small
+follow-up matched three live dictionary ranges, the last selected UUIDText
+file and the earlier timesync. Captured bytes and derived logs stay private.
+The decoder still reported unresolved strings and one empty-string error.
+Neither the boot clock nor a complete native log store was verified.
+
+`IOMobileFramebufferOpenByName` reports a successful primary open. The
+native `backboardd`/QuartzCore WindowServer messages show **8,001 and 4,949**
+`swap_end` rejections across the two decoded boot groups. The low 32 bits of
+the returned error are `0xe00002c2`, `kIOReturnBadArgument` in pinned XNU.
+The same logs report an anomalous 16,383 × 16,383 mode; that is a userspace
+reading, separate from the loader's panel geometry.
+
+The exact 24B119 framebuffer framework's kernel-open path assigns the
+`IOMobileFramebufferSwapEnd` callback that sends 1,760 in-band bytes from
+client offset 24 to `IOConnectCallStructMethod`, selector 5, with no output
+requested. The installed driver's selector 5 rejects any request size other
+than 1,416 bytes before calling its CPU blitter. The actual 24B119 begin/layer
+writers put the swap ID, four surface IDs, rectangles and masks at the same
+wire offsets the driver reads. This is a static contract mismatch consistent
+with the live error. A device trace of the kernel's incoming arguments was
+not recovered.
+
+The isolated host derivative accepts exactly those two record sizes and
+checks the no-output shape for the 24B119 call. It leaves the bounded
+scanout copy and its surface bounds intact. The actual unmodified dispatch
+case and blitter reproduce the newer request's refusal in the host fixture.
+The derivative copies the expected pixels for both shapes and still rejects
+unknown sizes, descriptors, missing data and malformed 24B119 outputs.
+ASan, UBSan and LSan controls passed, as did all 413 repository tests. The
+prepared Lockdown Mode source stayed unchanged. This host result supplies
+neither a linked derivative XNU nor a first visible iOS frame.
+
+The opt-in `--ios27-swap-record` integrated the exact host-tested source
+into the matched-root build. It implies the read-only Lockdown Mode variant.
+A fresh preparation compared 6,245 files and preserved all 59 patches.
+The only differences from the original matched profile are
+`bsd/kern/lockdown_mode.c` and `iokit/Kernel/arm/B2LFramebuffer.cpp`.
+The delivery gate matches the exact source receipt and installed diagnostic
+helper. All 417 local tests and the pinned workflow linter pass.
+
+Native [run 47408926557](https://github.com/MegaMind2566/ios-s10plus-exynos/actions/runs/47408926557)
+reached the BearSSL fetch and stopped before the source preparation or XNU
+build. Git exited 128 in the RPC transport; there was no artifact. A
+fresh local fetch from the same official URL retrieved
+`7bea48e5e850ab4cafbe68d3765cdaba13a86d6f` and retained `LICENSE.txt`.
+The runner's detailed transport error was not captured. The same pinned
+build was dispatched separately as
+[run 47410263728](https://github.com/MegaMind2566/ios-s10plus-exynos/actions/runs/47410263728).
+The whole accepted 32-GiB USERDATA and its three matched payloads passed a
+fresh local readback.
+
+Run 47410263728 had the same BearSSL RPC failure before compilation and
+produced no artifact. The official fetch and the public `status-im` mirror
+give the same pinned commit and tree. The two 4,106,240-byte `git archive`
+streams and licence bytes match. Only the framebuffer variant now selects
+that transport. All 418 local tests pass, and the mirror-backed
+[run 47411221380](https://github.com/MegaMind2566/ios-s10plus-exynos/actions/runs/47411221380)
+uses the same BearSSL revision, compiler settings and encrypted-only
+delivery.
+
+That run passed 418 native tests and linked the 18,979,456-byte XNU.
+Local inspection of the named framebuffer method finds the two size
+comparisons, 1,416 and 1,760 bytes. The two Lockdown Mode OIDs and all ten
+loader segments also pass. The diagnostic helper remains byte-identical.
+Both encrypted files authenticated and matched their plaintext references.
+The first receipt stopped after the deletion request returned HTTP 204
+but the immediate GET still returned the old metadata. A fresh verification
+reauthenticated the retained ciphertexts and confirmed that the exact
+artifact now returns HTTP 404. The first receipt remains recorded.
+
+The [verified complete pair](evidence/2026-12-04-ios27-framebuffer-swap-pair.json)
+reuses the byte-identical 32-GiB USERDATA and Android/firmware/loader/DTB
+prefix. The new BOOT has the verified kernel and a fresh seed. All
+12 host and three Go transport controls pass for its exact image pins, and
+the previous approval modes are refused. At 20:10:09 UTC the read-only
+TWRP probe matched both aliases and capacities, found USERDATA unmounted
+and confirmed the retained rollback reference. No new flash, mount or
+reboot was requested. A first visible frame still requires a handset test.
+
+The owner then approved one complete write. The
+[TWRP installation](evidence/2026-12-04-ios27-framebuffer-twrp-readback.json)
+passed the 283,115,537-byte USB fixture, current capacity and exclusive-access
+checks. Recovery reread all 34,359,738,368 USERDATA bytes with the pinned SHA-256
+at 20:57:25.316921 UTC; only then did BOOT proceed. All 23,552,960 BOOT bytes
+matched and its shell exited at 20:57:27.736363 UTC. The reboot command returned
+success at 20:57:27.936132 UTC. The journal was reconciled with the exact offline
+pair and helper receipt. The screen was unobserved at transfer completion.
+
+The owner later [reported an Apple logo and a full progress bar](evidence/2026-12-04-ios27-framebuffer-apple-logo.json),
+with the screen staying there. The matched loader's rehashed `Progress.c`
+and linked EFI application identify six labeled diagnostic rectangles.
+The pinned port's separate iOS 26.6.2 trial later recovered a first-copy
+record for its own owner-observed logo; that is a comparison, not this run's
+first-copy evidence. The screen report prompted a fresh no-mount TWRP
+capture using the existing bounded readers.
+
+### Framebuffer runtime, measured startup and the setup hold
+
+The [fresh recovery capture](evidence/2026-12-04-ios27-framebuffer-runtime.json)
+retained 1,889,803 bytes of launchd and helper logs and 5,678,995 bytes of native
+traces, timesync and selected strings. Recovery checked both HFS headers and
+the installed diagnostic files with USERDATA unmounted. This time the live
+helper returned its complete 225-byte receipt for `iPhone12,1` / 27.2 / 24B119;
+`launchd.log.1` also records exit status 0. Both rotations show SpringBoard
+and backboardd running; the `SIGABRT` lines name `chronod`.
+
+The unfiltered decoder filled its 160-MiB output limit and timed out. The
+bounded follow-up drained all three selected traces, counted 145,687 decoded
+rows and retained 30,242 startup rows. It reuses the previously verified
+large string dictionary by exact UUID, size and digest. Missing UUIDText
+strings still limit negative conclusions. The old selection reproduces all
+12,950 `swap_end` BadArgument reports; the new selection has none.
+
+A PID-zero record in `Persist` matches the exact first-copy marker in the
+installed XNU. The trace headers and timesync records agree on a 500/13 ns
+timebase. Reversing the pinned decoder's clock offsets gives the first primary
+framebuffer-open event at 584.435305 seconds and the first physical IOSurface
+copy at 634.013542 seconds. Those are continuous-counter readings. The
+49.578237-second interval includes intermediate work; it does not measure
+the CPU time of one copy.
+
+The same boot group records 3,521 setup-complete `NO` messages and 1,760
+distinct Home-transition deferrals explicitly tied to incomplete setup.
+The deferrals span 4,483.231667 seconds. A saved launchd session shows
+`com.apple.purplebuddy.budd` running, but no completed setup session or
+visible Home Screen is established. The reason setup fails to finish and the
+CPU/storage cost of reaching the first frame remain unmeasured. The unusual
+16,383 × 16,383 modes in both groups remain userspace reports.
+The same native selection records the SYSTEM log sink refusing layout with
+errno 22 in both boot groups and has no ARM64e cost snapshot. A final bounded
+read checked the same live timesync data and found no selected setup-related
+crash reports, including for the repeatedly exiting DeviceConfigurationAgent.
+
+### Setup probe and HFS volume-attribute variant
+
+The [same-boot setup evidence](evidence/2026-12-05-ios27-hfs-attributes.md)
+records the bundle/executable check, 48 new hash-checked UUIDText files and
+the bounded re-decode. The background `budd` service is observed by executable
+UUID. The distinct Setup executable is unobserved, and `backboardd` repeatedly
+reports Buddy PID zero and incomplete setup.
+
+The fixed 24B119 CoreServicesInternal mask logic loses `REALDEVID` and `LINKID`
+as a result of the HFS volume response. The original edit adds the existing
+per-file values only to the extended **valid** mask for the B2L HFS root.
+Use `--ios27-hfs-attributes` with `scripts/ios27-root-build.py`, or the
+`ios27_hfs_attributes` Boolean on the existing manual delivery workflow. The
+variant inherits the Lockdown Mode and framebuffer swap adapters and uses
+the unchanged local helper and USERDATA. The native receipt binds all three
+new source hashes and both linked startup markers before encryption.
+
+After the owner returns the device to TWRP, the local ignored
+`out/experiments/capture-ios27-hfs-attributes-runtime.ps1` checks the verified
+installation receipt before reading the bounded log selection without mounting
+USERDATA. `out/experiments/decode-ios27-hfs-attributes-runtime.py` runs in WSL
+with the retained UUID- and hash-matched string data. Its host control from
+the old capture reproduces all 145,687 decoded rows, first copy and 1,760
+Buddy deferrals. The new combined decode hit its time bound;
+`out/experiments/decode-ios27-hfs-attributes-trace-slices.py` checks each saved
+trace separately while enforcing the original total row, decoded-input and
+retained-output limits. Its `--with-new-uuidtext` mode requires the verified
+same-timesync dictionary capture and checks exact executable UUIDs in all
+decoded rows.
+
+`out/experiments/summarize-ios27-hfs-attributes-startup.py` extracts
+`before_init` and `scanout` alongside first-copy and Buddy events. These markers
+record continuous ticks; compare only matching boot groups with their own
+timebase. The scanout record includes sampled successful wrapper, VM and hash
+nanoseconds. The new capture puts most of the measured delay after the
+pre-`launchd` marker and the observed EDR Mach-send timeouts after first
+scanout. LaunchServices' recorded registration of Setup does not clear
+the incomplete-setup hold. Exact group timings are in the
+[runtime evidence](evidence/2026-12-05-ios27-hfs-attributes.md#runtime-still-at-the-apple-logo).
 
 ### Reproducing the completed Linux host checks
 
