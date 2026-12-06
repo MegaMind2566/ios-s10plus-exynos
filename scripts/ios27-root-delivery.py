@@ -22,13 +22,15 @@ old = load("existing_private_delivery", "private-kernel-delivery.py")
 
 def validated_candidates(work, report, *, public_lockdown_state=False, ios27_swap_record=False,
                          ios27_hfs_attributes=False, ios27_software_edr=False, ios27_ufs_read_sync=False,
-                         ios27_software_render=False, ios27_compositor_dvfs=False):
+                         ios27_software_render=False, ios27_compositor_dvfs=False, ios27_ui_inject=False):
     revisions = {name: pin for name, (_, pin) in build.base.SOURCES.items()}
     if (report.get("status") != "COMPLETED" or report.get("kernel_build") != "BUILT_LOADER_PARSE_CHECKED"
             or report.get("profile") != build.profile.PROFILE
             or report.get("baseline_inputs_unchanged") is not True
             or report.get("source_revisions") != revisions):
         raise build.base.ProbeError("matched_root_build_not_accepted")
+    # The UI-inject hook is layered on the DVFS + software-render chain.
+    ios27_compositor_dvfs = ios27_compositor_dvfs or ios27_ui_inject
     # The DVFS clock pin is layered on the software-render accelerator stand-in.
     ios27_software_render = ios27_software_render or ios27_compositor_dvfs
     # The software-render accelerator is layered on the full ufs-read-sync chain.
@@ -39,6 +41,9 @@ def validated_candidates(work, report, *, public_lockdown_state=False, ios27_swa
     if ("dvfs" in report) != ios27_compositor_dvfs or (
             ios27_compositor_dvfs and report["dvfs"] != build.dvfs_identity(linked=True)):
         raise build.base.ProbeError("matched_compositor_dvfs_variant_mismatch")
+    if ("ui_inject" in report) != ios27_ui_inject or (
+            ios27_ui_inject and report["ui_inject"] != build.exec_inject_identity(linked=True)):
+        raise build.base.ProbeError("matched_ui_inject_variant_mismatch")
     needs_edr = ios27_software_edr or ios27_ufs_read_sync
     needs_hfs = ios27_hfs_attributes or needs_edr
     needs_framebuffer = ios27_swap_record or needs_hfs
@@ -83,7 +88,7 @@ def validated_candidates(work, report, *, public_lockdown_state=False, ios27_swa
 
 def collect(output, public_recipient, *, public_lockdown_state=False, ios27_swap_record=False,
             ios27_hfs_attributes=False, ios27_software_edr=False, ios27_ufs_read_sync=False,
-            ios27_software_render=False, ios27_compositor_dvfs=False):
+            ios27_software_render=False, ios27_compositor_dvfs=False, ios27_ui_inject=False):
     transfer = old.transfer
     transfer.recipient(public_recipient)
     if not build.base.host.collect()["metadata_checks_passed"]:
@@ -101,7 +106,8 @@ def collect(output, public_recipient, *, public_lockdown_state=False, ios27_swap
                                       ios27_software_edr=ios27_software_edr,
                                       ios27_ufs_read_sync=ios27_ufs_read_sync,
                                       ios27_software_render=ios27_software_render,
-                                      ios27_compositor_dvfs=ios27_compositor_dvfs)
+                                      ios27_compositor_dvfs=ios27_compositor_dvfs,
+                                      ios27_ui_inject=ios27_ui_inject)
     report = build.base.collect(output / "probe", experiment)
     if report["status"] != "COMPLETED":
         return {"status": "BUILD_FAILED", "build": report, "plaintext_exported": False}
@@ -109,7 +115,8 @@ def collect(output, public_recipient, *, public_lockdown_state=False, ios27_swap
         output / "probe", report, public_lockdown_state=public_lockdown_state,
         ios27_swap_record=ios27_swap_record, ios27_hfs_attributes=ios27_hfs_attributes,
         ios27_software_edr=ios27_software_edr, ios27_ufs_read_sync=ios27_ufs_read_sync,
-        ios27_software_render=ios27_software_render, ios27_compositor_dvfs=ios27_compositor_dvfs)
+        ios27_software_render=ios27_software_render, ios27_compositor_dvfs=ios27_compositor_dvfs,
+        ios27_ui_inject=ios27_ui_inject)
     if transfer.digest(age) != old.AGE_BINARY_SHA256:
         raise build.base.ProbeError("age_binary_changed")
     sealed = output / "sealed"
@@ -151,6 +158,7 @@ def main(argv=None):
     parser.add_argument("--ios27-ufs-read-sync", action="store_true")
     parser.add_argument("--ios27-software-render", action="store_true")
     parser.add_argument("--ios27-compositor-dvfs", action="store_true")
+    parser.add_argument("--ios27-ui-inject", action="store_true")
     try:
         args = parser.parse_args(argv)
         result = collect(args.output, os.environ.get("AGE_RECIPIENT", ""),
@@ -160,7 +168,8 @@ def main(argv=None):
                          ios27_software_edr=args.ios27_software_edr,
                          ios27_ufs_read_sync=args.ios27_ufs_read_sync,
                          ios27_software_render=args.ios27_software_render,
-                         ios27_compositor_dvfs=args.ios27_compositor_dvfs)
+                         ios27_compositor_dvfs=args.ios27_compositor_dvfs,
+                         ios27_ui_inject=args.ios27_ui_inject)
     except (build.base.ProbeError, old.probe.ProbeError, old.transfer.TransferError, OSError, ValueError):
         result = {"status": "FAILED", "error": "matched_delivery_refused", "plaintext_exported": False}
     print(json.dumps(result, sort_keys=True))

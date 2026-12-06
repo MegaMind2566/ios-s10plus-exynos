@@ -252,6 +252,31 @@ class UfsReadSyncBuildTests(unittest.TestCase):
         self.assertRaises(build.profile.RootProfileError,
                           build.transform_dvfs, b"not the pinned B2LCPU source")
 
+    def test_ui_inject_variant_inserts_backboardd_library_on_the_dvfs_chain(self):
+        variant = build.experiment_for(ios27_ui_inject=True)
+        self.assertIs(variant, build.UIInjectExperiment)
+        self.assertTrue(issubclass(variant, build.CompositorDvfsExperiment))
+        identity = build.exec_inject_identity(linked=True)
+        self.assertEqual(identity["mechanism"], "exec_extract_strings_dyld_insert")
+        self.assertEqual(identity["boot_arg"], "b2l_inject")
+        self.assertEqual(identity["target"], "/usr/libexec/backboardd")
+        self.assertEqual(identity["dylib"], build.EXEC_INJECT_DYLIB_PATH)
+        self.assertTrue(identity["linked_marker_checked"])
+        self.assertEqual(identity["prepared_sha256"], build.EXEC_INJECT_PREPARED_SHA256)
+        self.assertNotEqual(build.EXEC_INJECT_PREPARED_SHA256, build.EXEC_INJECT_INPUT_SHA256)
+        self.assertIn(build.EXEC_INJECT_MARKER, build.EXEC_INJECT_FUNC.encode())
+        # The hook is gated to backboardd and the boot-arg, and only adds the
+        # insert variable once, reusing the port's own checked env-string copier.
+        self.assertIn('PE_parse_boot_argn("b2l_inject"', build.EXEC_INJECT_FUNC)
+        self.assertIn('strcmp(path, "/usr/libexec/backboardd")', build.EXEC_INJECT_FUNC)
+        self.assertIn("DYLD_INSERT_LIBRARIES=/usr/lib/libb2l-inject.dylib", build.EXEC_INJECT_FUNC)
+        self.assertIn("exec_add_user_string(imgp, CAST_USER_ADDR_T(setting)", build.EXEC_INJECT_FUNC)
+        # It is called right after the port's graphics-diag hook in kern_exec.c.
+        self.assertIn("b2l_exec_graphics_diag(imgp, new_ptr_size);", build.EXEC_INJECT_CALL_REPLACEMENT)
+        self.assertIn("b2l_exec_inject(imgp, new_ptr_size);", build.EXEC_INJECT_CALL_REPLACEMENT)
+        self.assertRaises(build.profile.RootProfileError,
+                          build.transform_exec_inject, b"not the software-edr-prepared kern_exec.c")
+
     def test_prepared_receipt_requires_verified_transport_bytes(self):
         with tempfile.TemporaryDirectory(dir=ROOT / "out") as temporary:
             output = Path(temporary).resolve()

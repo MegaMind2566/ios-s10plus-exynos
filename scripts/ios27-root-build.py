@@ -372,6 +372,78 @@ def dvfs_identity(*, linked=False):
             "linked_marker_checked": linked}
 
 
+# UI Fase 0a spike: insert libb2l-inject.dylib into backboardd at exec, modelled
+# on the port's own b2l_exec_graphics_diag env-injection hook. Layered on the
+# software-EDR-prepared kern_exec.c (no later transform touches that file).
+EXEC_INJECT_PATH = "bsd/kern/kern_exec.c"
+EXEC_INJECT_INPUT_SHA256 = "2a00a4444c46ac12d5abde6e67992f8698b6a208c1c890ae88ec42bc583930ea"
+EXEC_INJECT_PREPARED_SHA256 = "22a1c37791e1488e6048fe45609435116259154c59765ad7455796da25b4484d"
+EXEC_INJECT_DYLIB_PATH = "/usr/lib/libb2l-inject.dylib"
+EXEC_INJECT_MARKER = b"B2L INJECT: DYLD_INSERT_LIBRARIES set for"
+EXEC_INJECT_FUNC = """/* B2L Fase 0a UI spike: insert our software-render bring-up library into
+ * backboardd at exec. Modelled exactly on b2l_exec_graphics_diag above: the
+ * kernel adds DYLD_INSERT_LIBRARIES to the already-copied, NUL-terminated env,
+ * so dyld loads the (unsigned) library -- the AMFI stand-in permitting it. Only
+ * backboardd, only with boot-arg b2l_inject=1, and only if no insert variable is
+ * already present. No loader, trust or entitlement change. */
+static int
+b2l_exec_inject(struct image_params *imgp, int pointer_size)
+{
+	static const char setting[] = "DYLD_INSERT_LIBRARIES=/usr/lib/libb2l-inject.dylib";
+	static const char key[] = "DYLD_INSERT_LIBRARIES=";
+	int enabled = 0;
+	if (!PE_parse_boot_argn("b2l_inject", &enabled, sizeof(enabled)) || enabled != 1 ||
+	    (pointer_size != 4 && pointer_size != 8)) return 0;
+	const char *path = imgp->ip_strings + strlen(EXECUTABLE_KEY);
+	if (strcmp(path, "/usr/libexec/backboardd")) return 0;
+	/* Inspect only already copied, NUL-terminated env strings; never original
+	 * user pointers. Preserve a caller-provided insert list. */
+	const char *cursor = imgp->ip_endargv;
+	while (cursor < imgp->ip_strendp) {
+		size_t available = (size_t)(imgp->ip_strendp - cursor);
+		size_t length = strnlen(cursor, available);
+		if (length == available) return 0;
+		if (length >= sizeof(key) - 1 &&
+		    memcmp(cursor, key, sizeof(key) - 1) == 0) return 0;
+		cursor += length + 1;
+	}
+	if (imgp->ip_argspace < (int)(sizeof(setting) + 3 * pointer_size) ||
+	    imgp->ip_strspace < (int)sizeof(setting)) return 0;
+	int error = exec_add_user_string(imgp, CAST_USER_ADDR_T(setting), UIO_SYSSPACE, TRUE);
+	if (error) return error;
+	imgp->ip_argspace -= pointer_size;
+	imgp->ip_envc++;
+	b2l_early_trace("B2L INJECT: DYLD_INSERT_LIBRARIES set for %s\\n", path);
+	return 0;
+}
+
+"""
+EXEC_INJECT_DEF_ANCHOR = "static int\nexec_extract_strings(struct image_params *imgp)\n{\n"
+EXEC_INJECT_CALL_ANCHOR = ("#if defined(ARM64_BOARD_CONFIG_B2L)\n"
+                           "\terror = b2l_exec_graphics_diag(imgp, new_ptr_size);\n"
+                           "\tif (error) goto bad;\n"
+                           "#endif\n")
+EXEC_INJECT_CALL_REPLACEMENT = EXEC_INJECT_CALL_ANCHOR + ("#if defined(ARM64_BOARD_CONFIG_B2L)\n"
+                                                          "\terror = b2l_exec_inject(imgp, new_ptr_size);\n"
+                                                          "\tif (error) goto bad;\n"
+                                                          "#endif\n")
+
+
+def transform_exec_inject(source):
+    text = profile.source_text(source, EXEC_INJECT_INPUT_SHA256)
+    text = profile.replace_once(text, EXEC_INJECT_DEF_ANCHOR, EXEC_INJECT_FUNC + EXEC_INJECT_DEF_ANCHOR)
+    text = profile.replace_once(text, EXEC_INJECT_CALL_ANCHOR, EXEC_INJECT_CALL_REPLACEMENT)
+    return text.encode("utf-8")
+
+
+def exec_inject_identity(*, linked=False):
+    return {"mechanism": "exec_extract_strings_dyld_insert", "boot_arg": "b2l_inject",
+            "target": "/usr/libexec/backboardd", "dylib": EXEC_INJECT_DYLIB_PATH,
+            "original_sha256": EXEC_INJECT_INPUT_SHA256,
+            "prepared_sha256": EXEC_INJECT_PREPARED_SHA256,
+            "linked_marker_checked": linked}
+
+
 def transform_lockdown_mode(source):
     text = profile.source_text(source, LOCKDOWN_SOURCE_SHA256)
     anchor = "__startup_func\nvoid\nlockdown_mode_init(void)"
@@ -775,9 +847,52 @@ class CompositorDvfsExperiment(SoftwareRenderExperiment):
         self.report["kernel_build"] = "BUILT_LOADER_PARSE_CHECKED"
 
 
+class UIInjectExperiment(CompositorDvfsExperiment):
+    """Fase 0a UI spike: insert libb2l-inject.dylib into backboardd at exec
+    (boot-arg b2l_inject=1), on top of the DVFS + software-render chain. The
+    payload dylib and its image placement are delivered separately; this builds
+    the kernel side (the b2l_exec_inject hook in kern_exec.c)."""
+
+    def prepare_sources(self, sources):
+        receipt = super().prepare_sources(sources)
+        prepared = self.output / "prepared"
+        source = prepared / "xnu" / EXEC_INJECT_PATH
+        if not source.is_file() or source.resolve() != source:
+            raise base.ProbeError("exec_inject_source_file_refused")
+        try:
+            updated = transform_exec_inject(source.read_bytes())
+        except profile.RootProfileError as error:
+            raise base.ProbeError(str(error)) from None
+        digest = hashlib.sha256(updated).hexdigest()
+        if digest != EXEC_INJECT_PREPARED_SHA256:
+            raise base.ProbeError("exec_inject_host_identity_mismatch")
+        receipt["status"] = "ADAPTING_IOS27_UI_INJECT"
+        profile.base.write_receipt(prepared, receipt)
+        source.write_bytes(updated)
+        if source.read_bytes() != updated:
+            raise base.ProbeError("exec_inject_source_write_mismatch")
+        receipt["profile_files"][EXEC_INJECT_PATH] = digest
+        receipt["ui_inject"] = exec_inject_identity()
+        receipt["status"] = "PREPARED"
+        profile.base.write_receipt(prepared, receipt)
+        self.report["ui_inject"] = receipt["ui_inject"]
+        return receipt
+
+    def compile(self, preflight):
+        super().compile(preflight)
+        self.report.update(kernel_build="MAKE_SUCCEEDED_INSPECTION_PENDING", phase="ui_inject_linked_inspect")
+        data = (self.output / self.report["kernel_candidate"]["path"]).read_bytes()
+        if EXEC_INJECT_MARKER not in data:
+            raise base.ProbeError("ui_inject_linked_marker_missing")
+        self.report["ui_inject"] = exec_inject_identity(linked=True)
+        self.report["kernel_build"] = "BUILT_LOADER_PARSE_CHECKED"
+
+
 def experiment_for(*, public_lockdown_state=False, ios27_swap_record=False, ios27_hfs_attributes=False,
                    ios27_software_edr=False, ios27_ufs_read_sync=False, ios27_software_render=False,
-                   ios27_compositor_dvfs=False):
+                   ios27_compositor_dvfs=False, ios27_ui_inject=False):
+    if ios27_ui_inject:
+        return UIInjectExperiment
     if ios27_compositor_dvfs:
         return CompositorDvfsExperiment
     if ios27_software_render:
@@ -803,6 +918,7 @@ def main(argv=None):
     parser.add_argument("--ios27-ufs-read-sync", action="store_true")
     parser.add_argument("--ios27-software-render", action="store_true")
     parser.add_argument("--ios27-compositor-dvfs", action="store_true")
+    parser.add_argument("--ios27-ui-inject", action="store_true")
     try:
         args = parser.parse_args(argv)
         experiment = experiment_for(public_lockdown_state=args.public_lockdown_state,
@@ -811,7 +927,8 @@ def main(argv=None):
                                     ios27_software_edr=args.ios27_software_edr,
                                     ios27_ufs_read_sync=args.ios27_ufs_read_sync,
                                     ios27_software_render=args.ios27_software_render,
-                                    ios27_compositor_dvfs=args.ios27_compositor_dvfs)
+                                    ios27_compositor_dvfs=args.ios27_compositor_dvfs,
+                                    ios27_ui_inject=args.ios27_ui_inject)
         report = base.collect(args.output, experiment)
     except (base.ProbeError, OSError, ValueError):
         report = {"status": "FAILED", "error": "root_build_refused", "kernel_build": "NOT_RUN"}
