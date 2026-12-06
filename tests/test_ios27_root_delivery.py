@@ -239,6 +239,13 @@ class RootDeliveryTests(unittest.TestCase):
                 delivery.validated_candidates(work, report, ios27_compositor_dvfs=True)
             locate.assert_not_called()
             self.assertEqual(delivery.validated_candidates(work, report, ios27_brightness_scale=True)[3], helper)
+            with self.assertRaisesRegex(delivery.build.base.ProbeError, "matched_bgra_scanout_variant_mismatch"):
+                delivery.validated_candidates(work, report, ios27_bgra_scanout=True)
+            report["bgra_scanout"] = delivery.build.bgra_scanout_identity(linked=True)
+            self.assertEqual(delivery.validated_candidates(work, report, ios27_bgra_scanout=True)[3], helper)
+            with self.assertRaisesRegex(delivery.build.base.ProbeError, "matched_bgra_scanout_variant_mismatch"):
+                delivery.validated_candidates(work, report, ios27_brightness_scale=True)
+            del report["bgra_scanout"]
             del report["dvfs"]
             with self.assertRaisesRegex(delivery.build.base.ProbeError, "matched_compositor_dvfs_variant_mismatch"):
                 delivery.validated_candidates(work, report, ios27_brightness_scale=True)

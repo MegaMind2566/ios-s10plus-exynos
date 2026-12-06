@@ -226,6 +226,36 @@ class BrightnessScaleBuildTests(unittest.TestCase):
             self.assertEqual(experiment.report["brightness_scale"], build.brightness_scale_identity(linked=True))
 
 
+class BgraScanoutBuildTests(unittest.TestCase):
+    def test_driver_only_registers_with_the_three_unsupported_capabilities_disabled(self):
+        source = b'\tfLock = IOLockAlloc();\n\tregisterService();\n'
+        with mock.patch.object(build, "BRIGHTNESS_SCALE_PREPARED_SHA256", hashlib.sha256(source).hexdigest()):
+            result = build.transform_bgra_scanout(source)
+            for key in ("IOMFBBlendDisabledKey", "IOMFBYUVPackedUnSupported", "IOMFBYUV420UnSupported"):
+                self.assertIn(f'!setProperty("{key}", true)'.encode(), result.split(b"return false;")[0])
+            self.assertTrue(result.endswith(source))
+            with self.assertRaises(build.profile.RootProfileError):
+                build.transform_bgra_scanout(result)
+
+    def test_linked_bgra_profile_inherits_scale_and_requires_each_exact_key(self):
+        variant = build.experiment_for(ios27_bgra_scanout=True)
+        self.assertTrue(issubclass(variant, build.BrightnessScaleExperiment))
+        with tempfile.TemporaryDirectory(dir=ROOT / "out") as tmp, \
+                mock.patch.object(build.BrightnessScaleExperiment, "compile"):
+            output = Path(tmp)
+            experiment = variant(output)
+            experiment.report["kernel_candidate"] = {"path": "kernel"}
+            kernel = output / "kernel"
+            keys = [b"IOMFBBlendDisabledKey", b"IOMFBYUVPackedUnSupported", b"IOMFBYUV420UnSupported"]
+            for key in keys:
+                kernel.write_bytes(b"\0" + b"\0".join(k if k != key else k + b"X" for k in keys) + b"\0")
+                with self.assertRaisesRegex(build.base.ProbeError, "bgra_scanout_linked_key_missing"):
+                    experiment.compile({})
+            kernel.write_bytes(b"\0" + b"\0".join(keys) + b"\0")
+            experiment.compile({})
+            self.assertEqual(experiment.report["bgra_scanout"], build.bgra_scanout_identity(linked=True))
+
+
 class HfsAttributesBuildTests(unittest.TestCase):
     def test_explicit_hfs_variant_inherits_the_verified_framebuffer_variant(self):
         experiment = build.experiment_for(ios27_hfs_attributes=True)

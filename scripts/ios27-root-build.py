@@ -197,6 +197,26 @@ def brightness_scale_identity(*, linked=False):
             "prepared_sha256": BRIGHTNESS_SCALE_PREPARED_SHA256, "linked_key_checked": linked}
 
 
+BGRA_SCANOUT_PREPARED_SHA256 = "c8d6052359bb0eb65ab7e82bcbd3e91287522e4601aa77e39223e23f2b807815"
+BGRA_SCANOUT_KEYS = ("IOMFBBlendDisabledKey", "IOMFBYUVPackedUnSupported", "IOMFBYUV420UnSupported")
+
+
+def transform_bgra_scanout(source):
+    """Ask the compositor for precomposed BGRA; the scanout cannot blend or convert YUV."""
+    text = profile.source_text(source, BRIGHTNESS_SCALE_PREPARED_SHA256)
+    anchor = "\tfLock = IOLockAlloc();\n"
+    failed = " ||\n\t    ".join(f'!setProperty("{key}", true)' for key in BGRA_SCANOUT_KEYS)
+    block = (f"\tif ({failed}) {{\n"
+             '\t\tIOLog("B2L FB: failed to publish BGRA scanout capabilities\\n");\n'
+             "\t\treturn false;\n\t}\n")
+    return profile.replace_once(text, anchor, block + anchor).encode()
+
+
+def bgra_scanout_identity(*, linked=False):
+    return {"boolean_true": list(BGRA_SCANOUT_KEYS), "original_sha256": BRIGHTNESS_SCALE_PREPARED_SHA256,
+            "prepared_sha256": BGRA_SCANOUT_PREPARED_SHA256, "linked_keys_checked": linked}
+
+
 # Exynos 9820 ACPM DVFS: pin the three CPU clusters to their top device-tree OPP
 # once, at the end of SMP bring-up in B2LCPU.cpp. No earlier transform touches
 # this file, so the input is the raw port source.
@@ -885,6 +905,24 @@ class BrightnessScaleExperiment(CompositorDvfsExperiment):
         self.report["kernel_build"] = "BUILT_LOADER_PARSE_CHECKED"
 
 
+class BgraScanoutExperiment(BrightnessScaleExperiment):
+    """Publish the actual layer and pixel format capabilities of the CPU scanout."""
+
+    def prepare_sources(self, sources):
+        receipt = super().prepare_sources(sources)
+        return self._prepare_framebuffer_edit(receipt, "bgra_scanout", transform_bgra_scanout,
+                                              bgra_scanout_identity())
+
+    def compile(self, preflight):
+        super().compile(preflight)
+        self.report.update(kernel_build="MAKE_SUCCEEDED_INSPECTION_PENDING", phase="bgra_scanout_linked_inspect")
+        data = (self.output / self.report["kernel_candidate"]["path"]).read_bytes()
+        if any(b"\0" + key.encode() + b"\0" not in data for key in BGRA_SCANOUT_KEYS):
+            raise base.ProbeError("bgra_scanout_linked_key_missing")
+        self.report["bgra_scanout"] = bgra_scanout_identity(linked=True)
+        self.report["kernel_build"] = "BUILT_LOADER_PARSE_CHECKED"
+
+
 class UIInjectExperiment(CompositorDvfsExperiment):
     """Fase 0a UI spike: insert libb2l-inject.dylib into backboardd at exec
     (boot-arg b2l_inject=1), on top of the DVFS + software-render chain. The
@@ -928,10 +966,13 @@ class UIInjectExperiment(CompositorDvfsExperiment):
 
 def experiment_for(*, public_lockdown_state=False, ios27_swap_record=False, ios27_hfs_attributes=False,
                    ios27_software_edr=False, ios27_ufs_read_sync=False, ios27_software_render=False,
-                   ios27_compositor_dvfs=False, ios27_ui_inject=False, ios27_brightness_scale=False):
+                   ios27_compositor_dvfs=False, ios27_ui_inject=False, ios27_brightness_scale=False,
+                   ios27_bgra_scanout=False):
+    if ios27_ui_inject and (ios27_brightness_scale or ios27_bgra_scanout):
+        raise base.ProbeError("incompatible_display_variants")
+    if ios27_bgra_scanout:
+        return BgraScanoutExperiment
     if ios27_brightness_scale:
-        if ios27_ui_inject:
-            raise base.ProbeError("incompatible_display_variants")
         return BrightnessScaleExperiment
     if ios27_ui_inject:
         return UIInjectExperiment
@@ -961,6 +1002,7 @@ def main(argv=None):
     parser.add_argument("--ios27-software-render", action="store_true")
     parser.add_argument("--ios27-compositor-dvfs", action="store_true")
     parser.add_argument("--ios27-brightness-scale", action="store_true")
+    parser.add_argument("--ios27-bgra-scanout", action="store_true")
     parser.add_argument("--ios27-ui-inject", action="store_true")
     try:
         args = parser.parse_args(argv)
@@ -972,6 +1014,7 @@ def main(argv=None):
                                     ios27_software_render=args.ios27_software_render,
                                     ios27_compositor_dvfs=args.ios27_compositor_dvfs,
                                     ios27_brightness_scale=args.ios27_brightness_scale,
+                                    ios27_bgra_scanout=args.ios27_bgra_scanout,
                                     ios27_ui_inject=args.ios27_ui_inject)
         report = base.collect(args.output, experiment)
     except (base.ProbeError, OSError, ValueError):
