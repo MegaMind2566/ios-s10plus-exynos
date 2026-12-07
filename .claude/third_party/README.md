@@ -11,12 +11,15 @@ kept next to this file, one folder per upstream.
 | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | `57d90c8b288b6d87787e6451f24af6e095ef4488` | MIT | `skills/*` | 25 skills, e.g. `spec-driven-development`, `test-driven-development`, `debugging-and-error-recovery` |
 | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) | `d94baf8aebc4a470f0e81cddcb0795d7bf4b76a8` | Apache-2.0 | `.claude/skills/impeccable` | `impeccable` |
 | [21st-dev/magic-mcp](https://github.com/21st-dev/magic-mcp) (21st.dev) | `6b5299e8a83ceffa73d4fc4e148905bb3eeeeb55` | MIT | `skills/21st-ui` | `21st-ui` |
+| [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) | `ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10` | MIT | `skills/ponytail*` | `ponytail`, `ponytail-review`, `ponytail-audit`, `ponytail-help`, `ponytail-debt`, `ponytail-gain` |
 
 ## Not installed
 
 - Caveman hooks, statusline, per-prompt reminder, Cavecrew agent presets and
   the `caveman-shrink` MCP middleware. Only the skill files were copied; the
   `caveman` skill is used on demand (`/caveman`).
+- Ponytail hooks, statusline and band (`hooks/`); skills are used on demand
+  (`/ponytail`).
 - The addyosmani plugin hooks, commands and agents (`hooks/`, `commands/`,
   `agents/`).
 
