@@ -24,15 +24,16 @@ build_inject = load("libb2l_inject_build", "build-libb2l-inject.py")
 def validated_candidates(work, report, *, public_lockdown_state=False, ios27_swap_record=False,
                          ios27_hfs_attributes=False, ios27_software_edr=False, ios27_ufs_read_sync=False,
                          ios27_software_render=False, ios27_compositor_dvfs=False, ios27_ui_inject=False,
-                         ios27_brightness_scale=False, ios27_bgra_scanout=False):
+                         ios27_brightness_scale=False, ios27_bgra_scanout=False, ios27_native_edr_config=False):
     revisions = {name: pin for name, (_, pin) in build.base.SOURCES.items()}
     if (report.get("status") != "COMPLETED" or report.get("kernel_build") != "BUILT_LOADER_PARSE_CHECKED"
             or report.get("profile") != build.profile.PROFILE
             or report.get("baseline_inputs_unchanged") is not True
             or report.get("source_revisions") != revisions):
         raise build.base.ProbeError("matched_root_build_not_accepted")
+    ios27_bgra_scanout = ios27_bgra_scanout or ios27_native_edr_config
     ios27_brightness_scale = ios27_brightness_scale or ios27_bgra_scanout
-    if ios27_brightness_scale and ios27_ui_inject:
+    if (ios27_brightness_scale and ios27_ui_inject) or (ios27_native_edr_config and ios27_software_edr):
         raise build.base.ProbeError("incompatible_display_variants")
     if ("bgra_scanout" in report) != ios27_bgra_scanout or (
             ios27_bgra_scanout and report["bgra_scanout"] != build.bgra_scanout_identity(linked=True)):
@@ -69,9 +70,11 @@ def validated_candidates(work, report, *, public_lockdown_state=False, ios27_swa
     if ("hfs_attributes" in report) != needs_hfs or (
             needs_hfs and report["hfs_attributes"] != build.hfs_attributes_identity(linked=True)):
         raise build.base.ProbeError("matched_hfs_attributes_variant_mismatch")
-    if ("software_edr" in report) != needs_edr or (
-            needs_edr and report["software_edr"] != build.software_edr_identity(linked=True)):
-        raise build.base.ProbeError("matched_software_edr_variant_mismatch")
+    for key, wanted, identity in (
+            ("software_edr", needs_edr and not ios27_native_edr_config, build.software_edr_identity),
+            ("native_edr_config", ios27_native_edr_config, build.native_edr_config_identity)):
+        if (key in report) != wanted or (wanted and report[key] != identity(linked=True)):
+            raise build.base.ProbeError(f"matched_{key}_variant_mismatch")
     if ("ufs_read_sync" in report) != ios27_ufs_read_sync or (
             ios27_ufs_read_sync and report["ufs_read_sync"] != build.ufs_read_sync_identity()):
         raise build.base.ProbeError("matched_ufs_read_sync_variant_mismatch")
@@ -85,7 +88,8 @@ def validated_candidates(work, report, *, public_lockdown_state=False, ios27_swa
     expected = diagnostic.get("loading_contract", {}).get("sha256")
     actual = build.profile.helper_metadata(helper, expected)
     bootstrap = report.get("root_bootstrap", {})
-    cache_sha256 = build.SOFTWARE_EDR_CACHE_SHA256 if needs_edr else build.profile.CACHE_SHA256
+    cache_sha256 = (build.SOFTWARE_EDR_CACHE_SHA256 if needs_edr and not ios27_native_edr_config
+                    else build.profile.CACHE_SHA256)
     if (actual != diagnostic.get("loading_contract") or actual != bootstrap.get("helper")
             or bootstrap.get("cache_sha256") != cache_sha256
             or bootstrap.get("job_sha256") != build.profile.JOB_SHA256):
@@ -99,7 +103,7 @@ def validated_candidates(work, report, *, public_lockdown_state=False, ios27_swa
 def collect(output, public_recipient, *, public_lockdown_state=False, ios27_swap_record=False,
             ios27_hfs_attributes=False, ios27_software_edr=False, ios27_ufs_read_sync=False,
             ios27_software_render=False, ios27_compositor_dvfs=False, ios27_ui_inject=False,
-            ios27_brightness_scale=False, ios27_bgra_scanout=False):
+            ios27_brightness_scale=False, ios27_bgra_scanout=False, ios27_native_edr_config=False):
     transfer = old.transfer
     transfer.recipient(public_recipient)
     if not build.base.host.collect()["metadata_checks_passed"]:
@@ -117,6 +121,7 @@ def collect(output, public_recipient, *, public_lockdown_state=False, ios27_swap
                                       ios27_compositor_dvfs=ios27_compositor_dvfs,
                                       ios27_brightness_scale=ios27_brightness_scale,
                                       ios27_bgra_scanout=ios27_bgra_scanout,
+                                      ios27_native_edr_config=ios27_native_edr_config,
                                       ios27_ui_inject=ios27_ui_inject)
     output.mkdir(parents=True, mode=0o700)
     age = old.prepare_age(output / "age-tool")
@@ -130,7 +135,7 @@ def collect(output, public_recipient, *, public_lockdown_state=False, ios27_swap
         ios27_software_edr=ios27_software_edr, ios27_ufs_read_sync=ios27_ufs_read_sync,
         ios27_software_render=ios27_software_render, ios27_compositor_dvfs=ios27_compositor_dvfs,
         ios27_ui_inject=ios27_ui_inject, ios27_brightness_scale=ios27_brightness_scale,
-        ios27_bgra_scanout=ios27_bgra_scanout)
+        ios27_bgra_scanout=ios27_bgra_scanout, ios27_native_edr_config=ios27_native_edr_config)
     if transfer.digest(age) != old.AGE_BINARY_SHA256:
         raise build.base.ProbeError("age_binary_changed")
     sealed = output / "sealed"
@@ -197,6 +202,7 @@ def main(argv=None):
     parser.add_argument("--ios27-compositor-dvfs", action="store_true")
     parser.add_argument("--ios27-brightness-scale", action="store_true")
     parser.add_argument("--ios27-bgra-scanout", action="store_true")
+    parser.add_argument("--ios27-native-edr-config", action="store_true")
     parser.add_argument("--ios27-ui-inject", action="store_true")
     try:
         args = parser.parse_args(argv)
@@ -210,6 +216,7 @@ def main(argv=None):
                          ios27_compositor_dvfs=args.ios27_compositor_dvfs,
                          ios27_brightness_scale=args.ios27_brightness_scale,
                          ios27_bgra_scanout=args.ios27_bgra_scanout,
+                         ios27_native_edr_config=args.ios27_native_edr_config,
                          ios27_ui_inject=args.ios27_ui_inject)
     except (build.base.ProbeError, old.probe.ProbeError, old.transfer.TransferError, OSError, ValueError):
         result = {"status": "FAILED", "error": "matched_delivery_refused", "plaintext_exported": False}

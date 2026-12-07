@@ -245,6 +245,21 @@ class RootDeliveryTests(unittest.TestCase):
             self.assertEqual(delivery.validated_candidates(work, report, ios27_bgra_scanout=True)[3], helper)
             with self.assertRaisesRegex(delivery.build.base.ProbeError, "matched_bgra_scanout_variant_mismatch"):
                 delivery.validated_candidates(work, report, ios27_brightness_scale=True)
+            with self.assertRaises(delivery.build.base.ProbeError):
+                delivery.validated_candidates(work, report, ios27_native_edr_config=True)
+            del report["software_edr"]
+            report["native_edr_config"] = delivery.build.native_edr_config_identity(linked=True)
+            with self.assertRaisesRegex(delivery.build.base.ProbeError, "matched_helper_or_cache_receipt_mismatch"):
+                delivery.validated_candidates(work, report, ios27_native_edr_config=True)
+            report["root_bootstrap"]["cache_sha256"] = delivery.build.profile.CACHE_SHA256
+            self.assertEqual(delivery.validated_candidates(work, report, ios27_native_edr_config=True)[3], helper)
+            with self.assertRaises(delivery.build.base.ProbeError):
+                delivery.validated_candidates(work, report, ios27_bgra_scanout=True)
+            report["software_edr"] = delivery.build.software_edr_identity(linked=True)
+            with self.assertRaises(delivery.build.base.ProbeError):
+                delivery.validated_candidates(work, report, ios27_native_edr_config=True)
+            del report["native_edr_config"]
+            report["root_bootstrap"]["cache_sha256"] = delivery.build.SOFTWARE_EDR_CACHE_SHA256
             del report["bgra_scanout"]
             del report["dvfs"]
             with self.assertRaisesRegex(delivery.build.base.ProbeError, "matched_compositor_dvfs_variant_mismatch"):
@@ -285,6 +300,11 @@ class RootDeliveryTests(unittest.TestCase):
         self.assertEqual(scale["type"], "boolean")
         self.assertIs(scale["default"], False)
         self.assertTrue(any("inputs.ios27_brightness_scale && '--ios27-brightness-scale'" in step.get("run", "")
+                            for step in job["steps"]))
+        native_edr = workflow["on"]["workflow_dispatch"]["inputs"]["ios27_native_edr_config"]
+        self.assertEqual(native_edr["type"], "boolean")
+        self.assertIs(native_edr["default"], False)
+        self.assertTrue(any("inputs.ios27_native_edr_config && '--ios27-native-edr-config'" in step.get("run", "")
                             for step in job["steps"]))
         self.assertTrue(any("inputs.ios27_ufs_read_sync && '--ios27-ufs-read-sync'" in step.get("run", "")
                             for step in job["steps"]))

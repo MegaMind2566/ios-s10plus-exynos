@@ -587,6 +587,13 @@ def software_edr_identity(*, linked=False):
             "linked_cache_pin_and_spawn_markers_checked": linked}
 
 
+def native_edr_config_identity(*, linked=False):
+    files = {**SOFTWARE_EDR_PREPARED_SHA256, BOOTSTRAP_PIN_HEADER: SOFTWARE_EDR_INPUTS[BOOTSTRAP_PIN_HEADER]}
+    return {"cache_sha256": profile.CACHE_SHA256, "prepared_files": files,
+            "expected_backboardd_plist_sha256": "263a78126dc14a8daddb687c9db5453ef2139f5a3ac15a251c88ba5b108319db",
+            "linked_cache_pin_and_spawn_markers_checked": linked}
+
+
 class RootExperiment(parent.SpawnExperiment):
     def __init__(self, output):
         super().__init__(output)
@@ -730,25 +737,34 @@ class HfsAttributesExperiment(FramebufferSwapExperiment):
 
 
 class SoftwareEdrExperiment(HfsAttributesExperiment):
+    edr_receipt = "software_edr"
+    edr_identity = staticmethod(software_edr_identity)
+
     def prepare_sources(self, sources):
         receipt = super().prepare_sources(sources)
         prepared = self.output / "prepared"
         kernel = prepared / "xnu"
+        expected = self.edr_identity()
         try:
             updates = {}
             for name in SOFTWARE_EDR_INPUTS:
                 path = kernel / name
                 profile.check(path.is_file() and path.resolve() == path, "software_edr_source_file_refused")
-                updates[name] = transform_software_edr_source(name, path.read_bytes())
+                data = path.read_bytes()
+                if name == BOOTSTRAP_PIN_HEADER and expected["cache_sha256"] == profile.CACHE_SHA256:
+                    # The root preparer already generated this exact three-file pin table.
+                    updates[name] = data
+                else:
+                    updates[name] = transform_software_edr_source(name, data)
             target = kernel / SPAWN_DIAGNOSTIC_HEADER
             profile.check(not target.exists() and not target.is_symlink(), "spawn_diagnostic_header_exists")
             updates[SPAWN_DIAGNOSTIC_HEADER] = (ROOT / "scripts" / target.name).read_bytes()
             profile.check({name: hashlib.sha256(data).hexdigest() for name, data in updates.items()}
-                          == SOFTWARE_EDR_PREPARED_SHA256, "software_edr_host_identity_mismatch")
+                          == expected["prepared_files"], "software_edr_host_identity_mismatch")
         except profile.RootProfileError as error:
             raise base.ProbeError(str(error)) from None
 
-        receipt["status"] = "ADAPTING_IOS27_SOFTWARE_EDR"
+        receipt["status"] = "ADAPTING_IOS27_" + self.edr_receipt.upper()
         profile.base.write_receipt(prepared, receipt)
         for name, data in updates.items():
             path = kernel / name
@@ -756,22 +772,25 @@ class SoftwareEdrExperiment(HfsAttributesExperiment):
                 target.write(data)
             if path.read_bytes() != data:
                 raise base.ProbeError("software_edr_source_write_mismatch")
-        receipt["profile_files"].update(SOFTWARE_EDR_PREPARED_SHA256)
-        receipt["root_bootstrap"]["cache_sha256"] = SOFTWARE_EDR_CACHE_SHA256
-        receipt["software_edr"] = software_edr_identity()
+        receipt["profile_files"].update(expected["prepared_files"])
+        receipt["root_bootstrap"]["cache_sha256"] = expected["cache_sha256"]
+        receipt[self.edr_receipt] = expected
         receipt["status"] = "PREPARED"
         profile.base.write_receipt(prepared, receipt)
-        self.report["software_edr"] = receipt["software_edr"]
+        self.report[self.edr_receipt] = expected
         return receipt
 
     def compile(self, preflight):
         super().compile(preflight)
-        self.report.update(kernel_build="MAKE_SUCCEEDED_INSPECTION_PENDING", phase="software_edr_linked_inspect")
+        self.report.update(kernel_build="MAKE_SUCCEEDED_INSPECTION_PENDING", phase=self.edr_receipt + "_linked_inspect")
         data = (self.output / self.report["kernel_candidate"]["path"]).read_bytes()
-        if (bytes.fromhex(SOFTWARE_EDR_CACHE_SHA256) not in data or bytes.fromhex(profile.CACHE_SHA256) in data
+        expected = self.edr_identity(linked=True)
+        pin = expected["cache_sha256"]
+        other_pin = SOFTWARE_EDR_CACHE_SHA256 if pin == profile.CACHE_SHA256 else profile.CACHE_SHA256
+        if (bytes.fromhex(pin) not in data or bytes.fromhex(other_pin) in data
                 or not all(b"B2L IOS27 SPAWN: phase=" + phase in data for phase in (b"entry ", b"return "))):
-            raise base.ProbeError("software_edr_linked_cache_pin_or_spawn_markers_refused")
-        self.report["software_edr"] = software_edr_identity(linked=True)
+            raise base.ProbeError(self.edr_receipt + "_linked_cache_pin_or_spawn_markers_refused")
+        self.report[self.edr_receipt] = expected
         self.report["kernel_build"] = "BUILT_LOADER_PARSE_CHECKED"
 
 
@@ -923,6 +942,13 @@ class BgraScanoutExperiment(BrightnessScaleExperiment):
         self.report["kernel_build"] = "BUILT_LOADER_PARSE_CHECKED"
 
 
+class NativeEdrConfigExperiment(BgraScanoutExperiment):
+    """Pair BGRA scanout with the root that retains the original EDR service owner."""
+
+    edr_receipt = "native_edr_config"
+    edr_identity = staticmethod(native_edr_config_identity)
+
+
 class UIInjectExperiment(CompositorDvfsExperiment):
     """Fase 0a UI spike: insert libb2l-inject.dylib into backboardd at exec
     (boot-arg b2l_inject=1), on top of the DVFS + software-render chain. The
@@ -967,7 +993,11 @@ class UIInjectExperiment(CompositorDvfsExperiment):
 def experiment_for(*, public_lockdown_state=False, ios27_swap_record=False, ios27_hfs_attributes=False,
                    ios27_software_edr=False, ios27_ufs_read_sync=False, ios27_software_render=False,
                    ios27_compositor_dvfs=False, ios27_ui_inject=False, ios27_brightness_scale=False,
-                   ios27_bgra_scanout=False):
+                   ios27_bgra_scanout=False, ios27_native_edr_config=False):
+    if ios27_native_edr_config:
+        if ios27_software_edr or ios27_ui_inject:
+            raise base.ProbeError("incompatible_display_variants")
+        return NativeEdrConfigExperiment
     if ios27_ui_inject and (ios27_brightness_scale or ios27_bgra_scanout):
         raise base.ProbeError("incompatible_display_variants")
     if ios27_bgra_scanout:
@@ -1003,6 +1033,7 @@ def main(argv=None):
     parser.add_argument("--ios27-compositor-dvfs", action="store_true")
     parser.add_argument("--ios27-brightness-scale", action="store_true")
     parser.add_argument("--ios27-bgra-scanout", action="store_true")
+    parser.add_argument("--ios27-native-edr-config", action="store_true")
     parser.add_argument("--ios27-ui-inject", action="store_true")
     try:
         args = parser.parse_args(argv)
@@ -1015,6 +1046,7 @@ def main(argv=None):
                                     ios27_compositor_dvfs=args.ios27_compositor_dvfs,
                                     ios27_brightness_scale=args.ios27_brightness_scale,
                                     ios27_bgra_scanout=args.ios27_bgra_scanout,
+                                    ios27_native_edr_config=args.ios27_native_edr_config,
                                     ios27_ui_inject=args.ios27_ui_inject)
         report = base.collect(args.output, experiment)
     except (base.ProbeError, OSError, ValueError):

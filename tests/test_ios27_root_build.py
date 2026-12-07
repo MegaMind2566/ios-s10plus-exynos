@@ -227,6 +227,41 @@ class BrightnessScaleBuildTests(unittest.TestCase):
 
 
 class BgraScanoutBuildTests(unittest.TestCase):
+    def test_native_edr_config_keeps_the_backboardd_cache_and_the_bgra_driver(self):
+        variant = build.experiment_for(ios27_native_edr_config=True)
+        self.assertTrue(issubclass(variant, build.BgraScanoutExperiment))
+        for conflict in ("ios27_software_edr", "ios27_ui_inject"):
+            with self.subTest(conflict=conflict), self.assertRaisesRegex(build.base.ProbeError, "incompatible_display_variants"):
+                build.experiment_for(ios27_native_edr_config=True, **{conflict: True})
+        original = build.profile.pin_header(build.INSTALLED_HELPER_BYTES, build.INSTALLED_HELPER_SHA256)
+        expected = build.native_edr_config_identity()
+        self.assertEqual(expected["cache_sha256"], build.profile.CACHE_SHA256)
+        self.assertEqual(expected["prepared_files"], {
+            **build.SOFTWARE_EDR_PREPARED_SHA256, build.BOOTSTRAP_PIN_HEADER: hashlib.sha256(original.encode()).hexdigest()
+        })
+        self.assertEqual(build.software_edr_identity()["cache_sha256"], build.SOFTWARE_EDR_CACHE_SHA256)
+
+    def test_native_edr_link_requires_only_its_pin_and_both_spawn_markers(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "out") as tmp, \
+                mock.patch.object(build.HfsAttributesExperiment, "compile"):
+            output = Path(tmp)
+            experiment = build.experiment_for(ios27_native_edr_config=True)(output)
+            experiment.report["kernel_candidate"] = {"path": "kernel"}
+            kernel = output / "kernel"
+            original = bytes.fromhex(build.profile.CACHE_SHA256)
+            alternate = bytes.fromhex(build.SOFTWARE_EDR_CACHE_SHA256)
+            entry = b"B2L IOS27 SPAWN: phase=entry "
+            returned = b"B2L IOS27 SPAWN: phase=return "
+            for wrong in (alternate + entry + returned, original + alternate + entry + returned,
+                          original + entry, original + returned):
+                kernel.write_bytes(wrong)
+                with self.assertRaisesRegex(build.base.ProbeError, "cache_pin_or_spawn_markers_refused"):
+                    build.SoftwareEdrExperiment.compile(experiment, {})
+            kernel.write_bytes(original + entry + returned)
+            build.SoftwareEdrExperiment.compile(experiment, {})
+            self.assertEqual(experiment.report["native_edr_config"], build.native_edr_config_identity(linked=True))
+            self.assertNotIn("software_edr", experiment.report)
+
     def test_driver_only_registers_with_the_three_unsupported_capabilities_disabled(self):
         source = b'\tfLock = IOLockAlloc();\n\tregisterService();\n'
         with mock.patch.object(build, "BRIGHTNESS_SCALE_PREPARED_SHA256", hashlib.sha256(source).hexdigest()):
