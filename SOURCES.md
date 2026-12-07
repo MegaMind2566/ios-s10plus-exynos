@@ -69,6 +69,16 @@ a prerequisite for first UI. See the
 None of these ports adds Apple services, Secure Enclave, cellular or audio-out,
 and none establishes an iOS 27.2 UI on Exynos.
 
+## 2b. S10+ recovery panel and DSIM driver
+
+The handset's TWRP kernel release `4.14.113-g55f042627` matches
+[`corsicanu/android_kernel_samsung_universal9820` at `55f042627bb7030c93550faafa117674d32b21d1`](https://github.com/corsicanu/android_kernel_samsung_universal9820/tree/55f042627bb7030c93550faafa117674d32b21d1/drivers/video/fbdev/exynos).
+The [gamma and register comparisons](docs/evidence/2026-12-07-ios27-blending-and-backlight.md#replaying-the-normal-gamma-table-on-the-pc)
+use the `panel/s6e3ha9` default `beyond2_a3_s0` tables, `panel_bl.c`,
+`panel_irc.c` and `dimming.c`. The selected source and its GPL notices and
+`COPYING` stay in the local checkout. DSIM behavior in `dpu20/dsim_drv.c`
+is evidence for the recovery driver; it does not establish XNU transport.
+
 ## 3. Alternative framework: UniXNU
 
 Repository: <https://github.com/UniXNU/UniXNU>

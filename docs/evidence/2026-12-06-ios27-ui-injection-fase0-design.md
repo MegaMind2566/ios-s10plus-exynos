@@ -18,6 +18,10 @@ identifies BackBoard's own Apple-logo presentation and SpringBoard connection
 in both prior boots. The “transition deferred” message came from the
 accessibility Home click controller. The original in-process test has not run.
 
+The [current handset experiment](2026-12-07-ios27-blending-and-backlight.md)
+uses the framebuffer driver and native `backboardd` EDR owner. The 0a
+design below is historical; its image is not the selected flash target.
+
 The [two matched boots](2026-12-06-ios27-dvfs-runtime.md) both delivered a
 main-display layout. The symptom counts below came from a multi-boot decode;
 the proposed causes and HakiOS comparisons are hypotheses for this Galaxy.

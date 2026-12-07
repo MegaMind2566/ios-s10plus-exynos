@@ -247,6 +247,14 @@ proof that iOS 27 works on this handset. See the [pinned sources](SOURCES.md).
 
 ## Next step
 
+The [BGRA and native EDR configuration build](docs/evidence/2026-12-07-ios27-blending-and-backlight.md)
+passed 465 tests on the native runner. Its kernel matches the original EDR
+declaration on the 32-GiB root. On the PC, this S10+'s calibration reproduced
+all 74 normal gamma rows; the register values expected at all 512 normal
+brightness steps are now known for gamma, AOR and IRC. The next measurement
+needs the phone connected in TWRP to read the panel. XNU still lacks a
+verified panel-control transport, and the DVFS boot remains installed.
+
 The [neutral framebuffer scale](docs/evidence/2026-12-06-ios27-brightness-scale.md)
 targets the 712 missing-key messages in the first 120 s after DVFS scanout.
 The native build passed. The compiled driver sets the scale to the same 1.0

@@ -3487,6 +3487,60 @@ and `timesync`. Count the `backboardd` / `IOMobileFramebuffer` missing-key
 message before first physical copy and in the following 120 seconds (DVFS:
 1 and 712). Record the layout, Buddy PID and any owner-visible Setup separately.
 
+### Testing blending and panel brightness independently
+
+Use the [matched 24B119 capability study](evidence/2026-12-07-ios27-blending-and-backlight.md)
+and retain the installed DVFS boot as the control. `--ios27-native-edr-config`
+selects BGRA/DVFS and the original-owner cache in `scripts/ios27-root-build.py`;
+`ios27_native_edr_config` is the matching manual workflow input. The BGRA-only
+profile expects a different root. The private component receipts bind both
+cache digests to their respective kernels. Neither profile supplies panel
+control on its own.
+
+1. **Pixels.** Check the linked Boolean setters and neutral scale. On the
+   integrated boot, match the primary display's blending report, first
+   physical copy and layout to that boot's trace. Check a known overlap and
+   its uncovered region against the expected final pixels. A layer-0
+   submission, even at the correct strides, does not identify those pixels.
+2. **Panel and EDR.** Use the live S6E3HA9 default panel selection and its
+   calibrated normal range. Verify the DSIM command path, applied state
+   readback and input units before advertising a writable backlight. Keep
+   the original `backboardd` declaration in the physical job and cache.
+   Record the selected registry service, successful container start and
+   positive client result for display 1. Count retries in the first 120 s
+   after scanout (DVFS: 6); their absence alone is inconclusive.
+3. **Setup.** Match a foreground Setup PID and the owner's observation of
+   «Ciao» to this same boot. A running `budd`, SpringBoard in front or an
+   accepted reboot does not show that Setup was presented.
+
+For the complete pair only, rebind the image hashes, rollback route, recovery
+identity, named partitions, mount state and capacities immediately before the
+write. Use the existing full USERDATA-first readback gate and verify BOOT
+before reboot. The separate host layer-rendering experiment remains parked.
+
+**Normal panel readback.** From an x64 Visual Studio developer prompt at
+the repository root, set `PANEL_CAPTURE` to the private directory containing
+the retained `receipt.private.json`, `mtp.bin`, `standard-gamma.bin` and
+`nominal-inputs.json`. Run:
+
+```bat
+python -B scripts/ios27-panel-readback.py --panel-source out/sources/samsung-display-55f0426/drivers/video/fbdev/exynos/panel --calibration "%PANEL_CAPTURE%"
+```
+
+This compiles the pinned board calculation and checks all 25,501 normal
+request values. With a fresh recovery capture, add `--sample <private.json>`
+to compare its bytes. Record integer `request_before`, `request_after`,
+`irc_mode_before` and `irc_mode_after` on the same recovery transport and
+boot, bracketing the register reads. The `mtp`, `gamma`, `aor` and `irc`
+fields contain the complete, successful `read_mtp` replies for `0xC8` (34
+bytes), `0xCA` (34), `0xB1` (2) and `0x95` (28), each at offset zero. The
+[recovery handler](https://github.com/corsicanu/android_kernel_samsung_universal9820/blob/55f042627bb7030c93550faafa117674d32b21d1/drivers/video/fbdev/exynos/panel/sysfs.c#L176-L249)
+initiates a protected read on the selector write; reading the attribute
+returns the buffered result and consumes it. Bind the panel identity and
+normal table mode, and preserve the selector's success status for each
+reply. The verifier checks the unit MTP, expected gamma row, interpolated
+AOR and mode-specific IRC; it does not open ADB or alter the panel.
+
 ### Reproducing the completed Linux host checks
 
 Use the already verified/extracted Clang 18 tools and sanitizer runtime, the
