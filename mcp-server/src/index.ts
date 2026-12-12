@@ -79,7 +79,7 @@ export class DeviceSession {
   private tokensBucket = 60;
   private lastRefill = Date.now();
 
-  constructor(private state: DurableObjectState) {}
+  constructor(_state: DurableObjectState) {}
 
   async fetch(req: Request): Promise<Response> {
     const url = new URL(req.url);
