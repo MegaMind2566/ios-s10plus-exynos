@@ -1,0 +1,22 @@
+# Cloudflare Worker configuration — free tier.
+# Replace <YOUR_SUBDOMAIN> after `wrangler login`. No paid plan required; at quota
+# the Worker returns 503 and the connector suspends (no charges). See INSTALL.md.
+
+name = "universal-mcp-connector"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Durable Objects give one isolated session per paired device (user separation).
+[[durable_objects.bindings]]
+name = "DEVICE_SESSIONS"
+class_name = "DeviceSession"
+
+[[migrations]]
+tag = "v1"
+new_classes = ["DeviceSession"]
+
+# Optional: KV for pairing-token hashes (never store raw tokens or personal data).
+# [[kv_namespaces]]
+# binding = "PAIRINGS"
+# id = "<CREATE_WITH: wrangler kv:namespace create PAIRINGS>"

@@ -1,34 +1,19 @@
-# Private inputs, device captures and generated output.
-/out/
-/private/
-/upstream/
-/vendor/
-/firmware/
-/build/
-/downloads/
-__pycache__/
-*.pyc
+# Node / Cloudflare
+node_modules/
+.wrangler/
+dist/
+*.log
+
+# Android
+.gradle/
+build/
+local.properties
+*.apk
+*.keystore
+*.jks
+captures/
+.idea/
+.cxx/
+
+# OS
 .DS_Store
-
-# Credentials and private key material.
-.env
-.env.*
-*.pem
-*.key
-*.p12
-
-# Firmware, disk images, SDKs and binary build products.
-*.ipsw
-*.im4p
-*.img
-*.dmg
-*.apfs
-*.hfs
-*.bin
-*.efi
-*.fd
-*.elf
-*.zip
-*.tar
-*.tar.md5
-*.pkg
